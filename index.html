@@ -919,11 +919,13 @@ const newDay = (t, v) => (v.pay ? P.planIn(v.text, v.pay.kind, t.wrote).first : 
 function follow(t, v, today) {
   const w = wordsOf(v.text, v, today), change = {}, offer = {}
   const say = (k, tied, value, now, first) => { if (value !== now) { if (tied) change[k] = value; else if (value !== first) offer[k] = value } }
-  if (v.given && w.amount) say('amount', t.amount, w.amount, v.pay.amount, t.words.amount)
+  // What was already paid had the old amount, so with a tick it is not changed without asking. The Android app does the same.
+  const ticked = !!v.pay && Object.keys(v.pay.paid).length > 0
+  if (v.given && w.amount) say('amount', t.amount && !ticked, w.amount, v.pay.amount, t.words.amount)
   if (v.due.day === null) return { change, offer }
   const moved = newDay(t, v), day = moved ? w.day : t.was.day
   // Ticks belong to months, so an instalment that has some is not moved without asking.
-  if (day !== null && (!moved || day >= today)) say('day', t.day && !(v.pay?.monthly && Object.keys(v.pay.paid).length), day, v.due.day, t.was.day)
+  if (day !== null && (!moved || day >= today)) say('day', t.day && !(v.pay?.monthly && ticked), day, v.due.day, t.was.day)
   if (!v.pay && w.start !== null && (w.start !== v.due.start || w.end !== v.due.end)) {
     if (t.hours) Object.assign(change, { start: w.start, end: w.end }); else if (w.start !== t.words.start || w.end !== t.words.end) Object.assign(offer, { start: w.start, end: w.end })
   }
