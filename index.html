@@ -44,8 +44,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-wi
 .dots{display:flex;gap:3px;height:7px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--i)}[aria-pressed=true] .dots i{background:#fff}#diary>.soft{width:100%;margin-top:8px}
 #panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.phead{display:flex;align-items:center;gap:4px;margin-bottom:10px}.phead small{flex:1;padding-inline-start:8px}
 #text{width:100%;border:0;border-radius:14px;background:var(--field);padding:12px 14px;resize:none;line-height:1.75;display:block}#parts{display:grid;gap:16px;margin-top:14px}.part{display:grid;gap:8px;justify-items:start}.part>*{width:100%}.part>.text{width:auto}
-.line{display:flex;align-items:center;gap:8px}div.line{min-height:48px}.line .words b{white-space:normal;overflow-wrap:anywhere;font-weight:400}.note{display:flex;gap:8px;color:var(--soft);font-size:14px}.pays{border-top:1px solid var(--line)}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
+.line{display:flex;align-items:center;gap:8px}div.line{min-height:48px}.line .words b{white-space:normal;overflow-wrap:anywhere;font-weight:400}.note{display:flex;gap:8px;color:var(--soft);font-size:14px}.note.with{align-items:center}.note.with span{flex:1}.pays{border-top:1px solid var(--line)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code,#save-password,#lock input[type=password],#gate input{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(520px,calc(100vw - 32px));max-height:86vh}dialog::backdrop{background:#0007}dialog .dhead{margin-bottom:6px}dialog section{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px;justify-items:start}dialog section>ul{width:100%}#locked{display:flex;gap:8px;width:100%}
 #snack{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--page);border-radius:14px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 30px #0004;z-index:5}#snack button{font-weight:700;min-height:36px;color:var(--c19)}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr);padding-inline:14px}header{padding-inline:14px}#side{grid-row:3}.opened #panel{position:fixed;inset:0;max-height:none;border-radius:0;z-index:4}#groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -90,6 +90,8 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 #bin-row{display:flex;align-items:center;gap:12px;width:100%}#bin-row .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
 .month .red[aria-pressed=true]{color:#fff!important}
 #links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}.phone #links{border:0;padding:0;flex:none}
+.locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
+#lock,#lock-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
 </style></head><body>
 <script>/* Safari before 15.4 cannot read the program below and would show an empty page. Plain old JavaScript on purpose. */
 if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding:30vh 24px 0;text-align:center">این مرورگر برای کازیه قدیمیه. اگه آیفون داری، از Settings، بخش General، Software Update، گوشی رو به iOS 15.4 یا تازه‌تر برسون و دوباره بازش کن.</p>'}</script>
@@ -102,11 +104,14 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <aside id="panel" hidden aria-label="کارت باز"><div class="phead"><button class="ghost flat p" data-a="close" aria-label="برگشت"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span id="p-sign"></span><small id="p-when"></small><button id="share" class="ghost p" data-a="share" aria-label="اشتراک"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M15 5.500a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M4 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M15 18.500a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M8.700 10.800l6.600-4M8.700 13.200l6.600 4"/></svg></button><button id="bin" class="ghost" data-a="trash" aria-label="انداختن تو سطل زباله" title="سطل زباله"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="ghost w" data-a="close" aria-label="بستن" title="بستن (Esc)"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea id="text" aria-label="متن کارت"></textarea><div id="parts"></div></aside>
 </main>
 <nav id="bar" class="p" hidden><button id="pen" data-a="pen" aria-label="نوشتن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button><button id="section" data-a="turn"></button></nav>
+<section id="stuck" hidden><h2>یه لحظه صبر کن</h2><p>یه برگه یا پنجره‌ی دیگه از کازیه بازه. اون رو ببند تا اینجا خودش ادامه بده. کارت‌هات سر جاشونن.</p></section>
+<section id="gate" hidden><i><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"/></svg></i><h2>کازیه قفله</h2><form id="gate-form"><input type="password" id="gate-password" placeholder="رمز" aria-label="رمز کازیه" autocomplete="current-password"><button class="main">باز کن</button></form><p id="gate-say" role="status"></p><button class="text" data-a="forgot">رمز یادم رفته</button><div id="gate-more" class="warn" hidden><p>رمز هیچ‌جا نگه داشته نشده و کسی نمی‌تونه پیداش کنه. تنها راه اینه که کارت‌های این مرورگر پاک بشن و از اول شروع کنی. بعدش می‌تونی کارت‌ها رو از گوگل‌درایو (با کد اتصال)، یا از یه فایل بک‌آپ برگردونی. چیزی که فقط همین‌جا بوده از دست می‌ره.</p><button class="text late" data-a="forget">پاک کردن و شروع از اول</button></div></section>
 <dialog id="ask"></dialog>
 <dialog id="settings" aria-label="تنظیمات"><div class="dhead"><button class="ghost flat p" data-a="close-settings" aria-label="برگشت"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2>تنظیمات</h2><button class="ghost w" data-a="close-settings" aria-label="بستن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section><h3>همگام‌سازی با گوگل‌درایو</h3><div id="sync"></div></section>
 <section id="install" hidden><h3>نصب کازیه</h3><div id="install-how"></div></section>
-<section><h3>بک‌آپ اپ اندروید</h3><p>فایل بک‌آپ گوشی رو باز کن تا کارت‌هاش بیاد اینجا. چیزی که اینجا داری عوض نمی‌شه.</p><button class="soft" data-a="backup">انتخاب فایل</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section>
+<section id="lock-part"><h3>قفل با رمز</h3><div id="lock"></div></section>
+<section id="backups"><h3>بک‌آپ</h3><p>همه‌ی کارت‌ها تو یه فایل، که هم اینجا باز می‌شه هم تو اپ اندروید.</p><input type="password" id="save-password" placeholder="رمز فایل (اختیاری)" aria-label="رمز فایل بک‌آپ، اختیاری" autocomplete="new-password"><small>بدون رمز، هرکی فایل رو داشته باشه می‌تونه بخوندش. اگه رمز بذاری و یادت بره، فایل دیگه باز نمی‌شه.</small><button class="soft" data-a="save-backup">گرفتن فایل بک‌آپ</button><p id="save-say" role="status"></p><p>فایل بک‌آپ گوشی یا همین‌جا رو باز کن تا کارت‌هاش بیاد. چیزی که داری عوض نمی‌شه.</p><button class="soft" data-a="backup">باز کردن فایل بک‌آپ</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section>
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
 <section><h3>ظاهر</h3><div id="looks" class="chips"></div></section>
 <section id="bin-part"><button id="bin-row" class="p" data-a="bin"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><span class="words"><b>سطل زباله</b><small></small></span></button><h3 class="w">سطل زباله</h3><small class="w">هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section>
@@ -682,38 +687,94 @@ function amountIn(text) {
 }
 const toman = n => persianDigits(String(n).replace(/\B(?=(\d{3})+$)/g, '٬')) + ' تومان'
 
-/** The day that folded words name: "پس‌فردا", or the next "دوشنبه". */
+/* Dates in words. The rules and their samples are shared with the Android app: compare/days.md and compare/days.json. */
+const ORDINALS = ['یکم', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم', 'شانزدهم', 'هفدهم', 'هجدهم', 'نوزدهم', 'بیستم', ...['یکم', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم'].map(x => 'بیست و ' + x), 'سی ام', 'سی و یکم']
+const NTH = '(?:(?:بیست|سی) ?و ?)?(?:یکم|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم)|(?:یاز|دواز|سیز|چهار|پانز|پونز|شانز|شونز|هف|هیف|هج|هیج|نوز)?دهم|بیستم|سی ?ام|اول'
+const ALIKE = { اول: 'یکم', پونزدهم: 'پانزدهم', شونزدهم: 'شانزدهم', هیفدهم: 'هفدهم', هیجدهم: 'هجدهم', سیام: 'سی ام' }
+const COUNTS = ['یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه', 'ده'], COUNT = `[0-9]{1,3}|یه|${COUNTS.join('|')}`
+const START = '(?:^|[^\\p{L}0-9/.:])', END = '(?![\\p{L}0-9])', MONTH = '(?:ماه|برج)', LAST = '(?:اخر|پایان)'
+// "۵ تیر آهن" is iron, not a day.
+const NAMES = `(${MONTHS.map(m => fold(m) + (m === 'تیر' ? '(?! ?(?:اهن|چوب|چراغ|برق|بتن|فلز))' : '')).join('|')})(?: ?ماه)?`
+const NEXT = '(?:بعد|بعدی|اینده|دیگه|دیگر)', YEAR = '(?: ?،? ?(?:سال ?)?(1[34][0-9]{2}))?'
+const re = (p, flags = '') => new RegExp(p, 'u' + flags)
+const FULL = re(`${START}(1[34][0-9]{2})([/.-])([0-9]{1,2})\\2([0-9]{1,2})(?![\\p{L}0-9/])`, 'g')
+const NAMED = re(`${START}(?:(${NTH})|([0-9]{1,2}) ?(?:ام|م)?)(?: ?(?:تا|الی|-) ?(?:(?:${NTH})|[0-9]{1,2} ?(?:ام|م)?))? ${NAMES}${YEAR}${END}`, 'g')
+const LAST_OF = re(`${START}${LAST} ${NAMES}${YEAR}${END}`, 'g')
+const OF_MONTH = re(`${START}(?:(${LAST})|(سر)|(${NTH})|([0-9]{1,2}) ?(?:ام|م)) (?:(همین|این) )?${MONTH}(?:ی? (${NEXT}))?${END}`)
+const AHEAD = re(`${START}(${COUNT}) (روز|هفته|ماه)ی? (?:بعد|دیگه|دیگر)${END}`)
+const WEEK_AHEAD = re(`${START}هفته ?ی? ${NEXT}${END}`), THIS_WEEK = re(`${START}(?:این|همین) هفته${END}`)
+const WEEKDAY = re(`(?:^|[^\\p{L}])(?:(یک|دو|سه|چهار|پنج)? ?(شنبه)|جمعه)(?=ی?(?:$|[^\\p{L}]))`)
+/** "خیابان ۱۷ شهریور" is a place. */
+const PLACE = re(`(?:^|[^\\p{L}])(?:خیابان|خیابون|خ|میدان|میدون|بلوار|کوچه|بزرگراه|اتوبان|مترو|ایستگاه|چهارراه|چهار راه|سهراه|سه راه|تقاطع|نبش|پل|پارک|شهرک|بیمارستان|درمانگاه|مدرسه|دبیرستان|مسجد|پاساژ|ورزشگاه|استادیوم)ی?[ .:]*$`)
+const nth = (word, digits) => (digits ? +digits : ORDINALS.indexOf(ALIKE[word.replace(/ /g, '')] ?? word.replace(/^(بیست|سی) ?و ?/, '$1 و ')) + 1)
+const lengthOf = (y, m) => persianMonth(y, m + 1) - persianMonth(y, m)
+/** The day [d] of a Persian month, or null when the month has no such day. Without a year it is this year's, or next year's when that is nearer. */
+function dated(y, m, d, today) {
+  if (m < 1 || m > 12 || d < 1) return null
+  const now = jalali(today).year, at = year => (d <= lengthOf(year, m) ? persianMonth(year, m) + d - 1 : null)
+  if (y) return at(y)
+  const day = at(now)
+  return day !== null && day >= today - 183 ? day : at(now + 1)
+}
+
+/** The day that folded words name, or null. A date that has passed is given as it is. */
 function dayIn(f, today) {
+  const free = m => !PLACE.test(f.slice(0, m.index + /^[^\p{L}0-9]?/u.exec(m[0])[0].length)), nameOf = s => MONTHS.findIndex(m => fold(m) === s) + 1
+  const dates = [
+    ...[...f.matchAll(FULL)].map(m => [m.index, dated(+m[1], +m[3], +m[4], today)]),
+    ...[...f.matchAll(NAMED)].filter(free).map(m => [m.index, dated(+m[4], nameOf(m[3]), nth(m[1], m[2]), today)]),
+    ...[...f.matchAll(LAST_OF)].map(m => { const month = nameOf(m[1]), y = +m[2] || jalali(today).year, end = y => persianMonth(y, month + 1) - 1; return [m.index, end(y) < today - 183 && !m[2] ? end(y + 1) : end(y)] }),
+  ].filter(d => d[1] !== null).sort((a, b) => a[0] - b[0]).map(d => d[1])
+  const ahead = dates.find(d => d >= today)
+  if (ahead !== undefined) return ahead
   if (/پس ?فردا/.test(f)) return today + 2
   if (f.includes('فردا')) return today + 1
   if (f.includes('امروز') || f.includes('امشب')) return today
-  const m = /(?:^|[^\p{L}])(?:(یک|دو|سه|چهار|پنج)? ?(شنبه)|جمعه)(?=$|[^\p{L}])/u.exec(f)
-  if (!m) return null
-  const day = m[2] ? ['یک', 'دو', 'سه', 'چهار', 'پنج'].indexOf(m[1]) + 1 : 6
+  if (dates.length) return dates[0]
+
+  const month = monthStart(today), o = OF_MONTH.exec(f)
+  if (o) {
+    const [, last, start, word, digits, same, next] = o, d = last ? 31 : start ? 1 : nth(word, digits)
+    const at = s => s + Math.min(d, monthAfter(s) - s) - 1
+    if (d >= 1 && d <= 31) return next ? at(monthAfter(month)) : same || at(month) >= today ? at(month) : at(monthAfter(month))
+  }
+  const n = AHEAD.exec(f), count = n && (/[0-9]/.test(n[1]) ? +n[1] : Math.max(0, COUNTS.indexOf(n[1])) + 1)
+  if (n && n[2] === 'روز') return today + count
+  if (n && n[2] === 'ماه') return monthly(today, count + 1).at(-1)
+  const w = WEEKDAY.exec(f), day = w && (w[2] ? ['یک', 'دو', 'سه', 'چهار', 'پنج'].indexOf(w[1]) + 1 : 6), weeks = n ? count : WEEK_AHEAD.test(f) ? 1 : 0
+  if (!w) return weeks ? today + 7 * weeks : null
+  if (weeks || THIS_WEEK.test(f)) return today - weekday(today) + 7 * weeks + day
   return today + (mod(day - weekday(today), 7) || 7)
 }
 const CLOCK = '([0-9]{1,2})(?::([0-9]{2}))?(?: ?(و نیم|و ربع))?'
 const HOURS = new RegExp(`(?:ساعت|از) ?${CLOCK}(?: ?(?:صبح|ظهر|بعد ?از ?ظهر|عصر|شب))?(?: ?(?:تا|الی|-) ?(?:ساعت ?)?${CLOCK})?`, 'g')
+const DAYS_AFTER = re(`^ ?(?:ام|م)? ${NAMES}${END}`)
 /** The hours that folded words name, such as "ساعت ۵ تا ۶". Below eight means the afternoon, unless they say morning. */
 function hoursIn(f) {
-  const none = { start: null, end: null }, g = [...f.matchAll(HOURS)].find(m => m[0].startsWith('ساعت') || m[4])
+  // "از ۱۰ تا ۱۲ دی" counts days.
+  const none = { start: null, end: null }, days = m => DAYS_AFTER.test(f.slice(m.index + m[0].length))
+  const g = [...f.matchAll(HOURS)].find(m => m[0].startsWith('ساعت') || m[4] && !days(m))
   if (!g || +g[1] > 23) return none
   const minutes = i => (g[i] !== undefined && +g[i] < 60 ? +g[i] : g[i + 1] === 'و نیم' ? 30 : g[i + 1] === 'و ربع' ? 15 : 0)
   const morning = f.includes('صبح'), late = /بعد ?از ?ظهر|عصر|شب/.test(f.replace('شنبه', '')), named = +g[1]
   const start = (!morning && named >= 1 && named <= 7 || late && named >= 1 && named <= 11 ? named + 12 : named) * 60 + minutes(2)
-  let end = g[4] !== undefined && +g[4] < 24 ? +g[4] * 60 + minutes(5) : null
+  let end = g[4] !== undefined && +g[4] < 24 && !days(g) ? +g[4] * 60 + minutes(5) : null
   if (end !== null && end <= start) end += 720
   return { start, end: end !== null && end > start && end < 1440 ? end : null }
 }
+const MONTHLY = re(`${START}(?:(${LAST})|(سر)|(${NTH})|([0-9]{1,2}) ?(?:ام|م)?) ?هر ?${MONTH}${END}`)
+const MONTHLY_ON = re(`${START}هر ?${MONTH} (?:در |تو |توی )?(?:(${LAST})|(?:روز )?(${NTH})|(?:روز )([0-9]{1,2}) ?(?:ام|م)?|([0-9]{1,2}) ?(?:ام|م))${END}`)
+const TIMES = /([0-9]{1,3})\s*(?:تا\s*)?(?:قسط|ماهه|ماه(?!\p{L}| ?(?:دیگه|دیگر|بعد|اینده)))/u
 /** When and how often a payment's words say it is due. */
 function planIn(text, kind, today) {
-  const f = fold(text), e = /([0-9]{1,2})\s*(?:ام|م)?\s*هر\s*ماه/.exec(f), dom = e && +e[1] >= 1 && +e[1] <= 31 ? +e[1] : null
+  const f = fold(text), a = MONTHLY.exec(f), b = a ? null : MONTHLY_ON.exec(f)
+  const day = a ? (a[1] ? 31 : a[2] ? 1 : nth(a[3], a[4])) : b ? (b[1] ? 31 : nth(b[2], b[3] ?? b[4])) : 0, dom = day >= 1 && day <= 31 ? day : null
   let first = null
   if (dom) {
     const s = monthStart(today)
     first = [s, monthAfter(s)].map(m => m + Math.min(dom, monthAfter(m) - m) - 1).find(d => d >= today)
   } else first = dayIn(f, today)
-  const times = /([0-9]{1,3})\s*(?:تا\s*)?(?:قسط|ماهه|ماه(?!\p{L}))/u.exec(f), years = /([0-9]{1,2})\s*سال/.exec(f)
+  const times = TIMES.exec(f), years = /([0-9]{1,2})\s*سال/.exec(f)
   return { first, monthly: !!dom || kind === 'Loan', count: Math.min(600, Math.max(1, times ? +times[1] : years ? years[1] * 12 : 12)) }
 }
 const MEETING = /(?:^|[^\p{L}])(?:جلسه|قرار|نوبت|ملاقات|دیدار|مهمونی|مهمانی)(?=ی?(?:$|[^\p{L}]))/u
@@ -834,6 +895,62 @@ function blocks(entries) {
 }
 
 return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, describeRemind, kindIn, amountIn, toman, dayIn, hoursIn, planIn, view, isPaid, isLate, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
+})()
+/* ==== follow.js ==== */
+const follow_js = (() => {
+const { fold } = read_js
+const P = plan_js
+/* When the words of a card change, the amount, day and hours that came from those words go along. What was set by hand is only offered. */
+
+const wordsOf = (text, v, day) => ({ amount: P.amountIn(text), day: v.pay ? P.planIn(text, v.pay.kind, day).first : P.dayIn(fold(text), day), ...P.hoursIn(fold(text)) })
+
+/** Taken at the first edit, before the words change: what the card holds and which parts of it are the words' own. */
+function tie(v) {
+  const wrote = P.dayOf(v.at), w = wordsOf(v.text, v, wrote), { day, start, end } = v.due
+  return {
+    id: v.id, wrote, words: w, was: { amount: v.pay?.amount ?? 0, day, start, end },
+    amount: v.given && v.pay.amount === w.amount, day: day !== null && day === w.day, hours: day !== null && !v.pay && start === w.start && end === w.end,
+  }
+}
+/** Whether the words name another day than at first. "فردا" that is written now counts from today, not from the day of the card. */
+const newDay = (t, v) => (v.pay ? P.planIn(v.text, v.pay.kind, t.wrote).first : P.dayIn(fold(v.text), t.wrote)) !== t.words.day
+
+/** [v] already has the new words. Gives what the words say now and the card does not: [change] goes along, [offer] waits for the user. */
+function follow(t, v, today) {
+  const w = wordsOf(v.text, v, today), change = {}, offer = {}
+  const say = (k, tied, value, now, first) => { if (value !== now) { if (tied) change[k] = value; else if (value !== first) offer[k] = value } }
+  if (v.given && w.amount) say('amount', t.amount, w.amount, v.pay.amount, t.words.amount)
+  if (v.due.day === null) return { change, offer }
+  const moved = newDay(t, v), day = moved ? w.day : t.was.day
+  // Ticks belong to months, so an instalment that has some is not moved without asking.
+  if (day !== null && (!moved || day >= today)) say('day', t.day && !(v.pay?.monthly && Object.keys(v.pay.paid).length), day, v.due.day, t.was.day)
+  if (!v.pay && w.start !== null && (w.start !== v.due.start || w.end !== v.due.end)) {
+    if (t.hours) Object.assign(change, { start: w.start, end: w.end }); else if (w.start !== t.words.start || w.end !== t.words.end) Object.assign(offer, { start: w.start, end: w.end })
+  }
+  return { change, offer }
+}
+/** The fields of the card that take in [c], as follow gives it. */
+function written(c, v) {
+  const out = {}
+  if ('amount' in c) out.pay = P.writePay({ ...v.pay, amount: c.amount })
+  if ('day' in c || 'start' in c) {
+    out.due = P.writeDue({ ...v.due, ...('day' in c ? { day: c.day } : {}), ...('start' in c ? { start: c.start, end: c.end } : {}) })
+    if ('day' in c && v.given) out.pay = P.writePay({ ...v.pay, ...('amount' in c ? { amount: c.amount } : {}), paid: ticks(v, c.day) })
+  }
+  return out
+}
+/** What went along since the first edit, as it was before, or null. */
+function gone(t, v) {
+  const back = {}, { day, start, end } = v.due
+  if (v.given && v.pay.amount !== t.was.amount) back.amount = t.was.amount
+  if (day !== null && day !== t.was.day && t.was.day !== null) back.day = t.was.day
+  if (!v.pay && (start !== t.was.start || end !== t.was.end)) Object.assign(back, { start: t.was.start, end: t.was.end })
+  return Object.keys(back).length ? back : null
+}
+/** The ticks that stay when the first day becomes [day]: those of instalments only while the months are the same, as in the Android app. */
+const ticks = (v, day, monthly = v.pay.monthly) => (monthly === v.pay.monthly && (!monthly || day !== null && v.due.day !== null && P.monthStart(day) === P.monthStart(v.due.day)) ? v.pay.paid : {})
+
+return { tie, newDay, follow, written, gone, ticks }
 })()
 /* ==== bits.js ==== */
 const bits_js = (() => {
@@ -975,116 +1092,6 @@ const sectionButton = (diary, today, due) => (diary ? icon('cards') : `${icon('d
 
 return { reachRows, phoneCard, nearStrip, entryRow, diaryPage, sectionButton }
 })()
-/* ==== store.js ==== */
-const store_js = (() => {
-/* The cards, in memory for the screen and in the browser's IndexedDB for good. Cards keep Android's form and are never changed in place. */
-class Store {
-  cards = new Map()
-  /** False when this browser keeps nothing, for instance in a private window. */
-  lasting = false
-  #db = null
-  #changed
-  #tabs = null
-  #writing = 0
-  #elsewhere
-
-  /** [elsewhere] runs when another tab changed something. */
-  constructor(changed, elsewhere = () => {}) { this.#changed = changed; this.#elsewhere = elsewhere }
-
-  async open() {
-    try {
-      this.#db = await new Promise((ok, no) => {
-        const r = indexedDB.open('kazieh', 1)
-        r.onupgradeneeded = () => { r.result.createObjectStore('cards', { keyPath: 'id' }); r.result.createObjectStore('about') }
-        r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error)
-      })
-      this.lasting = true
-      await this.#read()
-      this.#tabs = new BroadcastChannel('kazieh')
-      this.#tabs.onmessage = async () => { await this.#read(); await this.#elsewhere(); this.#changed() }
-    } catch (e) { console.warn('Nothing is kept in this browser', e) }
-  }
-  #ask(store, work) {
-    return new Promise((ok, no) => { const r = work(this.#db.transaction(store).objectStore(store)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
-  }
-  async #read() { this.cards = new Map((await this.#ask('cards', s => s.getAll())).map(c => [c.id, c])) }
-
-  /** Writes and wipes together, so a change is either there as a whole or not at all. */
-  #write(put, wipe = []) {
-    for (const c of put) this.cards.set(c.id, c)
-    for (const id of wipe) this.cards.delete(id)
-    this.#changed()
-    if (!this.#db) return Promise.resolve(false)
-    this.#writing++
-    return new Promise(ok => {
-      const t = this.#db.transaction('cards', 'readwrite'), s = t.objectStore('cards')
-      for (const c of put) s.put(c)
-      for (const id of wipe) s.delete(id)
-      t.oncomplete = () => { this.#writing--; this.#tabs?.postMessage(0); ok(true) }
-      t.onabort = () => { this.#writing--; this.lasting = false; this.#changed(); ok(false) }
-    })
-  }
-  /**
-   * For the sync: hands over the cards and the state as they are kept, and writes what comes back, all in one step.
-   * [work] must answer at once. Starts again when the user changed a card in the meantime.
-   */
-  async exchange(work) {
-    if (!this.#db) return false
-    for (;;) {
-      const done = await new Promise(ok => {
-        const t = this.#db.transaction(['cards', 'about'], 'readwrite'), s = t.objectStore('cards'), a = t.objectStore('about')
-        let changed = false, handed = false
-        a.get('state').onsuccess = e => {
-          const state = e.target.result
-          s.getAll().onsuccess = r => {
-            if (this.#writing) return t.abort()
-            handed = true
-            const out = work(r.target.result, state)
-            for (const c of out.put) { s.put(c); this.cards.set(c.id, c) }
-            for (const id of out.wipe) { s.delete(id); this.cards.delete(id) }
-            a.put(out.state, 'state'); a.put(out.about, 'sync')
-            changed = out.put.length + out.wipe.length > 0
-          }
-        }
-        t.oncomplete = () => { if (changed) this.#tabs?.postMessage(0); ok('yes') }
-        t.onabort = () => ok(handed ? 'no' : 'again')
-      })
-      if (done === 'yes') return true
-      // What the screen holds must not get ahead of what is kept.
-      if (done === 'no') { await this.#read(); this.#changed(); return false }
-      await new Promise(r => setTimeout(r, 20))
-    }
-  }
-  get(id) { return this.cards.get(id) }
-  add(card) { return this.#write([card]) }
-  change(id, change) {
-    const old = this.get(id)
-    if (!old) return Promise.resolve(false)
-    const card = { ...old, ...change }
-    for (const k of Object.keys(card)) if (card[k] === undefined || card[k] === '' && k !== 'text') delete card[k]
-    return this.#write([card])
-  }
-  wipe(ids) { return this.#write([], ids) }
-  /** As on Android: adds the cards that are missing or in the trash and leaves the others alone. */
-  async bringIn(cards) {
-    const now = Date.now(), fresh = cards.filter(c => c && typeof c.id === 'string' && typeof c.text === 'string' && c.text.trim() && (this.get(c.id)?.deleted ?? 1))
-      .map(c => ({ id: c.id, text: c.text, at: Number(c.at) || now, ...(Array.isArray(c.groups) && c.groups.length ? { groups: c.groups.map(String) } : {}), ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => typeof c[k] === 'string' && c[k]).map(k => [k, c[k]])) }))
-    await this.#write(fresh)
-    return fresh.length
-  }
-  async about(key) { return this.#db ? this.#ask('about', s => s.get(key)) : undefined }
-  /** An undefined [value] removes it. */
-  setAbout(key, value) {
-    if (!this.#db) return Promise.resolve(false)
-    return new Promise(ok => { const t = this.#db.transaction('about', 'readwrite'), s = t.objectStore('about'); if (value === undefined) s.delete(key); else s.put(value, key); t.oncomplete = () => ok(true); t.onabort = () => ok(false) })
-  }
-  /** Lets the other tabs look again, also when no card changed. */
-  tell() { this.#tabs?.postMessage(0) }
-  clearOld() { const old = [...this.cards.values()].filter(c => c.deleted && c.deleted < Date.now() - 30 * 864e5).map(c => c.id); if (old.length) this.wipe(old) }
-}
-
-return { Store }
-})()
 /* ==== crypt.js ==== */
 const crypt_js = (() => {
 /* Locking and opening files. AES-256-GCM with a PBKDF2 key, the same as Lock.kt in the Android app. */
@@ -1162,7 +1169,328 @@ async function openBackup(file, password = '') {
   return root.cards
 }
 
-return { WrongKey, newCode, readCode, makeKey, lockState, peek, openState, openBackup }
+/** A backup file in the form of the Android app (Lock.kt, Store.export), so that both can open it. */
+async function writeBackup(cards, password = '') {
+  const inside = JSON.stringify({ app: 'damdast', version: 1, cards }, null, 1)
+  if (!password.trim()) return inside
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12))
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derive(password, salt, ROUNDS), enc.encode(inside))
+  return JSON.stringify({ app: 'damdast', version: 2, locked: { rounds: ROUNDS, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(data)) } }, null, 1)
+}
+
+/* The lock of this browser. The cards are sealed with a random key, and only that key is locked with the password. So a new password does not touch the cards. */
+
+const VAULT = enc.encode('kazieh-lock|1')
+const vaultKey = bytes => crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt'])
+/** [bytes] is the random key, made anew when it is left out. Gives the lock to keep and the key to work with. */
+async function makeLock(password, bytes = crypto.getRandomValues(new Uint8Array(32))) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12))
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: VAULT }, await derive(password, salt, ROUNDS), bytes)
+  return { lock: { rounds: ROUNDS, salt, iv, data }, key: await vaultKey(bytes) }
+}
+/** Throws WrongKey when the password is wrong. */
+async function openLock({ rounds, salt, iv, data }, password) {
+  const outer = await derive(password, salt, rounds)
+  let bytes
+  try { bytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: VAULT }, outer, data)) } catch { throw new WrongKey('Wrong password') }
+  return { bytes, key: await vaultKey(bytes) }
+}
+/** [name] says what is inside, so that sealed things cannot take each other's place. */
+async function seal(key, name, value) {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  return { iv, data: await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(name) }, key, enc.encode(JSON.stringify(value))) }
+}
+const unseal = async (key, name, { iv, data }) => JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(name) }, key, data)))
+
+return { WrongKey, newCode, readCode, makeKey, lockState, peek, openState, openBackup, writeBackup, makeLock, openLock, seal, unseal }
+})()
+/* ==== store.js ==== */
+const store_js = (() => {
+const { makeKey, makeLock, openLock, seal, unseal } = crypt_js
+/*
+ * The cards, in memory for the screen and in the browser's IndexedDB for good. Cards keep Android's form and are never changed in place.
+ *
+ * With a password ("lock" in the store "about"), every card and what the sync knows is sealed in the database, and the page
+ * holds the key only while it is open. The database then has version 2, which a page from before the lock cannot open:
+ * it would take the sealed cards for empty ones. "rev" counts the writes, because sealing cannot happen inside a transaction.
+ */
+
+/** What is sealed in "about" beside the cards. */
+const SECRET = ['sync', 'token', 'state']
+const done = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
+/** Alike apart from the sync's key, which cannot be read out. */
+const same = (a, b) => { const flat = v => { if (!v || typeof v !== 'object') return JSON.stringify(v); const { key, ...rest } = v; return JSON.stringify([!!key, rest]) }; return flat(a) === flat(b) }
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+class Store {
+  cards = new Map()
+  /** False when this browser keeps nothing, for instance in a private window. */
+  lasting = false
+  #db = null
+  #changed
+  #tabs = null
+  #writing = 0
+  #edits = 0
+  #elsewhere
+  #leaving
+  #stuck
+  #lock = null
+  #key = null
+  #queue = Promise.resolve()
+  #syncKeys = new Map()
+
+  /**
+   *  [elsewhere] runs when another tab changed something, [leaving] when this page has to save what is typed and start anew,
+   *  [stuck] when it waits for an old page in another tab to be closed, and again when that is over. */
+  constructor(changed, elsewhere = () => {}, leaving = () => {}, stuck = () => {}) { this.#changed = changed; this.#elsewhere = elsewhere; this.#leaving = leaving; this.#stuck = stuck }
+
+  /** There is a password, and the page does not have it yet. */
+  get locked() { return !!this.#lock && !this.#key }
+  /** There is a password. */
+  get sealed() { return !!this.#lock }
+
+  async open() {
+    try {
+      await this.#connect()
+      this.lasting = true
+      this.#lock = (await done(this.#db.transaction('about').objectStore('about').get('lock'))) ?? null
+      this.#tabs = new BroadcastChannel('kazieh')
+      this.#tabs.onmessage = async e => {
+        if (e.data === 'flush') return this.#leaving(false)
+        if (e.data === 'reload') return this.#leaving(true)
+        if (this.locked) return
+        await this.#read(); await this.#elsewhere(); this.#changed()
+      }
+      if (!this.#lock) await this.#read()
+    } catch (e) { this.lasting = false; console.warn('Nothing is kept in this browser', e) }
+  }
+  async #connect(version) {
+    // A page from before the lock does not let go of the database. The browser then makes every other page wait, also after a reload.
+    let told = false
+    const slow = setTimeout(() => { told = true; this.#stuck(true) }, 2000)
+    try {
+      this.#db = await new Promise((ok, no) => {
+        const r = version ? indexedDB.open('kazieh', version) : indexedDB.open('kazieh')
+        r.onupgradeneeded = e => { if (!e.oldVersion) { r.result.createObjectStore('cards', { keyPath: 'id' }); r.result.createObjectStore('about') } }
+        r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error)
+      })
+    } finally { clearTimeout(slow); if (told) this.#stuck(false) }
+    this.#db.onversionchange = async () => { const db = this.#db; if (this.#raising) return db.close(); await this.#leaving(false); await this.idle(); db.close(); this.#leaving(true) }
+  }
+  #raising = false
+
+  /** Everything written so far is kept. */
+  async idle() { while (this.#writing) await sleep(10) }
+
+  /* ---- sealing ---- */
+
+  async #hide(name, value, key = this.#key) {
+    if (value === undefined) return undefined
+    // The key of the sync cannot be read out. It is made from its code again.
+    if (name === 'sync' && value) { const { key: own, ...rest } = value; if (own) this.#syncKeys.set(rest.code + rest.salt, own); value = { ...rest, keyed: !!own } }
+    return seal(key, name, value)
+  }
+  async #show(name, box, key = this.#key) {
+    if (box === undefined) return undefined
+    const value = await unseal(key, name, box)
+    if (name !== 'sync' || !value) return value
+    const { keyed, ...rest } = value, k = rest.code + rest.salt
+    if (!keyed) return rest
+    if (!this.#syncKeys.has(k)) this.#syncKeys.set(k, (await makeKey(rest.code, rest.salt)).key)
+    return { ...rest, key: this.#syncKeys.get(k) }
+  }
+  async #hideCard(card, key = this.#key) { return { id: card.id, ...(await seal(key, 'card|' + card.id, card)) } }
+  #showCard = (box, key = this.#key) => unseal(key, 'card|' + box.id, box)
+
+  async #read() {
+    for (;;) {
+      const before = this.#edits, l = await done(this.#db.transaction('cards').objectStore('cards').getAll()), cards = this.#key && !l.some(c => !c.data) ? await Promise.all(l.map(b => this.#showCard(b))) : l
+      // Another tab set a password and this one has not heard of it.
+      if (!this.#key && l.some(c => c.data)) return this.#leaving(true)
+      // What the user wrote in the meantime is not in [l].
+      if (before !== this.#edits || this.#writing) { await sleep(10); continue }
+      this.cards = new Map(cards.map(c => [c.id, c]))
+      return
+    }
+  }
+
+  /**
+   * One step in the database. [work] gets both stores and may only write. [key] is what the things to write were sealed with, or null.
+   * Refuses when that does not fit the database, and with [rev], when something was written since. Gives 'yes', 'no' or 'again'.
+   */
+  #step(work, key, rev) {
+    return new Promise(ok => {
+      let again = false, t
+      try { t = this.#db.transaction(['cards', 'about'], 'readwrite') } catch (e) { console.warn(e); return ok('no') }
+      const s = t.objectStore('cards'), a = t.objectStore('about')
+      if (rev === undefined) work(s, a)
+      a.get('lock').onsuccess = e => { if (!!e.target.result !== !!key) { again = true; t.abort() } }
+      a.get('rev').onsuccess = e => {
+        const n = e.target.result ?? 0
+        if (again) return
+        if (rev !== undefined) { if (rev !== n || this.#writing) { again = true; return t.abort() } work(s, a) }
+        a.put(n + 1, 'rev')
+      }
+      t.oncomplete = () => ok('yes'); t.onabort = () => ok(again ? 'again' : 'no')
+    })
+  }
+
+  /** Writes and wipes together, so a change is either there as a whole or not at all. */
+  #write(put, wipe = []) {
+    for (const c of put) this.cards.set(c.id, c)
+    for (const id of wipe) this.cards.delete(id)
+    this.#edits++
+    this.#changed()
+    if (!this.#db) return Promise.resolve(false)
+    return this.#put(async key => (key ? Promise.all(put.map(c => this.#hideCard(c, key))) : put), (l, s) => { for (const c of l) s.put(c); for (const id of wipe) s.delete(id) })
+  }
+  /** [make] prepares what [work] writes. Without a password nothing is waited for, so that the last words before closing the page are kept. */
+  async #put(make, work, tell = true) {
+    this.#writing++
+    const plain = !this.#key, one = async () => {
+      for (let n = 0; ; n++) {
+        const key = this.#key, l = await make(key), r = await this.#step((s, a) => work(l, s, a), key)
+        if (r !== 'again') return r === 'yes'
+        // Another tab changed the lock.
+        if (n === 40) { this.#leaving(true); return false }
+        await sleep(50)
+      }
+    }
+    // In order: sealing takes a moment, and an older version of a card must not land after a newer one.
+    const run = plain ? one() : (this.#queue = this.#queue.then(one, one))
+    const ok = await run
+    this.#writing--
+    if (ok) { if (tell) this.#tabs?.postMessage(0) } else { this.lasting = false; this.#changed() }
+    return ok
+  }
+  /** Both stores as they are, and the count that goes with them. */
+  async #all() {
+    const t = this.#db.transaction(['cards', 'about']), a = t.objectStore('about')
+    const [cards, rev, ...about] = await Promise.all([done(t.objectStore('cards').getAll()), done(a.get('rev')), ...SECRET.map(k => done(a.get(k)))])
+    return { cards, rev: rev ?? 0, about: Object.fromEntries(SECRET.map((k, i) => [k, about[i]])) }
+  }
+
+  /**
+   * For the sync: hands over the cards and the state as they are kept, and writes what comes back, all in one step.
+   * [work] must answer at once. Starts again when something was changed in the meantime.
+   */
+  async exchange(work) {
+    if (!this.#db) return false
+    for (;;) {
+      await this.idle()
+      const all = await this.#all(), key = this.#key, cards = key ? await Promise.all(all.cards.map(b => this.#showCard(b, key))) : all.cards
+      const out = work(cards, key ? await this.#show('state', all.about.state, key) : all.about.state)
+      const [put, state, about] = key ? await Promise.all([Promise.all(out.put.map(c => this.#hideCard(c, key))), this.#hide('state', out.state, key), this.#hide('sync', out.about, key)]) : [out.put, out.state, out.about]
+      let handed = false
+      const r = await this.#step((s, a) => {
+        handed = true
+        for (const c of put) s.put(c)
+        for (const id of out.wipe) s.delete(id)
+        a.put(state, 'state'); a.put(about, 'sync')
+        for (const c of out.put) this.cards.set(c.id, c)
+        for (const id of out.wipe) this.cards.delete(id)
+        this.#edits++
+      }, key, all.rev)
+      if (r === 'yes') { if (out.put.length + out.wipe.length) this.#tabs?.postMessage(0); return true }
+      // What the screen holds must not get ahead of what is kept.
+      if (r === 'no') { if (handed) { await this.#read(); this.#changed() } return false }
+      await sleep(20)
+    }
+  }
+  get(id) { return this.cards.get(id) }
+  add(card) { return this.#write([card]) }
+  change(id, change) {
+    const old = this.get(id)
+    if (!old) return Promise.resolve(false)
+    const card = { ...old, ...change }
+    for (const k of Object.keys(card)) if (card[k] === undefined || card[k] === '' && k !== 'text') delete card[k]
+    return this.#write([card])
+  }
+  wipe(ids) { return this.#write([], ids) }
+  /** As on Android: adds the cards that are missing or in the trash and leaves the others alone. */
+  async bringIn(cards) {
+    const now = Date.now(), fresh = cards.filter(c => c && typeof c.id === 'string' && typeof c.text === 'string' && c.text.trim() && (this.get(c.id)?.deleted ?? 1))
+      .map(c => ({ id: c.id, text: c.text, at: Number(c.at) || now, ...(Array.isArray(c.groups) && c.groups.length ? { groups: c.groups.map(String) } : {}), ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => typeof c[k] === 'string' && c[k]).map(k => [k, c[k]])) }))
+    await this.#write(fresh)
+    return fresh.length
+  }
+  /** The cards as they stand in a backup file of the Android app. The trash is left out, as there. */
+  forBackup() {
+    return [...this.cards.values()].filter(c => !c.deleted).sort((a, b) => a.at - b.at)
+      .map(c => ({ id: c.id, text: c.text, at: c.at, groups: c.groups ?? [], ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => c[k]).map(k => [k, c[k]])) }))
+  }
+  async about(key) {
+    if (!this.#db) return undefined
+    if (this.#key) await this.#queue
+    const v = await done(this.#db.transaction('about').objectStore('about').get(key))
+    return this.#key && SECRET.includes(key) ? this.#show(key, v) : v
+  }
+  /** An undefined [value] removes it. */
+  setAbout(key, value) {
+    if (!this.#db) return Promise.resolve(false)
+    return this.#put(async k => (k && SECRET.includes(key) ? this.#hide(key, value, k) : value), (v, s, a) => { if (v === undefined) a.delete(key); else a.put(v, key) }, false)
+  }
+  /** Lets the other tabs look again, also when no card changed. */
+  tell() { this.#tabs?.postMessage(0) }
+  clearOld() { const old = [...this.cards.values()].filter(c => c.deleted && c.deleted < Date.now() - 30 * 864e5).map(c => c.id); if (old.length) this.wipe(old) }
+
+  /* ---- the password ---- */
+
+  /** Throws WrongKey when the password is wrong. */
+  async unlock(password) { this.#key = (await openLock(this.#lock, password)).key; await this.#read() }
+
+  /**
+   * Seals everything. The old form is only replaced after the new one was opened again and found equal, and all in one step:
+   * when anything goes wrong or the page is closed, the cards are as they were.
+   */
+  async setLock(password) {
+    if (this.#lock || !this.#db) throw new Error('not now')
+    this.#tabs?.postMessage('flush'); await sleep(300); await this.idle()
+    if (this.#db.version < 2) { this.#raising = true; try { await this.#connect(2); this.lasting = true } finally { this.#raising = false } }
+    const { lock, key } = await makeLock(password)
+    await openLock(lock, password)
+    for (;;) {
+      await this.idle()
+      const all = await this.#all(), cards = await Promise.all(all.cards.map(c => this.#hideCard(c, key))), about = await Promise.all(SECRET.map(k => this.#hide(k, all.about[k], key)))
+      this.#syncKeys.clear()
+      for (const [i, c] of cards.entries()) if (!same(await this.#showCard(c, key), all.cards[i])) throw new Error('not the same')
+      for (const [i, k] of SECRET.entries()) if (!same(await this.#show(k, about[i], key), all.about[k])) throw new Error('not the same')
+      const r = await this.#step((s, a) => { for (const c of cards) s.put(c); SECRET.forEach((k, i) => (about[i] === undefined ? a.delete(k) : a.put(about[i], k))); a.put(lock, 'lock') }, null, all.rev)
+      if (r === 'no') throw new Error('not kept')
+      if (r === 'yes') { this.#lock = lock; this.#key = key; this.#tabs?.postMessage('reload'); return }
+      await sleep(20)
+    }
+  }
+  /** The cards stay as they are, only the way to their key changes. Throws WrongKey. */
+  async changeLock(old, password) {
+    const { bytes } = await openLock(this.#lock, old), { lock } = await makeLock(password, bytes)
+    await openLock(lock, password)
+    if (!(await this.setAbout('lock', lock))) throw new Error('not kept')
+    this.#lock = lock
+  }
+  /** Writes everything open again, in one step. Throws WrongKey. */
+  async dropLock(password) {
+    await openLock(this.#lock, password)
+    this.#tabs?.postMessage('flush'); await sleep(300)
+    for (;;) {
+      await this.idle()
+      const all = await this.#all(), cards = await Promise.all(all.cards.map(b => this.#showCard(b))), about = await Promise.all(SECRET.map(k => this.#show(k, all.about[k])))
+      const r = await this.#step((s, a) => { for (const c of cards) s.put(c); SECRET.forEach((k, i) => (about[i] === undefined ? a.delete(k) : a.put(about[i], k))); a.delete('lock') }, this.#key, all.rev)
+      if (r === 'no') throw new Error('not kept')
+      if (r === 'yes') { this.#lock = this.#key = null; this.#tabs?.postMessage('reload'); return }
+      await sleep(20)
+    }
+  }
+  /** For a forgotten password: nothing of this browser stays. */
+  async forget() {
+    const t = this.#db.transaction(['cards', 'about'], 'readwrite')
+    t.objectStore('cards').clear(); t.objectStore('about').clear()
+    await new Promise((ok, no) => { t.oncomplete = ok; t.onabort = () => no(t.error) })
+    this.#tabs?.postMessage('reload')
+  }
+}
+
+return { Store }
 })()
 /* ==== samples.js ==== */
 const samples_js = (() => {
@@ -1719,9 +2047,10 @@ return { CLIENT }
 const ui_js = (() => {
 const { ICONS } = icons_js
 const { latinDigits, persianDigits, prettyPhone, accountWord, fold, without } = read_js
+const { tie, follow, written, gone, newDay, ticks } = follow_js
 const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf: whenIs } = bits_js
 const { Store } = store_js
-const { openBackup, WrongKey } = crypt_js
+const { openBackup, writeBackup, WrongKey } = crypt_js
 const { samples } = samples_js
 const { Sync } = sync_js
 const { CLIENT } = config_js
@@ -1740,12 +2069,14 @@ let now = Date.now(), today = P.dayOf(now)
 /** What the user is looking at. [aim] is the day that the next card is written for. */
 const at = { group: '', tag: '', open: null, day: today, month: P.monthStart(today), aim: null, row: 0, limit: MORE, pick: false, allPays: false,
   /** Only in the narrow layout: the page behind an opened card, the diary's view, a card being written ({ id, day, hour, pay, touched }), and small things that are unfolded. */
-  page: 'list', view: 'Month', fresh: null, more: false, menu: false, bin: false, edited: false }
+  page: 'list', view: 'Month', fresh: null, more: false, menu: false, bin: false, edited: false,
+  /** What the opened card held before its words were changed, for follow.js. */
+  tie: null }
 /** Narrow windows and phones look like the Android app. */
 const NARROW = matchMedia('(max-width:760px),(pointer:coarse) and (max-height:500px)'), phone = () => NARROW.matches
 /** Stands for cards with a reminder in the filter; no real group name holds a line break. */
 const REMINDING = '\n'
-const store = new Store(() => { draw(); soon() }, () => sync.open())
+const store = new Store(() => { draw(); soon() }, () => sync.open(), anew => { flush(true); if (anew) startAnew() }, on => { document.body.classList.toggle('stuck', on); $('stuck').hidden = !on })
 const sync = new Sync({ store, drive: Drive, changed: () => draw(), before: () => flush(), lock: work => (navigator.locks ? navigator.locks.request('kazieh-sync', work) : work()) })
 const views = () => [...store.cards.values()].map(P.view)
 const live = () => views().filter(v => v.deleted === null)
@@ -1762,6 +2093,7 @@ function row(v, i) {
     p?.amount ? `<span>${P.toman(p.amount)}</span>` : '', p?.monthly && v.unpaid >= 0 ? `<span>${payName(p, v.unpaid)}</span>` : '',
     d ? `<span class="${P.isLate(v, today) ? 'late' : ''}">${d}${P.isLate(v, today) ? '، عقب افتاده' : ''}</span>` : '', v.due.place ? `<span>${esc(v.due.place)}</span>` : '',
     v.title && first ? `<span dir="ltr">${prettyPhone(first.dial)}</span>` : '', !first && acc ? `<span>${accountWord[acc.kind]} ${esc(acc.bank ?? '')} <bdi>${fa(acc.number.slice(-4))}</bdi></span>` : '',
+    v.accounts.some(a => a.error) ? '<span class="late">شماره‌ی بانکیش درست نیست</span>' : '',
     twinOf(v.id) ? '<span class="late">دو نسخه داره</span>' : '',
     ...v.groups.map(g => `<span class="tag">${esc(g)}</span>`),
   ].filter(Boolean).slice(0, 5).join('')
@@ -1881,10 +2213,10 @@ function twinOf(id) {
 const part = (name, body) => `<section class="part"><h3>${name}</h3>${body}</section>`
 const line = (label, main, actions) => `<div class="line"><span class="words"><b>${main}</b>${label ? `<small>${label}</small>` : ''}</span>${actions}</div>`
 
-/** What the words say about a day that the card does not have yet, counted from the day it was written. */
+/** What the words say about a day that the card does not have yet, counted from the day it was written, or from today when the words are new. */
 function offer(v) {
   if (v.due.day !== null || v.remind) return null
-  const wrote = P.dayOf(v.at), f = fold(v.text)
+  const wrote = at.tie?.id === v.id && newDay(at.tie, v) ? today : P.dayOf(v.at), f = fold(v.text)
   if (v.pay) { const p = P.planIn(v.text, v.pay.kind, wrote); return p.first === null || p.first < today && !p.monthly ? null : { day: p.first, plan: p, words: p.monthly ? `هر ماه از ${P.dateLabel(p.first, today)}، ${fa(p.count)} بار` : P.dateLabel(p.first, today) } }
   const day = P.dayIn(f, wrote), h = P.hoursIn(f)
   return day === null || day < today ? null : { day, ...h, words: P.dateLabel(day, today) + (h.start !== null ? '، ' + P.clock(h.start) + (h.end !== null ? ' تا ' + P.clock(h.end) : '') : '') }
@@ -1896,11 +2228,22 @@ function takeOffer(id) {
   store.change(id, v.pay ? { due, pay: P.writePay({ ...v.pay, monthly: o.plan.monthly, count: o.plan.monthly ? o.plan.count : 0, remind: v.pay.remind ?? 1, since: Date.now() }) } : { due })
 }
 
+/** "۳ میلیون تومان، فردا، ۱۷:۰۰" for a change as follow.js gives it. */
+const inWords = c => [c.amount !== undefined ? (c.amount ? P.toman(c.amount) : 'بدون مبلغ') : '', c.day !== undefined ? P.dateLabel(c.day, today) : '', c.start !== undefined ? (c.start === null ? 'بدون ساعت' : 'ساعت ' + P.clock(c.start) + (c.end !== null ? ' تا ' + P.clock(c.end) : '')) : ''].filter(Boolean).join('، ')
+/** What went along with the words, with a way back, and what the words say but was set by hand. */
+function followed(v) {
+  if (at.tie?.id !== v.id) return ''
+  const back = gone(at.tie, v), { offer } = follow(at.tie, v, today), kinds = back && Object.fromEntries(Object.keys(back).map(k => [k, k === 'amount' ? v.pay.amount : v.due[k]]))
+  return (back ? `<p class="note with">${icon('ok')}<span>با متن عوض شد: ${inWords(kinds)}</span><button class="text" data-a="unfollow">برگردون</button></p>` : '')
+    + (Object.keys(offer).length ? `<button class="soft wide" data-a="take-words">${icon('cal')}<span>تو متن نوشتی ${inWords(offer)}. همین رو بذارم؟</span></button>` : '')
+}
+
 const hhmm = m => (m === null ? '' : `${String(Math.trunc(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
 function details(v) {
   const o = offer(v), p = v.pay, out = [], twin = twinOf(v.id)
   if (twin) out.push(`<section class="part"><p class="note">این کارت رو دو جا هم‌زمان عوض کردی، برای همین هر دو نسخه موند. هر کدوم رو نمی‌خوای بنداز تو سطل زباله.</p><button class="soft wide" data-a="open" data-v="${esc(twin)}">دیدن اون یکی نسخه</button></section>`)
   if (o) out.push(`<button class="soft wide" data-a="offer">${icon('cal')}<span>بذار تو سررسید: ${esc(o.words)}</span></button>`)
+  out.push(followed(v))
   if (phone()) { const l = Phone.reachRows(v, TOUCH); if (l) out.push(`<div class="reaches">${l}</div>`) }
   const reach = phone() ? [] : v.phones.map(x => line(esc(v.labels[x.dial] ?? ''), TOUCH ? `<a href="tel:${esc(x.dial)}"><bdi dir="ltr">${prettyPhone(x.dial)}</bdi></a>` : `<bdi dir="ltr">${prettyPhone(x.dial)}</bdi>`, copyB(x.dial, 'شماره')))
     .concat(v.links.map(l => line(l.service ? esc(l.service.label) : l.isMap ? 'روی نقشه' : 'سایت', `<a href="${esc(l.target)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.label)}</bdi></a>`, copyB(l.target, 'لینک'))),
@@ -2073,8 +2416,8 @@ const look = () => { looked = Date.now(); sync.run(); renew() }
 let renewed = 0, wait = 0, stirred = 0
 for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { stirred = Date.now() }, true)
 const HOME = () => new URL('./', location).href
-/** Nothing would be lost or interrupted if the page went away for a second. */
-const idle = () => Date.now() - stirred > 60_000 && !at.open && at.page === 'list' && !$('settings').open && !$('ask').open && !$('box').value && !link.busy && !sync.busy
+/** Nothing would be lost or interrupted if the page went away for a second. With a password the user would come back to a locked page. */
+const idle = () => !store.sealed && Date.now() - stirred > 60_000 && !at.open && at.page === 'list' && !$('settings').open && !$('ask').open && !$('box').value && !link.busy && !sync.busy
 async function renew() {
   if (!sync.about?.key || sync.phase === 'code' || !store.lasting || document.hidden || !navigator.onLine || location.protocol === 'file:' || link.quiet || link.busy || Date.now() - renewed < wait) return
   if (sync.fresh && sync.token.until - Date.now() > 300_000) return
@@ -2135,12 +2478,12 @@ function write(day = null, hour = null, pay = false) {
   flush(true)
   // A new card would be missing from a list that is narrowed down.
   if (at.page === 'list') { at.group = at.tag = ''; if (phone()) { $('box').value = ''; keepDraft() } }
-  at.fresh = { id: crypto.randomUUID(), day, hour, pay, touched: false }
+  at.tie = null; at.fresh = { id: crypto.randomUUID(), day, hour, pay, touched: false }
   at.open = at.fresh.id; at.pick = at.allPays = at.more = at.edited = false
   // At once, because a phone shows its keyboard only within the tap.
   drawOpen(); $('panel').scrollTop = 0; $('text').focus()
 }
-const put = change => { if (at.fresh) at.fresh.touched = true; store.change(at.open, change) }
+const put = change => { if (at.fresh) at.fresh.touched = true; at.tie = null; store.change(at.open, change) }
 let typing = 0
 /** Saves what is typed in an opened card. A card that was emptied goes to the trash with its last words. */
 function flush(leaving = false) {
@@ -2148,10 +2491,15 @@ function flush(leaving = false) {
   const t = $('text'), card = store.get(t.dataset.id), fresh = at.fresh?.id === t.dataset.id ? at.fresh : null
   if (!card && fresh) { if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; store.add({ id: fresh.id, text: t.value, at: Date.now(), ...planned(fresh, t.value) }) } return }
   if (!card || card.deleted || t.value === t.dataset.base) return
-  if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; store.change(card.id, { text: t.value, ...(fresh ? planned(fresh, t.value) : {}) }) }
+  if (t.value.trim()) {
+    at.edited = true; t.dataset.base = t.value
+    if (at.tie?.id !== card.id) at.tie = tie(P.view(card))
+    const mine = fresh ? planned(fresh, t.value) : {}, v = P.view({ ...card, text: t.value })
+    store.change(card.id, { text: t.value, ...(mine.due ? mine : written(follow(at.tie, v, today).change, v)) })
+  }
   else if (leaving) trash(card.id)
 }
-function open(id) { flush(true); at.fresh = null; at.open = id; at.pick = at.allPays = at.more = at.edited = false; const d = store.get(id) && P.view(store.get(id)).due.day; at.month = P.monthStart(d ?? at.day); draw(); queueMicrotask(() => $('panel').scrollTo?.(0, 0)) }
+function open(id) { flush(true); at.fresh = at.tie = null; at.open = id; at.pick = at.allPays = at.more = at.edited = false; const d = store.get(id) && P.view(store.get(id)).due.day; at.month = P.monthStart(d ?? at.day); draw(); queueMicrotask(() => $('panel').scrollTo?.(0, 0)) }
 function close() {
   flush(true)
   // A new card that belongs to a day is not among the latest ones, so say where it went.
@@ -2163,15 +2511,24 @@ function trash(id) {
   if (at.open === id) { $('text').dataset.id = ''; at.open = at.fresh = null; at.month = P.monthStart(at.day) }
   store.change(id, { deleted: Date.now() }); snack('رفت تو سطل زباله', 'برگردون', () => store.change(id, { deleted: undefined }))
 }
-const keepDraft = () => { try { localStorage.setItem('kazieh-draft', $('box').value) } catch { /* only a convenience */ } }
+const keepDraft = () => { try { if (store.sealed) localStorage.removeItem('kazieh-draft'); else localStorage.setItem('kazieh-draft', $('box').value) } catch { /* only a convenience */ } }
 async function copy(text) {
+  const wrong = live().some(v => v.accounts.some(a => a.error && a.number === text))
   let ok = false
   try { await navigator.clipboard.writeText(text); ok = true } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove() }
-  snack(ok ? 'کپی شد' : 'کپی نشد. خودت انتخابش کن و کپی بزن.')
+  snack(ok ? (wrong ? 'کپی شد، ولی یک رقمش اشتباه به نظر میاد' : 'کپی شد') : 'کپی نشد. خودت انتخابش کن و کپی بزن.')
 }
 const num = s => +latinDigits(s).replace(/[^0-9]/g, '') || 0
 const opened = () => P.view(store.get(at.open))
 const setDue = change => put({ due: P.writeDue({ ...opened().due, ...change }) })
+/** Moves the first day. Ticks that belong to other months go, and can come back. */
+function setPlan(day, change = {}) {
+  const v = opened(), due = P.writeDue({ ...v.due, day }), id = v.id, old = { due: v.card.due, pay: v.card.pay }
+  if (!v.given) return put(day === v.due.day ? {} : { due: day === null ? undefined : due })
+  const paid = ticks(v, day, change.monthly), lost = Object.keys(v.pay.paid).length - Object.keys(paid).length
+  put({ due: day === null ? undefined : due, pay: P.writePay({ ...v.pay, since: Date.now(), ...change, paid }) })
+  if (lost) snack('تیک پرداخت‌ها برداشته شد، چون ماه‌هاش عوض شد', 'برگردون', () => { at.tie = null; store.change(id, old) })
+}
 const setPay = change => { const p = opened().pay; put({ pay: P.writePay({ ...p, since: Date.now(), ...change }) }) }
 
 const DO = {
@@ -2204,8 +2561,13 @@ const DO = {
     store.change(id, { pay: P.writePay({ ...v.pay, paid, snooze: 0, since: on ? v.pay.since : Date.now() }) })
     if (on) snack(`${payName(v.pay, i)} پرداخت شد`, 'برگردون', () => { const w = P.view(store.get(id)), back = { ...w.pay.paid }; delete back[i]; store.change(id, { pay: P.writePay({ ...w.pay, paid: back }) }) })
   },
-  trash: () => trash(at.open), offer() { if (at.fresh) at.fresh.touched = true; takeOffer(at.open) }, pick() { at.pick = !at.pick; at.month = P.monthStart(opened().due.day ?? today) },
-  'set-day'(d) { at.pick = false; setDue({ day: +d }) }, 'no-day'() { at.pick = false; put({ due: undefined }) }, 'all-pays'() { at.allPays = true },
+  trash: () => trash(at.open), offer() { if (at.fresh) at.fresh.touched = true; takeOffer(at.open); at.tie = null }, pick() { at.pick = !at.pick; at.month = P.monthStart(opened().due.day ?? today) },
+  'set-day'(d) { at.pick = false; setPlan(+d) }, 'no-day'() { at.pick = false; setPlan(null) },
+  'take-words'() {
+    const v = opened(), { offer } = follow(at.tie, v, today)
+    if (v.given && 'day' in offer) setPlan(offer.day, 'amount' in offer ? { amount: offer.amount } : {}); else put(written(offer, v))
+  },
+  unfollow() { const v = opened(), t = at.tie, back = written(gone(t, v), v); put(back); at.tie = { ...t, amount: false, day: false, hours: false } }, 'all-pays'() { at.allPays = true },
   'is-pay'() { put({ pay: P.writePay(payFrom(opened().card.text)) }) },
   'not-pay'() { put({ pay: '-' }) },
   'in-group'(g) { const v = opened(); store.change(at.open, { groups: v.groups.includes(g) ? v.groups.filter(x => x !== g) : [...v.groups, g] }) },
@@ -2217,10 +2579,12 @@ const DO = {
     else { link.busy = true; sync.startOver().then(() => { link.code = true }, () => { link.codeSay = TROUBLE.net }).then(() => { link.busy = false; store.tell(); draw() }) }
   },
   async install() { const i = installer; installer = null; await i?.prompt(); drawInstall() },
-  settings() { link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
+  settings() { drawLock(); link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
   restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
-  backup: () => $('file').click(), 'open-locked': () => bringBackup($('password').value),
+  backup: () => $('file').click(), 'save-backup': () => { saveBackup() }, lock: k => drawLock(k), 'lock-now': lockNow,
+  forgot() { $('gate-more').hidden = !$('gate-more').hidden },
+  async forget(_, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'مطمئنم، همه رو پاک کن'; return } await store.forget(); startAnew() },  'open-locked': () => bringBackup($('password').value),
   snack() { $('snack').hidden = true; snackDo?.() },
 }
 function drawTrash() {
@@ -2230,6 +2594,87 @@ function drawTrash() {
   $('trash').innerHTML = l.map(v => `<li><span class="words"><b>${esc(heading(v))}</b></span><button class="text" data-a="restore" data-v="${esc(v.id)}">برگردون</button><button class="text late" data-a="wipe" data-v="${esc(v.id)}">پاک کن</button></li>`).join('') || '<li class="none">سطل زباله خالیه.</li>'
   $('samples').hidden = ![...store.cards.keys()].some(i => i.startsWith('sample-'))
 }
+/** All cards as one file. An iPhone's installed app cannot save a file by itself, but can hand it on. */
+async function saveBackup() {
+  flush(true)
+  const say = t => { $('save-say').textContent = t }, password = $('save-password').value, cards = store.forBackup(), j = P.jalali(today)
+  if (!cards.length) return say('هنوز کارتی نداری.')
+  say('یه لحظه…')
+  const text = await writeBackup(cards, password), name = `kazieh-${j.year}-${String(j.month).padStart(2, '0')}-${String(j.day).padStart(2, '0')}.json`, file = new File([text], name, { type: 'application/json' })
+  $('save-password').value = ''
+  const ready = `${fa(cards.length)} کارت تو فایل ${password.trim() ? 'رمزدار ' : ''}رفت.`
+  if (IOS && navigator.canShare?.({ files: [file] })) {
+    const send = async () => { try { await navigator.share({ files: [file] }); say(ready) } catch (e) { say(''); if (e.name !== 'AbortError') snack('فایل آماده‌ست', 'ذخیره', send) } }
+    return send()
+  }
+  const a = document.createElement('a'), url = URL.createObjectURL(file)
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  say(ready)
+}
+
+/* ---- the password of this browser ---- */
+
+const AWAY = 600_000
+let leaving = false
+/** Starts the page anew, which also forgets the key. */
+async function startAnew() { if (leaving) return; leaving = true; document.body.classList.add('locked'); await store.idle(); location.reload() }
+function lockNow() { flush(true); startAnew() }
+let away = 0, awayTimer = 0
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(awayTimer)
+  if (!store.sealed || store.locked) return
+  if (document.hidden) { away = Date.now(); awayTimer = setTimeout(lockNow, AWAY) } else if (away && Date.now() - away >= AWAY) lockNow()
+})
+/** Covers the page until the right password is typed. */
+function askPassword() {
+  document.body.classList.add('locked'); $('gate').hidden = false; $('gate-password').focus()
+  return new Promise(ok => {
+    $('gate-form').onsubmit = async e => {
+      e.preventDefault()
+      const b = $('gate-form').querySelector('button'), typed = $('gate-password').value
+      if (!typed || b.disabled) return
+      b.disabled = true; $('gate-say').textContent = 'یه لحظه…'
+      try { await store.unlock(typed) } catch (e) { b.disabled = false; $('gate-say').textContent = e instanceof WrongKey ? 'رمز درست نیست.' : 'کارت‌ها باز نشدن. صفحه رو یه بار دیگه باز کن.'; $('gate-password').select(); return }
+      $('gate-password').value = ''; $('gate').hidden = true; document.body.classList.remove('locked'); ok()
+    }
+  })
+}
+/** The part of the settings about the password. Drawn only when something in it changes, so that nothing typed is lost. */
+function drawLock(form = '', say = '') {
+  $('lock-part').hidden = !store.lasting
+  const pass = (id, words, kind) => `<input type="password" id="${id}" placeholder="${words}" aria-label="${words}" autocomplete="${kind}">`
+  const saved = sync.about?.key ? 'کارت‌هایی که تو گوگل‌درایوت هستن فقط با کد اتصال برمی‌گردن. پس کد اتصال رو هم یه جای امن نگه دار.' : 'اون‌وقت کارت‌ها فقط از فایل بک‌آپ یا یه دستگاه دیگه‌ت برمی‌گردن. اول یه بک‌آپ بگیر.'
+  const warn = `<div class="warn"><b>اگه رمز یادت بره، کارت‌های این مرورگر دیگه باز نمی‌شن.</b><p>رمز هیچ‌جا نگه داشته نمی‌شه و ما هم نمی‌تونیم بازش کنیم. ${saved}</p></div><label class="check"><input type="checkbox" id="lock-sure">فهمیدم و رمز رو جایی نگه داشتم</label>`
+  $('lock').innerHTML = (form === 'new' ? `<form id="lock-form" data-k="new">${pass('lock-one', 'رمز تازه، دست‌کم ۶ حرف', 'new-password')}${pass('lock-two', 'دوباره همون رمز', 'new-password')}${warn}<button class="main">قفل رو روشن کن</button></form>`
+    : form === 'change' ? `<form id="lock-form" data-k="change">${pass('lock-old', 'رمز فعلی', 'current-password')}${pass('lock-one', 'رمز تازه، دست‌کم ۶ حرف', 'new-password')}${pass('lock-two', 'دوباره رمز تازه', 'new-password')}${warn}<button class="main">رمز رو عوض کن</button></form>`
+    : form === 'drop' ? `<form id="lock-form" data-k="drop">${pass('lock-old', 'رمز فعلی', 'current-password')}<button class="main">قفل رو بردار</button><small>کارت‌ها همین‌جا می‌مونن، ولی دیگه رمز ندارن.</small></form>`
+    : store.sealed ? '<p>قفل روشنه. کارت‌ها تو این مرورگر رمزشده می‌مونن. هر بار که کازیه رو باز کنی، یا ده دقیقه از صفحه‌ش بیرون باشی، رمز می‌خواد.</p><button class="soft" data-a="lock-now">همین الان قفل کن</button><button class="text" data-a="lock" data-v="change">عوض کردن رمز</button><button class="text late" data-a="lock" data-v="drop">برداشتن قفل</button>'
+    : '<p>می‌تونی برای کازیه تو این مرورگر رمز بذاری. کارت‌ها هم با همون رمز، رمزشده نگه داشته می‌شن. این قفل با رمز اپ گوشی فرق داره و فقط مال همین مرورگره.</p><button class="soft" data-a="lock" data-v="new">رمز گذاشتن</button>')
+    + `<p id="lock-say" role="status">${say}</p>`
+  if (form) $('lock').querySelector('input').focus()
+}
+async function giveLock(form) {
+  const k = form.dataset.k, old = $('lock-old')?.value, one = $('lock-one')?.value.trim(), say = t => { $('lock-say').textContent = t }, b = form.querySelector('button')
+  if (b.disabled) return
+  if (k !== 'new' && !old) return say('رمز فعلی رو بزن.')
+  if (k !== 'drop') {
+    if ([...one].length < 6) return say('رمز باید دست‌کم ۶ حرف یا رقم باشه.')
+    if (one !== $('lock-two').value.trim()) return say('دو تا رمز یکی نیستن.')
+    if (!$('lock-sure').checked) return say('اول تیک «فهمیدم» رو بزن.')
+  }
+  b.disabled = true; say('یه لحظه…'); flush(true)
+  try {
+    if (k === 'new') { await store.setLock(one); keepDraft() } else if (k === 'change') await store.changeLock(old, one); else await store.dropLock(old)
+    navigator.storage?.persist?.()
+    drawLock('', { new: 'قفل روشن شد.', change: 'رمز عوض شد.', drop: 'قفل برداشته شد.' }[k])
+  } catch (e) {
+    if (e instanceof WrongKey) { b.disabled = false; return say('رمز فعلی درست نیست.') }
+    console.warn(e.message)
+    drawLock('', 'نشد. کارت‌ها همون‌طور که بودن موندن. یه بار دیگه امتحان کن.')
+  }
+}
+$('lock').addEventListener('submit', e => { e.preventDefault(); giveLock(e.target) })
+
 let backupFile = ''
 async function bringBackup(password = '') {
   const say = t => { $('backup-say').textContent = t }
@@ -2348,14 +2793,14 @@ $('box').addEventListener('keydown', e => {
   else if (l.length && one && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); at.row = Math.max(0, Math.min(l.length - 1, at.row + (e.key === 'ArrowDown' ? 1 : -1))); drawList(); $('list').querySelector('.here')?.scrollIntoView({ block: 'nearest' }) }
   else if (e.key === 'Escape' && $('box').value) { e.stopPropagation(); $('box').value = ''; keepDraft(); grow($('box')); drawList() }
 })
-$('text').addEventListener('input', () => { grow($('text')); clearTimeout(typing); typing = setTimeout(flush, 400) })
+$('text').addEventListener('input', () => { grow($('text')); clearTimeout(typing); typing = setTimeout(flush, store.sealed ? 120 : 400) })
 $('text').addEventListener('blur', () => flush())
 $('parts').addEventListener('change', e => {
   const el = e.target, time = el.value ? el.value.split(':').reduce((h, m) => h * 60 + +m, 0) : null, d = opened().due
   switch (el.id) {
-    case 'f-kind': return setPay({ kind: el.value, ...(el.value === 'Loan' ? { monthly: true, count: opened().pay.count || 12 } : {}) })
+    case 'f-kind': return el.value === 'Loan' ? setPlan(d.day, { kind: el.value, monthly: true, count: opened().pay.count || 12 }) : setPay({ kind: el.value })
     case 'f-amount': return setPay({ amount: num(el.value) })
-    case 'f-monthly': return setPay({ monthly: el.checked, count: el.checked ? opened().pay.count || 12 : 0 })
+    case 'f-monthly': return setPlan(d.day, { monthly: el.checked, count: el.checked ? opened().pay.count || 12 : 0 })
     case 'f-count': return setPay({ count: Math.min(600, num(el.value)) })
     case 'f-from': return setDue({ start: time, end: time !== null && d.end > time ? d.end : null })
     case 'f-to': if (time !== null && time <= d.start) { snack('ساعت پایان باید بعد از شروع باشه.'); el.value = hhmm(d.end); return } return setDue({ end: time })
@@ -2378,6 +2823,10 @@ setInterval(() => { if (!document.hidden && Date.now() - looked >= sync.pause) l
 
 async function start() {
   await store.open()
+  // Google's answer stands in the address and is only good for an hour, so it is taken first.
+  let back = null, trouble = null
+  try { back = Google.cameBack() } catch (e) { trouble = e }
+  if (store.locked) await askPassword()
   await sync.open()
   store.clearOld()
   if (document.documentElement.dataset.samples && !store.cards.size && !(await store.about('started'))) await store.bringIn(samples(today, now))
@@ -2388,7 +2837,7 @@ async function start() {
   grow($('box')); draw(); if (!TOUCH && !phone()) $('box').focus({ preventScroll: true })
   if (document.querySelector('link[rel=manifest]')) navigator.serviceWorker?.register('sw.js').catch(e => console.warn('Not kept for offline', e.message))
   if (INSTALLED) navigator.storage?.persist?.()
-  try { const back = Google.cameBack(); if (back?.quiet) await sync.signedIn(back); else if (back) { DO.settings(); await signIn(back) } } catch (e) { if (!e.quiet && !(e instanceof Drive.DriveError)) { link.say = TROUBLE[e.message] ? e.message : 'unknown'; DO.settings() } }
+  try { if (trouble) throw trouble; if (back?.quiet) await sync.signedIn(back); else if (back) { DO.settings(); await signIn(back) } } catch (e) { if (!e.quiet && !(e instanceof Drive.DriveError)) { link.say = TROUBLE[e.message] ? e.message : 'unknown'; DO.settings() } }
   if (sync.phase !== 'off') loadGoogle()
   look()
 }
