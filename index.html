@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>کازیه روی کامپیوتر</title>
 <meta name="claude:search" content="کازیه روی کامپیوتر: نسخه‌ی آزمایشی تحت وب برای شماره‌ها، یادداشت‌ها، قرارها و پرداخت‌ها. یه کادر بالا هم می‌نویسه هم می‌گرده، کارت‌ها چهار دسته دارن و کنارشون نزدیک‌ها و سررسید شمسیه. Persian desktop notebook, contacts and planner, with sample cards.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png" sizes="192x192"><link rel="apple-touch-icon" href="icons/apple.png">
@@ -48,21 +48,64 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-wi
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(520px,calc(100vw - 32px));max-height:86vh}dialog::backdrop{background:#0007}dialog .dhead{margin-bottom:6px}dialog section{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px;justify-items:start}dialog section>ul{width:100%}#locked{display:flex;gap:8px;width:100%}
 #snack{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--page);border-radius:14px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 30px #0004;z-index:5}#snack button{font-weight:700;min-height:36px;color:light-dark(#a3c3f5,#1f3fd1)}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr);padding-inline:14px}header{padding-inline:14px}#side{grid-row:3}.opened #panel{position:fixed;inset:0;max-height:none;border-radius:0;z-index:4}#groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Narrow windows and phones: like the Android app. */
+:root{--rule:light-dark(#d9dbe3,#33343d);--week:light-dark(#dfe1e8,#33343d);--chosen:light-dark(#dfe6ff,#263466);--today:light-dark(#eef1fe,#20284a);--friday:light-dark(#c4203a,#a51d34);--coil:light-dark(#b08d3c,#c9a857);--done:#0a7d55;--hour:56px}
+.Link{--b:light-dark(#d2f0f4,#123d45);--i:light-dark(#0b5563,#8fe0ee)}.Address{--b:light-dark(#d3f2df,#12402b);--i:light-dark(#0a5c39,#93e6b9)}.Bank{--b:light-dark(#f0dffb,#3d2354);--i:light-dark(#6a2799,#dcb4fa)}
+body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
+.phone{-webkit-tap-highlight-color:transparent;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}.phone.opened{overflow:hidden}.phone main{display:block;padding:0 16px calc(96px + env(safe-area-inset-bottom))}.phone.diary .write,.phone.diary #cards{display:none}
+.phone .write{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:var(--page);border-radius:0;box-shadow:none;outline:0!important;margin:0 -16px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px 6px;padding-inline:16px 6px}.phone .write .in{flex:1;align-items:center;background:var(--card);border-radius:18px;padding-inline:16px 2px;min-height:48px}.phone .write:focus-within .in{outline:2px solid var(--pen)}.phone .write .in>svg{color:var(--ink);width:22px;height:22px}
+.phone #box{font-size:16px;height:44px;padding:9px 0;white-space:nowrap;overflow:hidden}.phone .write .ghost{color:var(--ink)}.phone #filter.on{color:var(--pen)}#clear+#filter{margin-inline-start:-10px}
+#menu{position:absolute;top:calc(100% - 4px);left:54px;background:var(--card);border-radius:14px;box-shadow:0 6px 24px #0004;padding:6px 0;min-width:190px;max-width:80vw;max-height:60vh;overflow:auto}#menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px}#menu [aria-pressed=true]{font-weight:700}#menu svg{color:var(--pen)}
+#note{width:100%;background:var(--card);color:var(--red);border-radius:14px;padding:12px;font-size:14px;margin:4px 0 8px}
+.phone #groups{display:flex;gap:6px;margin:6px 0 12px}.phone #groups button{flex:1 1 auto;justify-content:center;gap:4px;min-height:46px;padding:0 6px;border-radius:99px;box-shadow:none;font-size:min(14px,3.75vw)}.phone #groups svg{width:16px;height:16px}.phone #groups [aria-pressed=true],.phone #groups [aria-pressed=true] svg{background:var(--fill);color:#fff}
+.phone #tags{margin:4px 0 8px}.phone #tags button{display:flex;align-items:center;gap:6px;border-radius:14px;min-height:44px;color:var(--pen)}
+#strip:not(:empty){background:var(--card);border-radius:20px;padding:4px 6px;margin-bottom:12px}.nhead{display:flex;align-items:center;justify-content:space-between;min-height:32px}#strip .nhead{padding-inline-start:8px}#strip h2{font-size:15px}#strip .text{font-size:14px;min-height:40px}#strip li{display:flex;align-items:center;padding-inline-end:2px}#strip .open{gap:9px;min-height:46px;padding:0 8px;border-radius:14px}#strip .open b{flex:1;font-weight:400;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#strip .open small{font-size:13px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.sign.tiny{width:28px;height:28px;border-radius:9px}.sign.tiny svg{width:15px;height:15px}.sign.big{width:50px;height:50px;border-radius:16px}.sign.big svg{width:24px;height:24px}
+.phone #title:empty{display:none}.phone #title{min-height:0;margin:4px 0 12px}.phone #title h2{font-size:16px}.phone #list{gap:12px}
+.phone .card{display:block;position:relative;box-shadow:none;background:none;padding:0;outline:0}.face{position:relative;display:flex;gap:12px;background:var(--card);border-radius:20px;padding:14px;box-shadow:light-dark(0 3px 10px #1a1f4a1f,0 0 0 1px #2e2e36);cursor:pointer;touch-action:pan-y;transition:transform .18s}.col{flex:1}.name{display:flex;gap:8px;align-items:center}.name button{flex:1}.name b{font-size:17px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}.name small{font-size:13px;white-space:nowrap}.name:only-child{min-height:50px}
+.body{color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}.reaches{display:grid;gap:8px}.col .reaches,.col>.reach{margin-top:8px}.reach{display:flex;align-items:center;gap:8px}.dial{color:var(--pen);font-weight:400;font-size:18px;direction:ltr;text-align:right}.sum{color:var(--Money-i);font-size:16px}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--field);color:var(--pen)}.round.full{background:var(--fill);color:#fff}.bar{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border-radius:14px;background:var(--field);color:var(--pen);font-size:15px;text-decoration:none}.bar .clip{flex:1}.bar svg:last-child{width:18px;height:18px}
+.lead{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:13px;margin-top:8px}.lead svg{width:16px;height:16px}.lead.date{color:var(--Dates-i)}.lead.ring{color:var(--pen)}
+.pull{position:absolute;inset-block:0;width:80px;border-radius:20px;color:#fff;display:grid;place-content:center;justify-items:center;gap:4px;font-size:14px}.drop{left:0;background:#c4203a}.send{right:0;background:var(--fill)}
+.phone .tick{width:44px;height:44px;border-radius:50%;background:var(--field);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--soft)}.phone .tick svg{width:20px;height:20px;border:0;padding:0;background:none!important}.phone .tick[aria-checked=true]{background:var(--done);color:#fff;box-shadow:none}
+.phone #foot{margin-top:12px;justify-content:start;flex-wrap:wrap}.phone #foot .soft,.message .soft{background:var(--card)}.message{display:grid;justify-items:center;gap:8px;text-align:center;padding:18vh 16px 0}.message b{font-size:18px}.message p{color:var(--soft);font-size:15px}.message .soft{margin-top:8px;max-width:100%}
+#bar{position:fixed;z-index:3;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#bar button{pointer-events:auto;position:relative;display:grid;place-items:center;border-radius:50%;box-shadow:0 5px 16px #0003}#pen{width:60px;height:60px;background:var(--fill);color:#fff}#pen svg{width:26px;height:26px}#section{width:56px;height:56px;background:light-dark(#ffffffd9,#1d1d22d9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--rule)}#section svg{width:28px;height:28px}#section .num{position:absolute;font-size:12px;font-weight:700;top:24px;line-height:1.2}#section .dot{position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:#c4203a;border:2px solid var(--card)}
+.phone.opened #bar{display:none}.phone #snack{bottom:calc(88px + env(safe-area-inset-bottom))}.phone.opened #snack{bottom:calc(16px + env(safe-area-inset-bottom))}
+.phone #panel{position:fixed;inset:0;max-height:none;border-radius:0;z-index:4;box-shadow:none;background:light-dark(#fff,#000);padding:0 0 calc(90px + env(safe-area-inset-bottom))}.phone .phead{position:sticky;top:0;z-index:1;background:inherit;margin:0;padding:calc(4px + env(safe-area-inset-top)) 6px 4px}.phone .phead #p-sign{display:none}.phone .phead small{padding:0;font-size:14px}.phone .ghost{color:var(--ink)}.flat svg{width:24px;height:24px}
+.phone #text{border-radius:0;outline:0;background:repeating-linear-gradient(transparent 0 43px,light-dark(#cfd7f7,#2b2b31) 43px 44px);padding:0 20px;font-size:19px;line-height:44px;min-height:132px;overflow:hidden}.phone #parts{padding:0 20px}.phone .part h3{color:var(--pen)}.phone .month .ghost,.phone .picker .ghost{color:var(--ink)}
+/* the diary */
+.dtop{position:sticky;top:0;z-index:2;background:var(--page);margin:0 -16px;padding:calc(4px + env(safe-area-inset-top)) 16px 8px}.dtop .dhead{min-height:48px}.dtop h1{font-size:28px}.tabs{display:flex;background:var(--card);border-radius:16px;padding:4px}.tabs button{flex:1;text-align:center;min-height:44px;border-radius:12px}.tabs [aria-selected=true]{background:var(--fill);color:#fff}.dtop .paper{margin:10px 0 0;padding-bottom:6px}
+.paper{position:relative;background:var(--card);border-radius:20px;padding:12px 10px;margin-bottom:12px;box-shadow:light-dark(0 3px 10px #1a1f4a1f,0 0 #0000)}.paper h2{font-size:16px}.ringed{border-radius:10px 10px 20px 20px;margin-top:10px;padding-top:16px}.rings{position:absolute;top:-8px;inset-inline:0;display:flex;gap:8px;justify-content:center}.rings i{width:7px;height:20px;border:2px solid var(--coil);border-radius:4px}.rings b{width:min(56px,10vw)}
+.red{color:var(--red)!important;font-style:normal}.turner{display:flex;align-items:center}.turner>div{flex:1;text-align:center}.turner h2{font-size:20px;line-height:1.5}.turner h2 small{font-size:14px;font-weight:400}.turner small{font-size:13px;line-height:1.55;display:inline-block}.turner .n{font-size:34px;line-height:1.3;font-style:normal;vertical-align:-3px}
+.weekdays,.cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.weekdays{background:var(--week);border-radius:8px 8px 0 0;overflow:hidden;font-size:min(12px,2.75vw);line-height:2.4;margin-top:8px;white-space:nowrap}.weekdays :last-child{background:var(--friday);color:#fff}.cells{background:repeating-linear-gradient(transparent 0 60px,var(--rule) 60px 61px)}
+.cells button{height:61px;padding:4px 0;border-radius:12px;display:grid;justify-items:center;align-content:start;gap:2px;text-align:center}.cells .num{display:flex;align-items:center;gap:2px;font-size:21px;line-height:30px}.cells .num small{font-size:10px;line-height:13px;color:var(--soft)}.cells .today{box-shadow:inset 0 0 0 2px var(--pen)}.cells [aria-pressed=true]{background:var(--chosen)}.kinds{display:flex;gap:2px;height:16px;align-items:center}.kinds i{color:var(--i);display:flex}.kinds .done{opacity:.4}.kinds svg{width:14px;height:14px}.kinds small{font-size:10px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding-top:10px}.legend span{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--soft)}.legend svg{width:15px;height:15px;color:var(--i)}
+.stack{display:grid;gap:6px;padding-top:6px}.stack>.text{justify-self:start}.mid{text-align:center}.entry{display:flex;align-items:center;gap:6px}.entry>button:first-child{flex:1;display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 12px;border-radius:12px;background:var(--b);color:var(--i)}.entry small{color:inherit;font-size:13px}.entry b{font-weight:400;font-size:15px}.entry svg{width:18px;height:18px}.entry .words small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry.paid>button:first-child,.blocks .paid{opacity:.6;text-decoration:line-through}.entry.paid b,.blocks .paid b{color:inherit}.dated{display:flex;align-items:center}.dated>small{width:72px;flex:none;font-size:13px}.dated .entry{flex:1}
+.sums{display:flex;padding:8px 0}.sums span{flex:1;display:grid}.sums b{font-size:15px}.progress{height:6px;border-radius:9px;background:var(--rule);overflow:hidden}.progress i{display:block;height:100%;background:var(--done)}
+.wday{display:flex;align-items:center;gap:6px;min-height:65px;padding:4px 0;border-top:1px solid var(--rule)}.wday.now{background:var(--today)}.wday>button:first-child{width:66px;flex:none;display:grid;justify-items:center;border-radius:12px;line-height:1.5}.wday>button b{font-weight:400;font-size:22px}.wday>button small{font-size:12px;color:inherit}.wday .stack{flex:1;padding:0}.phone .ghost.pen{color:var(--pen)}
+.allday{padding:4px 0 10px}.allday h2{font-size:15px}.hours{position:relative}.hours>button{display:flex;justify-content:space-between;width:100%;height:var(--hour);border-top:1px solid var(--rule);color:var(--soft);font-size:14px;padding:2px 0 0 12px}.hours>button svg{color:var(--pen);align-self:center;width:22px;height:22px}.hours>.now{border-top:2px solid var(--red);color:var(--red);font-weight:700}.blocks{position:absolute;inset:2px 56px 0 46px;pointer-events:none}.blocks button{position:absolute;pointer-events:auto;display:flex;gap:8px;background:var(--b);color:var(--i);border-radius:12px;padding:1px 10px;overflow:hidden}.blocks svg{width:17px;height:17px;margin-top:4px}.blocks .words{align-content:start}.blocks b{font-weight:400;font-size:14px;line-height:20px}.blocks small{color:inherit;font-size:12px;line-height:17px;overflow:hidden;text-overflow:ellipsis}
+#ask{padding:20px}#ask p{white-space:pre-line;max-height:40vh;overflow:auto}.answers{display:flex;flex-wrap:wrap;justify-content:end;gap:8px;margin-top:14px}
+.phone #settings{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:var(--page);padding:0 16px calc(24px + env(safe-area-inset-bottom))}.phone #settings[open]{display:flex;flex-direction:column;gap:12px}.phone #settings .dhead{position:sticky;top:0;z-index:1;background:var(--page);justify-content:start;margin:0 -10px;padding:calc(4px + env(safe-area-inset-top)) 0 4px;order:-2;flex:none}.phone #settings h2{font-size:19px}.phone #settings section{border:0;border-radius:18px;background:var(--card);padding:14px;flex:none}.phone #settings h3{color:var(--pen);font-size:15px}.phone #bin-part{order:-1}
+#bin-row{display:flex;align-items:center;gap:12px;width:100%}#bin-row .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
 </style></head><body>
 <header><svg class="logo" viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="16" fill="#1F3FD1"/><g transform="translate(54 54) scale(.88) translate(-54 -54.5)"><path d="M39.6 32.2L64.5 28.7A4 4 0 0 1 69 32.1L73 62H41L36.2 36.7A4 4 0 0 1 39.6 32.2Z" fill="#FFD84D"/><path d="M41 38H67A4 4 0 0 1 71 42V70H37V42A4 4 0 0 1 41 38Z" fill="#C9D7FF"/><path d="M44 46H64M44 53H57" fill="none" stroke="#1F3FD1" stroke-width="3" stroke-linecap="round"/><path d="M31 57H42.5A3 3 0 0 1 45.2 58.7L46.3 61.3A3 3 0 0 0 49 63H59A3 3 0 0 0 61.7 61.3L62.8 58.7A3 3 0 0 1 65.5 57H77A4 4 0 0 1 81 61V74A6 6 0 0 1 75 80H33A6 6 0 0 1 27 74V61A4 4 0 0 1 31 57Z" fill="#FFF"/></g></svg><h1>کازیه</h1><button id="state" data-a="state"></button><button class="ghost" data-a="settings" aria-label="تنظیمات" title="تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></header>
 <main>
-<div class="write"><div class="in"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"/></svg><textarea id="box" rows="1" placeholder="بنویس یا بگرد" aria-label="نوشتن کارت تازه یا جستجو"></textarea><span id="aim" hidden><span></span><button class="ghost" data-a="no-aim" aria-label="بدون روز"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button id="save" class="main" data-a="save" hidden>کارت تازه</button></div><div id="hint"></div></div>
-<section><div id="groups"></div><div id="tags"></div><div id="title"></div><ul id="list"></ul><div id="foot"></div></section>
+<div class="write"><div class="in"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"/></svg><textarea id="box" rows="1" placeholder="بنویس یا بگرد" aria-label="نوشتن کارت تازه یا جستجو"></textarea><span id="aim" hidden><span></span><button class="ghost" data-a="no-aim" aria-label="بدون روز"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button id="save" class="main" data-a="save" hidden>کارت تازه</button><button id="clear" class="ghost p" data-a="clear" aria-label="پاک کردن جستجو"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="filter" class="ghost p" data-a="menu" aria-label="فیلتر" aria-haspopup="true"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div><button class="ghost p" data-a="settings" aria-label="تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button><div id="menu" class="p" hidden></div><div id="hint"></div></div>
+<section id="cards"><button id="note" class="p" data-a="state" hidden></button><div id="groups"></div><div id="tags"></div><div id="strip" class="p"></div><div id="title"></div><ul id="list"></ul><div id="foot"></div></section>
+<section id="planner" class="p" hidden aria-label="سررسید"></section>
 <aside id="side"><section id="near"></section><section id="diary"></section></aside>
-<aside id="panel" hidden aria-label="کارت باز"><div class="phead"><span id="p-sign"></span><small id="p-when"></small><button class="ghost" data-a="trash" aria-label="انداختن تو سطل زباله" title="سطل زباله"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="ghost" data-a="close" aria-label="بستن" title="بستن (Esc)"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea id="text" aria-label="متن کارت"></textarea><div id="parts"></div></aside>
+<aside id="panel" hidden aria-label="کارت باز"><div class="phead"><button class="ghost flat p" data-a="close" aria-label="برگشت"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span id="p-sign"></span><small id="p-when"></small><button id="share" class="ghost p" data-a="share" aria-label="اشتراک"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M15 5.500a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M4 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M15 18.500a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M8.700 10.800l6.600-4M8.700 13.200l6.600 4"/></svg></button><button id="bin" class="ghost" data-a="trash" aria-label="انداختن تو سطل زباله" title="سطل زباله"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="ghost w" data-a="close" aria-label="بستن" title="بستن (Esc)"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea id="text" aria-label="متن کارت"></textarea><div id="parts"></div></aside>
 </main>
-<dialog id="settings" aria-label="تنظیمات"><div class="dhead"><h2>تنظیمات</h2><button class="ghost" data-a="close-settings" aria-label="بستن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav id="bar" class="p" hidden><button id="pen" data-a="pen" aria-label="نوشتن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button><button id="section" data-a="turn"></button></nav>
+<dialog id="ask"></dialog>
+<dialog id="settings" aria-label="تنظیمات"><div class="dhead"><button class="ghost flat p" data-a="close-settings" aria-label="برگشت"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2>تنظیمات</h2><button class="ghost w" data-a="close-settings" aria-label="بستن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section><h3>همگام‌سازی با گوگل‌درایو</h3><div id="sync"></div></section>
 <section id="install" hidden><h3>نصب کازیه</h3><div id="install-how"></div></section>
 <section><h3>بک‌آپ اپ اندروید</h3><p>فایل بک‌آپ گوشی رو باز کن تا کارت‌هاش بیاد اینجا. چیزی که اینجا داری عوض نمی‌شه.</p><button class="soft" data-a="backup">انتخاب فایل</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section>
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
+<section><h3>ظاهر</h3><div id="looks" class="chips"></div></section>
 <section><h3>درباره</h3><p><a href="about/">کازیه چیه</a>، <a href="privacy/">حریم خصوصی</a></p></section>
-<section><h3>سطل زباله</h3><small>هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section></dialog>
+<section id="bin-part"><button id="bin-row" class="p" data-a="bin"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><span class="words"><b>سطل زباله</b><small></small></span></button><h3 class="w">سطل زباله</h3><small class="w">هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section></dialog>
 <div id="snack" role="status" hidden><span id="snack-t"></span><button id="snack-b" data-a="snack"></button></div>
 <script>
 /* ==== icons.js ==== */
@@ -719,7 +762,179 @@ function matches(query, v, today) {
   return !!p && day >= p.from && day <= p.to && p.rest.every(w => v.folded.includes(w))
 }
 
-return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, describeRemind, kindIn, amountIn, toman, dayIn, hoursIn, planIn, view, isPaid, isLate, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches }
+/* ---- the pages of the diary: lunar and western dates, and entries that stand side by side ---- */
+
+const LUNAR_MONTHS = ['محرم', 'صفر', 'ربیع‌الاول', 'ربیع‌الثانی', 'جمادی‌الاول', 'جمادی‌الثانی', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذی‌القعده', 'ذی‌الحجه']
+const WESTERN_MONTHS = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر']
+const western = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() } }
+const months = (names, a, b) => persianDigits(a.year !== b.year ? `${names[a.month - 1]} ${a.year} / ${names[b.month - 1]} ${b.year}` : `${names[a.month - 1]}${a.month !== b.month ? ' / ' + names[b.month - 1] : ''} ${a.year}`)
+/** "رجب / شعبان ۱۴۴۸" for the days from [first] to [last]. */
+const lunarSpan = (first, last) => months(LUNAR_MONTHS, lunar(first), lunar(last))
+const westernSpan = (first, last) => months(WESTERN_MONTHS, western(first), western(last))
+/** Whether the moon's holidays of these days are in the table. */
+const holidaysKnown = (first, last) => first >= dayNo(2026, 12, 22) && last <= dayNo(2027, 3, 20)
+const isRed = day => weekday(day) === 6 || holiday(day) !== null
+/** How long ago a card was written. */
+function agoLabel(day, today) {
+  const n = today - day, j = jalali(day)
+  return n <= 0 ? 'امروز' : n === 1 ? 'دیروز' : persianDigits(n < 7 ? `${n} روز پیش` : `${j.day} ${MONTHS[j.month - 1]}${j.year !== jalali(today).year ? ' ' + j.year : ''}`)
+}
+/** Entries that overlap stand side by side. A short one is as high as a finger needs. */
+function blocks(entries) {
+  const all = entries.filter(e => e.start !== null).map(e => ({ e, top: e.start, bottom: Math.max(e.bell ? 0 : e.v.due.end ?? 0, e.start + 48), lane: 0, lanes: 1 })).sort((a, b) => a.top - b.top || b.bottom - a.bottom)
+  let group = []
+  const close = () => { const n = Math.max(0, ...group.map(b => b.lane)) + 1; for (const b of group) b.lanes = n; group = [] }
+  for (const b of all) {
+    const beside = group.filter(x => x.bottom > b.top)
+    if (!beside.length) close()
+    while (beside.some(x => x.lane === b.lane)) b.lane++
+    group.push(b)
+  }
+  close()
+  return all
+}
+
+return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, describeRemind, kindIn, amountIn, toman, dayIn, hoursIn, planIn, view, isPaid, isLate, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
+})()
+/* ==== bits.js ==== */
+const bits_js = (() => {
+const { ICONS } = icons_js
+const { persianDigits, prettyPhone, accountWord } = read_js
+const P = plan_js
+/* Small pieces of the page that the wide layout and the phone layout share. */
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+const icon = n => `<svg viewBox="0 0 24 24" class="${n.startsWith('brand_') ? 'brand' : 'line'}" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`
+const SIGNS = { Contact: ['تماس', 'man'], Money: ['مالی', 'wallet'], Dates: ['قرارها', 'clock'], Notes: ['یادداشت‌ها', 'memo'] }
+const sign = (g, cls = '') => `<i class="sign ${g} ${cls}">${icon(SIGNS[g][1])}</i>`
+const copyB = (text, what) => `<button class="ghost" data-a="copy" data-v="${esc(text)}" aria-label="کپی ${esc(what)}" title="کپی">${icon('copy')}</button>`
+const heading = v => v.title || (v.phones[0] ? prettyPhone(v.phones[0].dial) : v.accounts[0] ? `${accountWord[v.accounts[0].kind]} ${v.accounts[0].bank ?? ''}` : v.links[0] ? 'جا روی نقشه' : v.text)
+const payName = (p, i) => (p.monthly ? `${p.kind === 'Loan' ? 'قسط' : 'پرداخت'} ${persianDigits(i + 1)}${p.count ? ' از ' + persianDigits(p.count) : ''}` : P.PAY_KINDS[p.kind])
+/** The next day of a card in words, with its hours. */
+const whenOf = (v, today, now) => {
+  const d = P.nextDay(v, today, now) ?? v.dueNow
+  if (d === null || d === undefined) return ''
+  const own = d === v.due.day || v.pay
+  return P.dateLabel(d, today) + (own ? (v.span ? '، ' + v.span : '') : v.remind ? '، ' + P.clock(v.remind.at) : '')
+}
+const tickB = (v, i, on) => `<button class="tick" role="checkbox" aria-checked="${on}" data-a="tick" data-v="${esc(v.id)}" data-i="${i}" aria-label="پرداخت شد: ${esc(heading(v))}">${icon('ok')}</button>`
+
+return { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB }
+})()
+/* ==== phone.js ==== */
+const phone_js = (() => {
+const { ICONS } = icons_js
+const { persianDigits, prettyPhone, accountWord } = read_js
+const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB } = bits_js
+const P = plan_js
+/* The narrow layout, drawn like the Android app (Screens.kt, DiaryPage.kt). Only makes HTML; ui.js decides what is shown. */
+
+const late = 'عقب افتاده'
+
+/* ---- cards ---- */
+
+/** The coloured square: a link or an address says more about a card than its number. */
+function tile(v) {
+  if (v.pay) return sign('Money', 'big')
+  const link = v.links.find(l => !l.isMap), brand = 'brand_' + v.links.find(l => !l.isMap && l.service)?.service.id.toLowerCase()
+  const [cls, name] = link ? ['Link', ICONS[brand] ? brand : 'globe'] : v.links.length || v.address !== null ? ['Address', 'pin'] : v.accounts.length ? ['Bank', 'bank'] : v.phones.length ? ['Contact', 'call'] : ['Notes', 'memo']
+  return `<i class="sign big ${cls}">${icon(name)}</i>`
+}
+const phoneRow = (dial, label, touch) => `<div class="reach"><span class="words">${label ? `<small>${esc(label)}</small>` : ''}<b class="dial" dir="ltr">${prettyPhone(dial)}</b></span>${touch
+  ? `<a class="round" href="sms:${esc(dial)}" data-a="go" aria-label="پیامک به ${prettyPhone(dial)}">${icon('sms')}</a><a class="round full" href="tel:${esc(dial)}" data-a="go" aria-label="تماس با ${prettyPhone(dial)}">${icon('call')}</a>`
+  : `<button class="round" data-a="copy" data-v="${esc(dial)}" aria-label="کپی شماره" title="کپی">${icon('copy')}</button>`}</div>`
+const lead = (name, words, cls = '') => `<p class="lead ${cls}">${icon(name)}<span>${words}</span></p>`
+
+/** Everything in a card that can be called, opened or copied. */
+function reachRows(v, touch) {
+  return [
+    ...v.phones.map(x => phoneRow(x.dial, v.labels[x.dial], touch)),
+    ...v.accounts.map(a => `<button class="bar" data-a="copy" data-v="${esc(a.number)}" aria-label="کپی ${accountWord[a.kind]}">${icon('bank')}<span class="clip">${accountWord[a.kind]} ${esc(a.bank ?? '')}</span><bdi dir="ltr">•••• ${persianDigits(a.number.slice(-4))}</bdi>${icon('copy')}</button>${a.error ? '<small class="late">شماره‌ش درست نیست، یه بار چک کن</small>' : ''}`),
+    ...v.links.map(l => `<a class="bar" data-a="go" href="${esc(l.target)}" target="_blank" rel="noopener noreferrer">${icon(l.isMap ? 'route' : 'globe')}<span class="clip">${l.isMap ? 'مسیریابی' : `${l.service ? esc(l.service.label) + ' ' : ''}<bdi>${esc(l.label)}</bdi>`}</span>${icon('open')}</a>`),
+    ...(v.address !== null && !v.links.some(l => l.isMap) ? [`<div class="reach"><a class="bar" data-a="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener noreferrer">${icon('route')}<span class="clip">پیدا کردن روی نقشه</span></a><button class="round" data-a="copy" data-v="${esc(v.address)}" aria-label="کپی آدرس">${icon('copy')}</button></div>`] : []),
+  ].join('')
+}
+
+/** One card of the list. Bank numbers show only their last four digits; a tap copies the whole. */
+function phoneCard(v, today, now, touch, twin) {
+  const p = v.pay, i = p && (v.unpaid < 0 ? v.payDays.length - 1 : v.unpaid), when = P.isLate(v, today) ? `${P.dateLabel(v.dueNow, today)}، ${late}` : whenOf(v, today, now)
+  const reach = reachRows(v, touch)
+  const rest = [
+    p ? `<div class="reach"><span class="words">${p.amount ? `<b class="sum">${P.toman(p.amount)}</b>` : ''}<small class="${P.isLate(v, today) ? 'late' : ''}">${payName(p, i)}، ${v.allPaid ? 'پرداخت شد' : when || 'بدون روز'}</small></span>${v.unpaid >= 0 ? tickB(v, i, false) : ''}</div>` : v.due.day !== null ? lead('cal', P.dateLabel(v.due.day, today) + (v.span ? '، ساعت ' + v.span : ''), 'date') : '',
+    v.due.place ? lead('pin', esc(v.due.place)) : '',
+    v.remind && P.nextRemind(v.remind, now) ? lead('bell', P.describeRemind(v.remind, today), 'ring') : '',
+    v.groups.length ? lead('group', v.groups.map(esc).join('، ')) : '', twin ? lead('copy', 'دو نسخه داره', 'late') : '',
+    v.unnamed ? lead('plus', 'افزودن توضیح', 'ring') : '',
+  ].join('')
+  const name = v.title || (v.accounts.length ? 'حساب بی‌نام' : v.address !== null || v.links.length ? 'جای بی‌نام' : 'شماره‌ی بی‌نام')
+  return `<li class="card" data-id="${esc(v.id)}"><div class="face" data-a="open" data-v="${esc(v.id)}">${tile(v)}<div class="col"><div class="name"><button data-a="open" data-v="${esc(v.id)}"><b>${esc(name)}</b></button><small>${P.agoLabel(P.dayOf(v.at), today)}</small></div>${v.body ? `<p class="body">${esc(v.body)}</p>` : ''}${reach ? `<div class="reaches">${reach}</div>` : ''}${rest}</div></div></li>`
+}
+
+/** What comes up next: three at most, one line each. */
+function nearStrip(near, today, now) {
+  if (!near.length) return ''
+  return `<div class="nhead"><h2>نزدیک‌ها</h2>${near.length > 3 ? `<button class="text" data-a="turn">${persianDigits(near.length - 3)} مورد دیگه</button>` : ''}</div><ul>${near.slice(0, 3).map(v => `<li><button class="open" data-a="open" data-v="${esc(v.id)}">${sign(v.sign, 'tiny')}<b>${esc(heading(v))}</b><small class="${P.isLate(v, today) ? 'late' : ''}">${P.isLate(v, today) ? late : esc(whenOf(v, today, now))}</small></button>${v.pay && v.unpaid >= 0 ? tickB(v, v.unpaid, false) : ''}</li>`).join('')}</ul>`
+}
+
+/* ---- the diary ---- */
+
+/** One line of the diary; it opens its card. */
+function entryRow(e, time = true) {
+  const v = e.v, pay = !e.bell && v.pay
+  const more = [pay?.monthly ? payName(pay, e.index) : '', pay?.amount ? P.toman(pay.amount) : '', !e.bell && v.due.end !== null ? 'تا ' + P.clock(v.due.end) : '', e.bell ? '' : v.due.place].filter(Boolean).map(esc).join('، ')
+  return `<div class="entry ${e.paid ? 'paid' : ''}"><button class="${v.sign}" data-a="open" data-v="${esc(v.id)}">${icon(e.bell ? 'bell' : SIGNS[v.sign][1])}<span class="words"><b>${esc(heading(v))}</b>${more ? `<small>${more}</small>` : ''}</span>${time && e.start !== null ? `<small>${P.clock(e.start)}</small>` : ''}</button>${pay ? tickB(v, e.index, e.paid) : ''}</div>`
+}
+const RINGS = `<div class="rings" aria-hidden="true">${'<i></i>'.repeat(6)}<b></b>${'<i></i>'.repeat(6)}</div>`
+const paper = (body, rings = true) => `<section class="paper ${rings ? 'ringed' : ''}">${rings ? RINGS : ''}${body}</section>`
+const turn = (title, under) => `<div class="turner"><button class="ghost" data-a="step" data-v="-1" aria-label="قبلی">${icon('back')}</button><div><h2>${title}</h2>${under ? `<small>${under}</small>` : ''}</div><button class="ghost flip" data-a="step" data-v="1" aria-label="بعدی">${icon('back')}</button></div>`
+const adds = day => `<button class="soft wide" data-a="write" data-v="${day}">${icon('pen')}نوشتن برای این روز</button><button class="soft wide" data-a="write-pay" data-v="${day}">${icon('wallet')}ثبت پرداخت برای این روز</button>`
+const short = d => { const j = P.jalali(d); return persianDigits(`${j.day} ${P.MONTHS[j.month - 1]}`) }
+
+function cell(d, day, today, entries) {
+  const seen = new Set(), sorted = [...entries].sort((a, b) => a.paid - b.paid), first = sorted.filter(e => !seen.has(e.v.sign) && seen.add(e.v.sign))
+  const shown = [...first, ...sorted.filter(e => !first.includes(e))].slice(0, entries.length > 3 ? 2 : 3)
+  return `<button data-a="cell" data-v="${d}" class="${P.isRed(d) ? 'red' : ''} ${d === today ? 'today' : ''}" aria-pressed="${d === day}" aria-label="${[P.fullDate(d), P.holiday(d), entries.length ? `${persianDigits(entries.length)} مورد` : ''].filter(Boolean).join('، ')}"><span class="num">${persianDigits(P.jalali(d).day)}<small>${persianDigits(P.lunar(d).day)}<br>${P.western(d).day}</small></span><span class="kinds">${shown.map(e => `<i class="${e.v.sign} ${e.paid ? 'done' : ''}">${icon(SIGNS[e.v.sign][1])}</i>`).join('')}${entries.length > shown.length ? `<small>+${persianDigits(entries.length - shown.length)}</small>` : ''}</span></button>`
+}
+function monthPage(all, day, today) {
+  const start = P.monthStart(day), end = P.monthAfter(start) - 1, days = Array.from({ length: end - start + 1 }, (_, i) => start + i), on = P.diary(all, start, end), j = P.jalali(start), name = P.MONTHS[j.month - 1]
+  const pays = days.flatMap(d => (on.get(d) ?? []).filter(e => !e.bell && e.v.pay).map(e => [d, e])), sum = l => l.reduce((s, [, e]) => s + e.v.pay.amount, 0), total = sum(pays), done = sum(pays.filter(([, e]) => e.paid)), off = days.filter(P.holiday)
+  const grouped = n => P.toman(n).replace(' تومان', '')
+  return paper(`${turn(`<i class="red">${name}</i> ${persianDigits(j.year)}`, `${P.lunarSpan(start, end)}<br>${P.westernSpan(start, end)}`)}
+    <div class="weekdays" aria-hidden="true">${P.WEEK.map(w => `<span>${w}</span>`).join('')}</div><div class="cells">${'<span></span>'.repeat(P.weekday(start))}${days.map(d => cell(d, day, today, on.get(d) ?? [])).join('')}</div>
+    <div class="legend">${['Money', 'Dates', 'Contact', 'Notes'].map(g => `<span class="${g}">${icon(SIGNS[g][1])}${{ Dates: 'قرار', Notes: 'یادداشت' }[g] ?? SIGNS[g][0]}</span>`).join('')}</div>`)
+    + paper(`<div class="nhead"><h2 class="${P.isRed(day) ? 'red' : ''}">${P.dateLabel(day, today)}</h2><button class="text" data-a="view" data-v="Day">۲۴ ساعت</button></div>${P.holiday(day) ? `<p class="red">${P.holiday(day)}</p>` : ''}<div class="stack">${(on.get(day) ?? []).map(e => entryRow(e)).join('')}${adds(day)}<small class="mid">دو بار پشت‌هم زدن روی یه روز، کارتش رو باز می‌کنه.</small></div>`, false)
+    + (pays.length ? paper(`<h2>پرداخت‌های ${name}</h2>${total ? `<div class="sums">${[['جمع (تومان)', total], ['پرداخت شده', done], ['مونده', total - done]].map(([l, n]) => `<span><small>${l}</small><b>${grouped(n)}</b></span>`).join('')}</div><div class="progress"><i style="width:${Math.round(done / total * 100)}%"></i></div>` : ''}<div class="stack">${pays.map(([d, e]) => `<div class="dated"><small>${short(d)}</small>${entryRow(e, false)}</div>`).join('')}</div>`, false) : '')
+    + paper(`<h2>تعطیلی‌ها</h2>${off.map(d => `<p class="red">${short(d)}: ${P.holiday(d)}</p>`).join('')}<small>${!P.holidaysKnown(start, end) ? 'تعطیلی‌های قمری این ماه هنوز تو اپ نیست. فقط تعطیلی‌های ثابت شمسی رو می‌بینی.<br>' : off.length ? '' : 'این ماه غیر از جمعه‌ها تعطیلی رسمی نداره.<br>'}تاریخ قمری حساب شده و ممکنه با رؤیت ماه یه روز فرق کنه.</small>`, false)
+}
+function weekPage(all, day, today) {
+  const start = day - P.weekday(day), on = P.diary(all, start, start + 6), a = P.jalali(start), b = P.jalali(start + 6)
+  return paper(turn(today >= start && today <= start + 6 ? 'این هفته' : 'هفته', persianDigits(`${a.day}${a.month !== b.month ? ' ' + P.MONTHS[a.month - 1] : ''} تا ${b.day} ${P.MONTHS[b.month - 1]} ${b.year}`)) + Array.from({ length: 7 }, (_, i) => {
+    const d = start + i, l = on.get(d) ?? []
+    return `<div class="wday ${d === today ? 'now' : ''}"><button class="${P.isRed(d) ? 'red' : ''}" data-a="to-day" data-v="${d}"><b>${persianDigits(P.jalali(d).day)}</b><small>${P.WEEK[i]}</small></button><div class="stack">${P.holiday(d) ? `<small class="red">${P.holiday(d)}</small>` : ''}${l.slice(0, 3).map(e => entryRow(e)).join('')}${l.length > 3 ? `<button class="text" data-a="to-day" data-v="${d}">${persianDigits(l.length - 3)} مورد دیگه</button>` : ''}</div><button class="ghost pen" data-a="write" data-v="${d}" aria-label="نوشتن برای ${P.dateLabel(d, today)}">${icon('plus')}</button></div>`
+  }).join(''))
+}
+function dayHead(day) {
+  const j = P.jalali(day), l = P.lunar(day), w = P.western(day)
+  return paper(turn(`<i class="n ${P.isRed(day) ? 'red' : ''}">${persianDigits(j.day)}</i> ${P.WEEK[P.weekday(day)]} <small>${P.MONTHS[j.month - 1]} ${persianDigits(j.year)}</small>`, persianDigits(`${l.day} ${P.LUNAR_MONTHS[l.month - 1]}، ${w.day} ${P.WESTERN_MONTHS[w.month - 1]}`)) + (P.holiday(day) ? `<p class="red mid">${P.holiday(day)}</p>` : ''))
+}
+/** The 24 hours, with every entry as long as it lasts. The ends of the lines stay free, to write beside an entry. */
+function dayPage(all, day, today, now) {
+  const l = P.diary(all, day, day).get(day) ?? [], bs = P.blocks(l), hour = day === today ? new Date(now).getHours() : -1
+  const lines = Array.from({ length: 24 }, (_, h) => `<button id="h-${h}" class="${h === hour ? 'now' : ''}" data-a="write" data-v="${day}" data-h="${h}" aria-label="نوشتن برای ساعت ${P.clock(h * 60)}"><span>${P.clock(h * 60)}</span>${bs.some(b => b.top < h * 60 + 60 && b.bottom > h * 60) ? icon('plus') : ''}</button>`).join('')
+  return `<div class="stack allday"><h2>کل روز</h2>${l.filter(e => e.start === null).map(e => entryRow(e)).join('')}${adds(day)}<small>روی هر ساعت بزن تا براش بنویسی.</small></div><div class="hours">${lines}<div class="blocks">${bs.map(({ e, top, bottom, lane, lanes }) => {
+    const info = [P.clock(top) + (!e.bell && e.v.due.end !== null ? ' تا ' + P.clock(e.v.due.end) : ''), e.bell ? '' : esc(e.v.due.place)].filter(Boolean).join('، ')
+    return `<button class="${e.v.sign} ${e.paid ? 'paid' : ''}" style="top:calc(${top / 60}*var(--hour));height:calc(${(bottom - top) / 60}*var(--hour) - 3px);right:${lane / lanes * 100}%;width:calc(${100 / lanes}% - 3px)" data-a="open" data-v="${esc(e.v.id)}">${icon(e.bell ? 'bell' : SIGNS[e.v.sign][1])}<span class="words"><b>${esc(heading(e.v))}</b><small>${info}</small></span></button>`
+  }).join('')}</div></div>`
+}
+/** The desk calendar: a month, a week or the 24 hours of a day. */
+function diaryPage(all, day, view, today, now) {
+  return `<div class="dtop"><div class="dhead"><h1>سررسید</h1>${day !== today ? '<button class="text" data-a="today">امروز</button>' : ''}</div><div class="tabs" role="tablist">${[['Month', 'ماه'], ['Week', 'هفته'], ['Day', 'روز']].map(([k, n]) => `<button role="tab" data-a="view" data-v="${k}" aria-selected="${view === k}">${n}</button>`).join('')}</div>${view === 'Day' ? dayHead(day) : ''}</div>`
+    + (view === 'Month' ? monthPage(all, day, today) : view === 'Week' ? weekPage(all, day, today) : dayPage(all, day, today, now))
+}
+/** The section button shows where it leads: the diary with today's number, or the cards. */
+const sectionButton = (diary, today, due) => (diary ? icon('cards') : `${icon('day')}<span class="num" aria-hidden="true">${persianDigits(P.jalali(today).day)}</span>${due ? '<i class="dot"></i>' : ''}`)
+
+return { reachRows, phoneCard, nearStrip, entryRow, diaryPage, sectionButton }
 })()
 /* ==== store.js ==== */
 const store_js = (() => {
@@ -1435,28 +1650,33 @@ return { CLIENT }
 /* ==== ui.js ==== */
 const ui_js = (() => {
 const { ICONS } = icons_js
-const { latinDigits, persianDigits, prettyPhone, accountWord, fold } = read_js
+const { latinDigits, persianDigits, prettyPhone, accountWord, fold, without } = read_js
+const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf: whenIs } = bits_js
 const { Store } = store_js
 const { openBackup, WrongKey } = crypt_js
 const { samples } = samples_js
 const { Sync } = sync_js
 const { CLIENT } = config_js
 const P = plan_js
+const Phone = phone_js
 const Drive = drive_js
 const Google = signin_js
 
 const $ = id => document.getElementById(id)
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const fa = persianDigits
-const icon = n => `<svg viewBox="0 0 24 24" class="${n.startsWith('brand_') ? 'brand' : 'line'}" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`
-const SIGNS = { Contact: ['تماس', 'man'], Money: ['مالی', 'wallet'], Dates: ['قرارها', 'clock'], Notes: ['یادداشت‌ها', 'memo'] }
 const EXTRA = { Near: 'نزدیک‌ها', Done: 'انجام‌شده‌ها' }
 const EMPTY = { Contact: 'شماره، آدرس یا حساب کسی رو بنویس تا بیاد اینجا.', Money: 'چیزی برای پرداخت نداری.', Dates: 'قراری در پیش نداری.', Notes: 'هنوز یادداشتی نداری.', Near: 'تا سه روز دیگه کاری نداری.', Done: 'هنوز چیزی تموم نشده.' }
 const MORE = 150
 
 let now = Date.now(), today = P.dayOf(now)
 /** What the user is looking at. [aim] is the day that the next card is written for. */
-const at = { group: '', tag: '', open: null, day: today, month: P.monthStart(today), aim: null, row: 0, limit: MORE, pick: false, allPays: false }
+const at = { group: '', tag: '', open: null, day: today, month: P.monthStart(today), aim: null, row: 0, limit: MORE, pick: false, allPays: false,
+  /** Only in the narrow layout: the page behind an opened card, the diary's view, a card being written ({ id, day, hour, pay, touched }), and small things that are unfolded. */
+  page: 'list', view: 'Month', fresh: null, more: false, menu: false, bin: false, edited: false }
+/** Narrow windows and phones look like the Android app. */
+const NARROW = matchMedia('(max-width:760px),(pointer:coarse) and (max-height:500px)'), phone = () => NARROW.matches
+/** Stands for cards with a reminder in the filter; no real group name holds a line break. */
+const REMINDING = '\n'
 const store = new Store(() => { draw(); soon() }, () => sync.open())
 const sync = new Sync({ store, drive: Drive, changed: () => draw(), before: () => flush(), lock: work => (navigator.locks ? navigator.locks.request('kazieh-sync', work) : work()) })
 const views = () => [...store.cards.values()].map(P.view)
@@ -1464,16 +1684,7 @@ const live = () => views().filter(v => v.deleted === null)
 
 /* ---- words ---- */
 
-const heading = v => v.title || (v.phones[0] ? prettyPhone(v.phones[0].dial) : v.accounts[0] ? `${accountWord[v.accounts[0].kind]} ${v.accounts[0].bank ?? ''}` : v.links[0] ? 'جا روی نقشه' : v.text)
-const payName = (p, i) => (p.monthly ? `${p.kind === 'Loan' ? 'قسط' : 'پرداخت'} ${fa(i + 1)}${p.count ? ' از ' + fa(p.count) : ''}` : P.PAY_KINDS[p.kind])
-const whenOf = v => {
-  const d = P.nextDay(v, today, now) ?? v.dueNow
-  if (d === null || d === undefined) return ''
-  const own = d === v.due.day || v.pay
-  return P.dateLabel(d, today) + (own ? (v.span ? '، ' + v.span : '') : v.remind ? '، ' + P.clock(v.remind.at) : '')
-}
-const sign = (g, cls = '') => `<i class="sign ${g} ${cls}">${icon(SIGNS[g][1])}</i>`
-const copyB = (text, what) => `<button class="ghost" data-a="copy" data-v="${esc(text)}" aria-label="کپی ${esc(what)}" title="کپی">${icon('copy')}</button>`
+const whenOf = v => whenIs(v, today, now)
 
 /* ---- the list ---- */
 
@@ -1494,15 +1705,18 @@ function row(v, i) {
 
 function shown() {
   const q = $('box').value, all = live()
-  let l = all.filter(v => (!at.tag || v.groups.includes(at.tag)) && (at.aim !== null || P.matches(q, v, today)))
-  if (at.group === 'Near') l = l.filter(v => P.isNear(v, today, now)); else if (at.group) l = l.filter(v => P.isIn(v, at.group, today, now))
+  // On the phone a search or a filter looks through everything.
+  const group = phone() && (q.trim() || at.tag) ? '' : at.group
+  let l = all.filter(v => (!at.tag || (at.tag === REMINDING ? v.remind : v.groups.includes(at.tag))) && (at.aim !== null || P.matches(q, v, today)))
+  if (group === 'Near') l = l.filter(v => P.isNear(v, today, now)); else if (group) l = l.filter(v => P.isIn(v, group, today, now))
   else if (!q.trim() && !at.tag) l = l.filter(v => P.isPlain(v, today, now))
-  return l.sort(['Money', 'Dates', 'Near'].includes(at.group) ? P.soonest(today, now) : (a, b) => b.at - a.at)
+  return l.sort(['Money', 'Dates', 'Near'].includes(group) ? P.soonest(today, now) : (a, b) => b.at - a.at)
 }
 
 function drawList() {
   const all = live(), l = shown(), q = at.aim === null && $('box').value.trim()
   at.row = Math.max(0, Math.min(at.row, l.length - 1))
+  if (phone()) return drawPhoneList(all, l, q)
   $('groups').innerHTML = Object.entries(SIGNS).map(([g, [name, ic]]) => `<button data-a="group" data-v="${g}" class="${g}" aria-pressed="${at.group === g}">${icon(ic)}${name}<small>${fa(all.filter(v => P.isIn(v, g, today, now)).length)}</small></button>`).join('')
   const tags = [...new Set(all.flatMap(v => v.groups))].sort((a, b) => a.localeCompare(b, 'fa'))
   $('tags').innerHTML = tags.map(t => `<button data-a="tag" data-v="${esc(t)}" aria-pressed="${at.tag === t}">${esc(t)}</button>`).join('')
@@ -1513,6 +1727,40 @@ function drawList() {
   const done = all.filter(v => P.isOver(v, today, now)).length
   $('foot').innerHTML = (l.length > at.limit ? `<button class="text" data-a="more">${fa(l.length - at.limit)} کارت دیگه</button>` : '') + (done && !at.group && !q ? `<button class="text" data-a="group" data-v="Done">${icon('ok')}انجام‌شده‌ها (${fa(done)})</button>` : '')
   drawHint(l)
+}
+
+/** As on the first page of the Android app: whoever searches or filters gets one plain list, else the groups, what is near and the latest cards. */
+function drawPhoneList(all, l, q) {
+  const tags = [...new Set(all.flatMap(v => v.groups))].sort((a, b) => a.localeCompare(b, 'fa')), over = all.filter(v => P.isOver(v, today, now)).length, free = !q && !at.tag, name = SIGNS[at.group]?.[0] ?? EXTRA[at.group]
+  if (all.some(v => v.remind)) tags.unshift(REMINDING)
+  const word = t => (t === REMINDING ? 'یادآوری‌دار' : esc(t))
+  $('clear').hidden = !q; $('filter').hidden = !tags.length; $('filter').classList.toggle('on', !!at.tag); $('filter').setAttribute('aria-expanded', at.menu)
+  $('menu').hidden = !at.menu
+  $('menu').innerHTML = ['', ...tags].map(t => `<button data-a="tag" data-v="${esc(t)}" aria-pressed="${at.tag === t}">${t ? word(t) : 'همه‌ی کارت‌ها'}${at.tag === t ? icon('ok') : ''}</button>`).join('')
+  $('tags').innerHTML = at.tag ? `<button data-a="tag" data-v="">${icon('close')}${word(at.tag)}</button>` : ''
+  $('groups').hidden = !free || !all.length
+  $('groups').innerHTML = Object.entries(SIGNS).map(([g, [n, ic]]) => `<button data-a="group" data-v="${g}" class="${g}" aria-pressed="${at.group === g}" aria-label="${n}، ${fa(all.filter(v => P.isIn(v, g, today, now)).length)}">${icon(ic)}${n}</button>`).join('')
+  $('strip').innerHTML = free && !at.group ? Phone.nearStrip(all.filter(v => P.isNear(v, today, now)).sort(P.soonest(today, now)), today, now) : ''
+  $('title').innerHTML = free && (l.length || name) ? `<h2>${name ? `${name} (${fa(l.length)})` : 'کارت‌های تازه'}</h2>` : ''
+  const message = (b, t, more = '') => `<li class="message"><b>${b}</b><p>${t}</p>${more}</li>`
+  $('list').innerHTML = l.slice(0, at.limit).map(v => Phone.phoneCard(v, today, now, TOUCH, twinOf(v.id))).join('')
+    || (q ? message('چیزی پیدا نشد', 'یه کلمه‌ی دیگه، چند رقم از شماره، یا «هفته پیش» رو امتحان کن.', `<button class="soft" data-a="save">${icon('plus')}<span class="clip">ذخیره‌ی «${esc(q)}»</span></button>`)
+      : !all.length ? message('هنوز چیزی ننوشتی', 'شماره یا یادداشت، هرچی به ذهنت رسید با دکمه‌ی آبی پایین بنویس.', sync.phase === 'off' && store.lasting ? '<button class="soft" data-a="settings">آوردن کارت‌ها از گوگل‌درایو</button>' : '')
+      : name ? '<li class="none">فعلاً چیزی اینجا نیست.</li>' : '')
+  $('foot').innerHTML = (l.length > at.limit ? `<button class="text" data-a="more">${fa(l.length - at.limit)} کارت دیگه</button>` : '') + (over && free && at.group !== 'Done' ? `<button class="soft" data-a="group" data-v="Done">${icon('ok')}انجام‌شده‌ها: ${fa(over)}</button>` : '')
+  $('save').hidden = $('aim').hidden = true; $('hint').innerHTML = ''
+}
+/** The two round buttons, and the diary when it is the page. */
+function drawPhone() {
+  const on = phone(), diary = on && at.page === 'diary'
+  document.body.classList.toggle('diary', diary)
+  $('bar').hidden = !on; $('planner').hidden = !diary
+  if (!on) return
+  const all = live(), b = $('section')
+  b.innerHTML = Phone.sectionButton(diary, today, all.some(v => { const d = P.nextDay(v, today, now); return d !== null && d <= today }))
+  b.setAttribute('aria-label', diary ? 'کارت‌ها' : 'سررسید')
+  if (diary) $('planner').innerHTML = Phone.diaryPage(all, at.day, at.view, today, now)
+  else $('planner').innerHTML = ''
 }
 
 function drawHint(l) {
@@ -1585,13 +1833,16 @@ function details(v) {
   const o = offer(v), p = v.pay, out = [], twin = twinOf(v.id)
   if (twin) out.push(`<section class="part"><p class="note">این کارت رو دو جا هم‌زمان عوض کردی، برای همین هر دو نسخه موند. هر کدوم رو نمی‌خوای بنداز تو سطل زباله.</p><button class="soft wide" data-a="open" data-v="${esc(twin)}">دیدن اون یکی نسخه</button></section>`)
   if (o) out.push(`<button class="soft wide" data-a="offer">${icon('cal')}<span>بذار تو سررسید: ${esc(o.words)}</span></button>`)
-  const reach = v.phones.map(x => line(esc(v.labels[x.dial] ?? ''), TOUCH ? `<a href="tel:${esc(x.dial)}"><bdi dir="ltr">${prettyPhone(x.dial)}</bdi></a>` : `<bdi dir="ltr">${prettyPhone(x.dial)}</bdi>`, copyB(x.dial, 'شماره')))
+  if (phone()) { const l = Phone.reachRows(v, TOUCH); if (l) out.push(`<div class="reaches">${l}</div>`) }
+  const reach = phone() ? [] : v.phones.map(x => line(esc(v.labels[x.dial] ?? ''), TOUCH ? `<a href="tel:${esc(x.dial)}"><bdi dir="ltr">${prettyPhone(x.dial)}</bdi></a>` : `<bdi dir="ltr">${prettyPhone(x.dial)}</bdi>`, copyB(x.dial, 'شماره')))
     .concat(v.links.map(l => line(l.service ? esc(l.service.label) : l.isMap ? 'روی نقشه' : 'سایت', `<a href="${esc(l.target)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.label)}</bdi></a>`, copyB(l.target, 'لینک'))),
       v.address ? [line(`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener noreferrer">دیدن روی نقشه</a>`, esc(v.address), copyB(v.address, 'آدرس'))] : [])
   if (reach.length) out.push(part('تماس', reach.join('')))
-  if (v.accounts.length) out.push(part('حساب بانکی', v.accounts.map(a => line(`${accountWord[a.kind]}${a.bank ? ' ' + esc(a.bank) : ''}${a.error ? ' <span class="late">شماره‌ش درست نیست، یه بار چک کن</span>' : ''}`, `<bdi dir="ltr">${fa(a.kind === 'Card' ? a.number.replace(/(.{4})(?=.)/g, '$1 ') : a.number)}</bdi>`, copyB(a.number, accountWord[a.kind]))).join('')))
+  if (v.accounts.length && !phone()) out.push(part('حساب بانکی', v.accounts.map(a => line(`${accountWord[a.kind]}${a.bank ? ' ' + esc(a.bank) : ''}${a.error ? ' <span class="late">شماره‌ش درست نیست، یه بار چک کن</span>' : ''}`, `<bdi dir="ltr">${fa(a.kind === 'Card' ? a.number.replace(/(.{4})(?=.)/g, '$1 ') : a.number)}</bdi>`, copyB(a.number, accountWord[a.kind]))).join('')))
 
   const d = v.due
+  // As in the app, a card that is only a number or a note is not buried in fields.
+  if (phone() && !at.more && d.day === null && !p && !v.remind && !v.groups.length) return out.join('') + `<button class="text" data-a="fields">${icon('plus')}بیشتر</button>`
   out.push(part(p ? 'پرداخت' : 'سررسید', `
     ${p ? `<div class="fields"><label>چی<select id="f-kind">${Object.entries(P.PAY_KINDS).map(([k, n]) => `<option value="${k}" ${k === p.kind ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>مبلغ (تومان)<input id="f-amount" inputmode="numeric" value="${p.amount ? fa(p.amount) : ''}"></label>
       <label class="check"><input type="checkbox" id="f-monthly" ${p.monthly ? 'checked' : ''}>هر ماه</label>${p.monthly ? `<label>چند بار<input id="f-count" inputmode="numeric" value="${p.count ? fa(p.count) : ''}" placeholder="بی‌پایان"></label>` : ''}</div>` : ''}
@@ -1629,12 +1880,23 @@ function fillText(card) {
 }
 function drawOpen() {
   const card = at.open && store.get(at.open)
-  if (!card || card.deleted) { at.open = null; $('panel').hidden = true; $('side').hidden = false; document.body.classList.remove('opened'); return }
+  const fresh = !card && at.fresh && at.fresh.id === at.open ? at.fresh : null
+  if (!fresh && (!card || card.deleted)) { at.open = at.fresh = null; $('panel').hidden = true; $('side').hidden = false; document.body.classList.remove('opened'); return }
   // Shown first: the height of the words can only be measured on the screen.
   $('panel').hidden = false; $('side').hidden = true; document.body.classList.add('opened')
+  $('p-when').textContent = !store.lasting ? 'این مرورگر چیزی نگه نمی‌داره' : at.edited ? 'ذخیره شد' : 'هرچی بنویسی خودش ذخیره می‌شه'
+  $('share').hidden = $('bin').hidden = !!fresh
+  if (fresh) {
+    const t = $('text')
+    if (t.dataset.id !== fresh.id) { t.value = t.dataset.base = ''; t.dataset.id = fresh.id; grow(t) }
+    t.placeholder = fresh.pay ? 'مثلاً قسط وام یا بدهی به علی' : 'شماره، لینک، یادداشت…'
+    $('p-sign').innerHTML = ''
+    $('parts').innerHTML = fresh.day === null ? '' : `<p class="note">می‌ره تو سررسید: ${P.dateLabel(fresh.day, today)}${fresh.hour === null ? '' : `، ساعت ${P.clock(fresh.hour * 60)}`}</p>`
+    return
+  }
   const v = P.view(fillText(card))
   $('p-sign').innerHTML = sign(v.sign)
-  $('p-when').textContent = 'نوشته‌شده ' + P.fullDate(P.dayOf(v.at))
+  if (!phone()) $('p-when').textContent = 'نوشته‌شده ' + P.fullDate(P.dayOf(v.at))
   const f = document.activeElement?.id, el = f?.startsWith('f-') ? { id: f, at: document.activeElement.selectionStart, v: document.activeElement.value } : null
   $('parts').innerHTML = details(v)
   if (el && $(el.id)) { $(el.id).focus(); if ($(el.id).type === 'text') { $(el.id).value = el.v; $(el.id).setSelectionRange(el.at, el.at) } }
@@ -1644,7 +1906,7 @@ let drawing = false
 function draw() {
   if (drawing) return
   drawing = true
-  queueMicrotask(() => { drawing = false; now = Date.now(); const t = P.dayOf(now); if (t !== today) { if (at.day === today) { at.day = t; at.month = P.monthStart(t) } today = t } drawOpen(); drawList(); drawSide(); drawState() })
+  queueMicrotask(() => { drawing = false; now = Date.now(); const t = P.dayOf(now); if (t !== today) { if (at.day === today) { at.day = t; at.month = P.monthStart(t) } today = t } drawOpen(); drawList(); if (!phone()) drawSide(); drawPhone(); drawState(); layers() })
 }
 
 /* ---- as an app ---- */
@@ -1715,6 +1977,10 @@ function drawState() {
   s.className = p === 'renew' && !wait ? 'tap' : ''
   s.textContent = !store.lasting ? 'این مرورگر چیزی نگه نمی‌داره' : wait ? 'در حال همگام‌سازی…' : p === 'off' ? 'فقط روی این مرورگر' : p === 'code' ? 'کد اتصال لازمه' : p === 'renew' ? 'همگام کن'
     : sync.problem ? 'همگام‌سازی گیر داره' : sync.about?.last ? 'همگام شد، ' + clockNow(sync.about.last) : ''
+  // On the phone only what needs the user, or is under way after a tap; the rest stands in the settings.
+  const old = sync.about?.last && now - sync.about.last > 864e5, twins = [...sync.twins.keys()].filter(twinOf), n = $('note')
+  const [does, words] = !store.lasting || p === 'code' || p === 'renew' ? ['state', p === 'renew' && !wait ? 'همگام‌سازی وایساده. برای ادامه بزن.' : s.textContent] : p === 'on' && sync.problem && !wait && (sync.problem !== 'net' || old) ? ['settings', TROUBLE[sync.problem] ?? TROUBLE.unknown] : twins.length ? ['open', `${fa(twins.length)} کارت دو نسخه داره. ببین کدوم رو نگه داری.`] : []
+  n.hidden = !words; n.textContent = words ?? ''; n.dataset.a = does ?? 'state'; n.dataset.v = twins[0] ?? ''
   if ($('settings').open) drawSync()
 }
 function drawSync() {
@@ -1737,7 +2003,13 @@ const look = () => { looked = Date.now(); sync.run() }
 /** A little after the last change, so that a sentence is not sent letter by letter. */
 function soon() { if (sync.phase !== 'on') return; clearTimeout(syncTimer); syncTimer = setTimeout(look, 4000) }
 
-const grow = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, innerHeight * 0.45) + 'px' }
+function grow(t) {
+  if (phone() && t.id === 'box') { t.style.height = ''; return }
+  // The whole page scrolls on the phone, so the words are never cut there.
+  const top = $('panel').scrollTop
+  t.style.height = 'auto'; t.style.height = (phone() ? t.scrollHeight : Math.min(t.scrollHeight + 2, innerHeight * 0.45)) + 'px'
+  if (phone()) $('panel').scrollTop = top
+}
 
 /* ---- what the user does ---- */
 
@@ -1754,51 +2026,97 @@ function saveNew() {
   if (at.aim !== null) card.due = P.writeDue({ day: at.aim, start: h.start, end: h.end, place: '' })
   if (at.tag) card.groups = [at.tag]
   $('box').value = ''; at.aim = null; keepDraft(); grow($('box'))
+  if (phone()) { at.tag = ''; store.add(card); return open(id) }
   const v = P.view(card), o = offer(v)
   store.add(card).then(ok => { if (!ok) snack('این مرورگر چیزی نگه نمی‌داره. با بستن صفحه، این کارت از بین می‌ره.') })
   snack(`رفت تو «${SIGNS[v.sign][0]}»`, o ? 'بذار تو سررسید: ' + o.words : 'باز کن', () => (o ? takeOffer(id) : open(id)))
 }
+/** The day a new card is written for. Its hours and money are read from the words again with every change, until the user sets them. */
+function planned({ day, hour, pay, touched }, text) {
+  if (day === null || touched) return {}
+  const h = P.hoursIn(fold(text)), out = { due: P.writeDue(pay ? { day, start: null } : hour !== null ? { day, start: hour * 60, end: null } : { day, ...h }) }
+  if (pay) out.pay = P.writePay(payFrom(text))
+  return out
+}
+const payFrom = text => ({ kind: P.kindIn(text, P.view({ id: 'new', text, at: now }).links.some(l => !l.isMap)), amount: P.amountIn(text), monthly: false, count: 0, remind: 1, ring: true, since: Date.now(), snooze: 0, paid: {} })
+/** Opens an empty page to write on. The card is there as soon as it has words. */
+function write(day = null, hour = null, pay = false) {
+  flush(true)
+  // A new card would be missing from a list that is narrowed down.
+  if (at.page === 'list') { at.group = at.tag = ''; if (phone()) { $('box').value = ''; keepDraft() } }
+  at.fresh = { id: crypto.randomUUID(), day, hour, pay, touched: false }
+  at.open = at.fresh.id; at.pick = at.allPays = at.more = at.edited = false
+  // At once, because a phone shows its keyboard only within the tap.
+  drawOpen(); $('panel').scrollTop = 0; $('text').focus()
+}
+const put = change => { if (at.fresh) at.fresh.touched = true; store.change(at.open, change) }
 let typing = 0
 /** Saves what is typed in an opened card. A card that was emptied goes to the trash with its last words. */
 function flush(leaving = false) {
   clearTimeout(typing); typing = 0
-  const t = $('text'), card = store.get(t.dataset.id)
+  const t = $('text'), card = store.get(t.dataset.id), fresh = at.fresh?.id === t.dataset.id ? at.fresh : null
+  if (!card && fresh) { if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; store.add({ id: fresh.id, text: t.value, at: Date.now(), ...planned(fresh, t.value) }) } return }
   if (!card || card.deleted || t.value === t.dataset.base) return
-  if (t.value.trim()) { t.dataset.base = t.value; store.change(card.id, { text: t.value }) }
+  if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; store.change(card.id, { text: t.value, ...(fresh ? planned(fresh, t.value) : {}) }) }
   else if (leaving) trash(card.id)
 }
-function open(id) { flush(true); at.open = id; at.pick = false; at.allPays = false; const d = store.get(id) && P.view(store.get(id)).due.day; at.month = P.monthStart(d ?? at.day); draw(); queueMicrotask(() => $('panel').scrollTo?.(0, 0)) }
-function close() { flush(true); at.open = null; at.month = P.monthStart(at.day); draw() }
+function open(id) { flush(true); at.fresh = null; at.open = id; at.pick = at.allPays = at.more = at.edited = false; const d = store.get(id) && P.view(store.get(id)).due.day; at.month = P.monthStart(d ?? at.day); draw(); queueMicrotask(() => $('panel').scrollTo?.(0, 0)) }
+function close() {
+  flush(true)
+  // A new card that belongs to a day is not among the latest ones, so say where it went.
+  const made = at.fresh && store.get(at.fresh.id), v = made && !made.deleted && P.view(made)
+  if (v && at.page === 'list' && !P.isPlain(v, today, now)) snack(`رفت تو «${SIGNS[v.pay ? 'Money' : 'Dates'][0]}» و سررسید`)
+  at.fresh = null; at.open = null; at.month = P.monthStart(at.day); draw()
+}
 function trash(id) {
-  if (at.open === id) { $('text').dataset.id = ''; at.open = null; at.month = P.monthStart(at.day) }
+  if (at.open === id) { $('text').dataset.id = ''; at.open = at.fresh = null; at.month = P.monthStart(at.day) }
   store.change(id, { deleted: Date.now() }); snack('رفت تو سطل زباله', 'برگردون', () => store.change(id, { deleted: undefined }))
 }
 const keepDraft = () => { try { localStorage.setItem('kazieh-draft', $('box').value) } catch { /* only a convenience */ } }
 async function copy(text) {
   let ok = false
   try { await navigator.clipboard.writeText(text); ok = true } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove() }
-  snack(ok ? 'کپی شد' : 'کپی نشد. خودت انتخابش کن و Ctrl+C بزن.')
+  snack(ok ? 'کپی شد' : 'کپی نشد. خودت انتخابش کن و کپی بزن.')
 }
 const num = s => +latinDigits(s).replace(/[^0-9]/g, '') || 0
 const opened = () => P.view(store.get(at.open))
-const setDue = change => store.change(at.open, { due: P.writeDue({ ...opened().due, ...change }) })
-const setPay = change => { const p = opened().pay; store.change(at.open, { pay: P.writePay({ ...p, since: Date.now(), ...change }) }) }
+const setDue = change => put({ due: P.writeDue({ ...opened().due, ...change }) })
+const setPay = change => { const p = opened().pay; put({ pay: P.writePay({ ...p, since: Date.now(), ...change }) }) }
 
 const DO = {
   open: id => open(id), close, copy, save: saveNew, all() { at.group = ''; at.tag = ''; at.limit = MORE }, more() { at.limit += 500 },
-  group(g) { at.group = at.group === g ? '' : g; at.limit = MORE }, tag(t) { at.tag = at.tag === t ? '' : t; at.limit = MORE },
-  month(n) { at.month = +n > 0 ? P.monthAfter(at.month) : P.monthStart(at.month - 1) }, day(d) { at.day = +d }, today() { at.day = today; at.month = P.monthStart(today) },
+  group(g) { at.group = at.group === g ? '' : g; at.limit = MORE }, tag(t) { at.tag = at.tag === t ? '' : t; at.limit = MORE; at.menu = false },
+  menu() { at.menu = !at.menu }, clear() { $('box').value = ''; keepDraft(); $('box').focus() }, go() {}, fields() { at.more = true },
+  pen() { write(at.page === 'diary' ? at.day : null) }, write(d, el) { write(+d, el.dataset.h ? +el.dataset.h : null) }, 'write-pay'(d) { write(+d, null, true) },
+  turn() { const y = scrollY; at.page = at.page === 'list' ? 'diary' : 'list'; requestAnimationFrame(() => (at.page === 'list' ? scrollTo(0, at.top ?? 0) : at.view === 'Day' ? toHour() : scrollTo(0, 0))); if (at.page === 'diary') at.top = y },
+  view(k) { at.view = k; requestAnimationFrame(k === 'Day' ? toHour : () => scrollTo(0, 0)) }, 'to-day'(d) { at.day = +d; DO.view('Day') },
+  step(n) {
+    if (at.view === 'Month') { const m = P.monthStart(at.day), to = +n > 0 ? P.monthAfter(m) : P.monthStart(m - 1); at.day = P.monthStart(today) === to ? today : to } else at.day += +n * (at.view === 'Week' ? 7 : 1)
+    if (at.view === 'Day') requestAnimationFrame(toHour)
+  },
+  /** The second tap on the same day opens what is on it. Waiting for a double tap would slow every single one down. */
+  cell(d) {
+    const t = Date.now(), twice = +d === at.day && t - at.tapped < 450
+    at.day = +d; at.tapped = twice ? 0 : t
+    if (!twice) return
+    const on = P.diary(live(), at.day, at.day).get(at.day) ?? []
+    if (!on.length) write(at.day); else if (on.length === 1) open(on[0].v.id)
+    else ask(P.dateLabel(at.day, today), `<div class="stack">${on.map(e => Phone.entryRow(e)).join('')}</div>`, [['نوشتن برای این روز', () => write(at.day)], ['بستن']])
+  },
+  share: () => share(at.open), bin() { at.bin = !at.bin; drawTrash() }, look(k) { wear(k); drawLook() },
+  month(n) { at.month = +n > 0 ? P.monthAfter(at.month) : P.monthStart(at.month - 1) }, day(d) { at.day = +d }, today() { if (phone() && at.view === 'Day') requestAnimationFrame(toHour); at.day = today; at.month = P.monthStart(today) },
   aim() { at.aim = at.day; $('box').focus() }, 'no-aim'() { at.aim = null; $('box').focus() },
   tick(id, el) {
+    if (at.fresh?.id === id) at.fresh.touched = true
     const v = P.view(store.get(id)), i = +el.dataset.i, on = !P.isPaid(v, i), paid = { ...v.pay.paid }
     if (on) paid[i] = Date.now(); else delete paid[i]
     store.change(id, { pay: P.writePay({ ...v.pay, paid, snooze: 0, since: on ? v.pay.since : Date.now() }) })
     if (on) snack(`${payName(v.pay, i)} پرداخت شد`, 'برگردون', () => { const w = P.view(store.get(id)), back = { ...w.pay.paid }; delete back[i]; store.change(id, { pay: P.writePay({ ...w.pay, paid: back }) }) })
   },
-  trash: () => trash(at.open), offer: () => takeOffer(at.open), pick() { at.pick = !at.pick; at.month = P.monthStart(opened().due.day ?? today) },
-  'set-day'(d) { at.pick = false; setDue({ day: +d }) }, 'no-day'() { at.pick = false; store.change(at.open, { due: undefined }) }, 'all-pays'() { at.allPays = true },
-  'is-pay'() { const v = opened(); store.change(at.open, { pay: P.writePay({ kind: P.kindIn(v.card.text, v.links.some(l => !l.isMap)), amount: P.amountIn(v.card.text), monthly: false, count: 0, remind: 1, ring: true, since: Date.now(), snooze: 0, paid: {} }) }) },
-  'not-pay'() { store.change(at.open, { pay: '-' }) },
+  trash: () => trash(at.open), offer() { if (at.fresh) at.fresh.touched = true; takeOffer(at.open) }, pick() { at.pick = !at.pick; at.month = P.monthStart(opened().due.day ?? today) },
+  'set-day'(d) { at.pick = false; setDue({ day: +d }) }, 'no-day'() { at.pick = false; put({ due: undefined }) }, 'all-pays'() { at.allPays = true },
+  'is-pay'() { put({ pay: P.writePay(payFrom(opened().card.text)) }) },
+  'not-pay'() { put({ pay: '-' }) },
   'in-group'(g) { const v = opened(); store.change(at.open, { groups: v.groups.includes(g) ? v.groups.filter(x => x !== g) : [...v.groups, g] }) },
   state() { if (sync.phase === 'renew') signIn(); else DO.settings() }, 'sign-in': () => { signIn() }, 'sync-now': () => { look() }, 'show-code'() { link.code = true },
   sure(k) {
@@ -1808,7 +2126,7 @@ const DO = {
     else { link.busy = true; sync.startOver().then(() => { link.code = true }, () => { link.codeSay = TROUBLE.net }).then(() => { link.busy = false; store.tell(); draw() }) }
   },
   async install() { const i = installer; installer = null; await i?.prompt(); drawInstall() },
-  settings() { link.sure = ''; drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
+  settings() { link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
   restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
   backup: () => $('file').click(), 'open-locked': () => bringBackup($('password').value),
@@ -1816,6 +2134,8 @@ const DO = {
 }
 function drawTrash() {
   const l = views().filter(v => v.deleted !== null).sort((a, b) => b.deleted - a.deleted)
+  $('bin-row').querySelector('small').textContent = l.length ? `${fa(l.length)} کارت، تا ۳۰ روز بعد از حذف` : 'سطل زباله خالیه'
+  $('bin-row').setAttribute('aria-expanded', at.bin); $('trash').hidden = phone() && !at.bin
   $('trash').innerHTML = l.map(v => `<li><span class="words"><b>${esc(heading(v))}</b></span><button class="text" data-a="restore" data-v="${esc(v.id)}">برگردون</button><button class="text late" data-a="wipe" data-v="${esc(v.id)}">پاک کن</button></li>`).join('') || '<li class="none">سطل زباله خالیه.</li>'
   $('samples').hidden = ![...store.cards.keys()].some(i => i.startsWith('sample-'))
 }
@@ -1833,10 +2153,104 @@ async function bringBackup(password = '') {
   }
 }
 
+/* ---- only in the narrow layout ---- */
+
+/** A day opens at now, or at its first entry; what has no hour comes before all. */
+function toHour() {
+  const on = P.diary(live(), at.day, at.day).get(at.day) ?? [], first = on.find(e => e.start !== null)?.start
+  if (on.some(e => e.start === null)) return scrollTo(0, 0)
+  const h = at.day === today ? Math.max(0, new Date().getHours() - 1) : Math.min(8, first === undefined ? 8 : Math.trunc(first / 60)), el = $('h-' + h)
+  if (el) scrollTo(0, el.getBoundingClientRect().top + scrollY - $('planner').querySelector('.dtop').offsetHeight - 8)
+}
+/** A question over the page. Each answer is [words, work]; an answer without work only closes it. */
+function ask(title, body, answers) {
+  const d = $('ask')
+  d.innerHTML = `<h2>${title}</h2>${body}<div class="answers">${answers.map(([w]) => `<button class="text">${w}</button>`).join('')}</div>`
+  d.querySelectorAll('.answers button').forEach((b, i) => { b.onclick = () => { d.close(); answers[i][1]?.(); draw() } })
+  // A card that is opened from the list of a day leaves the list.
+  d.onclick = e => { if (e.target === d || e.target.closest('[data-a=open]')) d.close() }
+  d.showModal()
+}
+/** Shares at once, except that bank numbers only go along when the user says so. */
+function share(id) {
+  flush()
+  const v = P.view(store.get(id)), d = v.due
+  const plan = v.pay || d.day === null || d.start === null && !d.place ? '' : `\nزمان: ${P.fullDate(d.day)}${v.span ? '، ساعت ' + v.span : ''}${d.place ? '\nمحل: ' + d.place : ''}`
+  const send = async text => { if (!navigator.share) return copy(text); try { await navigator.share({ text }) } catch (e) { if (e.name !== 'AbortError') copy(text) } }
+  if (!v.accounts.length) return send(v.text.trim() + plan)
+  const rest = without(v.text, v.accounts).trim()
+  ask('شماره‌ی بانکی هم فرستاده بشه؟', `<p>${rest ? esc(rest) : 'این کارت به‌جز شماره‌ی بانکی چیزی برای فرستادن نداره.'}</p>`, [rest ? ['بدون شماره‌ی بانکی', () => send(rest + plan)] : ['نه، نفرست'], ['با شماره‌ی بانکی', () => send(v.text.trim() + plan)]])
+}
+
+/** Light, dark, or whatever the device is set to. */
+const LOOKS = { '': 'مثل دستگاه', light: 'روشن', dark: 'تاریک' }
+const worn = () => { try { return localStorage.getItem('kazieh-look') ?? '' } catch { return '' } }
+function wear(k = worn()) {
+  try { localStorage.setItem('kazieh-look', k) } catch { /* only for this visit then */ }
+  if (LOOKS[k] && k) document.documentElement.dataset.theme = k; else delete document.documentElement.dataset.theme
+  for (const m of document.querySelectorAll('meta[name=theme-color]')) m.content = (k || (m.media.includes('dark') ? 'dark' : 'light')) === 'dark' ? '#0c0c0f' : '#eceef4'
+}
+function drawLook() { const now = document.documentElement.dataset.theme ?? ''; $('looks').innerHTML = Object.entries(LOOKS).map(([k, n]) => `<button data-a="look" data-v="${k}" aria-pressed="${k === now}">${n}</button>`).join('') }
+
+/** The phone's back button closes the uppermost thing. Each open thing is one step in the browser's history. */
+let going = false
+const layersNow = () => (!phone() ? 0 : (at.page === 'diary') + !!at.open + $('settings').open + !!(at.page === 'list' && ($('box').value || at.tag || at.group)))
+function layers() {
+  if (going) return
+  const want = layersNow(), have = history.state?.layer ?? 0
+  for (let i = have + 1; i <= want; i++) history.pushState({ layer: i }, '')
+  if (want < have) { going = true; history.go(want - have) }
+}
+addEventListener('popstate', e => {
+  if (going) { going = false; return layers() }
+  if (!phone() || (e.state?.layer ?? 0) >= layersNow()) return
+  if ($('settings').open) $('settings').close(); else if (at.open) close(); else if (at.page === 'diary') DO.turn(); else if ($('box').value) { $('box').value = ''; keepDraft() } else { at.tag = ''; at.group = '' }
+  draw()
+})
+$('settings').addEventListener('close', () => draw())
+
+/** Pulling a card right uncovers a delete button and pulling it left a share button, as in the app. Nothing happens until the button is tapped. */
+let pull = null
+const PULL = 92, letGo = () => { const f = $('list').querySelector('.pulled'); if (f) { f.classList.remove('pulled'); f.style.transform = ''; f.previousElementSibling?.remove() } }
+$('list').addEventListener('pointerdown', e => {
+  const face = e.target.closest('.face')
+  if (e.pointerType !== 'touch' || !face) return
+  if (!face.classList.contains('pulled')) letGo()
+  pull = { face, x: e.clientX, y: e.clientY, from: face.classList.contains('pulled') ? new DOMMatrix(getComputedStyle(face).transform).e : 0, on: false, to: 0 }
+})
+$('list').addEventListener('pointermove', e => {
+  if (!pull) return
+  const x = e.clientX - pull.x
+  if (!pull.on) { if (Math.abs(x) < 10 || Math.abs(x) < Math.abs(e.clientY - pull.y)) return; pull.on = true; pull.face.setPointerCapture(e.pointerId); pull.face.style.transition = 'none' }
+  pull.to = Math.max(-PULL, Math.min(PULL, pull.from + x)); pull.face.style.transform = `translateX(${pull.to}px)`
+  const does = pull.to > 0 ? 'drop' : 'send'
+  if (pull.face.previousElementSibling?.dataset.a !== does) { pull.face.previousElementSibling?.remove(); pull.face.insertAdjacentHTML('beforebegin', `<button class="pull ${does}" data-a="${does}" data-v="${esc(pull.face.dataset.v)}">${icon(does === 'drop' ? 'bin' : 'share')}${does === 'drop' ? 'حذف' : 'اشتراک'}</button>`) }
+})
+for (const end of ['pointerup', 'pointercancel']) $('list').addEventListener(end, () => {
+  if (!pull?.on) { pull = null; return }
+  const { face, to } = pull
+  pull = null; face.style.transition = ''; face.classList.add('pulled')
+  if (Math.abs(to) > PULL / 2) face.style.transform = `translateX(${Math.sign(to) * PULL}px)`; else letGo()
+  // The tap that ends a pull is not a tap on the card.
+  face.dataset.still = 1; setTimeout(() => { delete face.dataset.still }, 50)
+})
+$('list').addEventListener('click', e => { const f = e.target.closest('.face'); if (f && (f.dataset.still || f.classList.contains('pulled'))) { e.stopPropagation(); e.preventDefault(); if (!f.dataset.still) letGo() } })
+Object.assign(DO, { drop: id => trash(id), send(id) { letGo(); share(id) } })
+
+function fit() {
+  document.body.classList.toggle('phone', phone())
+  $('box').placeholder = phone() ? 'جستجو تو کازیه' : 'بنویس یا بگرد'; $('box').setAttribute('aria-label', phone() ? 'جستجو' : 'نوشتن کارت تازه یا جستجو')
+  at.aim = null; at.menu = false; if (at.tag === REMINDING) at.tag = ''; if (at.group === 'Near') at.group = ''
+}
+NARROW.addEventListener('change', () => { fit(); grow($('box')); drawTrash(); draw(); requestAnimationFrame(() => at.open && grow($('text'))) })
+fit(); wear()
+
+document.addEventListener('click', e => { if (at.menu && !e.target.closest('#menu,#filter')) { at.menu = false; draw() } })
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) { DO[el.dataset.a](el.dataset.v, el); draw() } })
-$('box').addEventListener('input', () => { grow($('box')); at.row = 0; at.limit = MORE; keepDraft(); drawList() })
+$('box').addEventListener('input', () => { grow($('box')); at.row = 0; at.limit = MORE; keepDraft(); if (phone()) scrollTo(0, 0); drawList(); layers() })
 $('box').addEventListener('keydown', e => {
   if (e.isComposing) return
+  if (phone()) { if (e.key === 'Enter') { e.preventDefault(); $('box').blur() } return }
   if (TOUCH && e.key === 'Enter') return // A new line. The button saves.
   const l = $('box').value.trim() && at.aim === null ? shown() : [], one = !$('box').value.includes('\n')
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (l.length && !e.ctrlKey && !e.metaKey) open(l[at.row].id); else saveNew() }
@@ -1863,7 +2277,7 @@ $('sync').addEventListener('submit', e => { e.preventDefault(); giveCode() })
 $('file').addEventListener('change', async () => { const f = $('file').files[0]; $('file').value = ''; if (f) { backupFile = await f.text(); bringBackup() } })
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') bringBackup($('password').value) })
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && at.open && !$('settings').open) { close(); $('box').focus() }
+  if (e.key === 'Escape' && at.open && !$('settings').open && !$('ask').open) { close(); if (!phone()) $('box').focus() }
   if (e.key === '/' && !e.target.matches('input,textarea,select')) { e.preventDefault(); $('box').focus() }
 })
 addEventListener('pagehide', () => flush())
@@ -1880,7 +2294,7 @@ async function start() {
   if (!document.documentElement.dataset.samples) dropSamples()
   store.setAbout('started', 1)
   try { $('box').value = localStorage.getItem('kazieh-draft') ?? '' } catch { /* only a convenience */ }
-  grow($('box')); draw(); if (!TOUCH) $('box').focus({ preventScroll: true })
+  grow($('box')); draw(); if (!TOUCH && !phone()) $('box').focus({ preventScroll: true })
   if (document.querySelector('link[rel=manifest]')) navigator.serviceWorker?.register('sw.js').catch(e => console.warn('Not kept for offline', e.message))
   if (INSTALLED) navigator.storage?.persist?.()
   try { const back = Google.cameBack(); if (back) { DO.settings(); await signIn(back) } } catch (e) { link.say = TROUBLE[e.message] ? e.message : 'unknown'; DO.settings() }
