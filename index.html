@@ -1307,7 +1307,8 @@ class Sync {
       if (tried.has(salt)) continue
       const key = await makeKey(code, salt)
       try { await openState(text, key) } catch { tried.add(salt); continue }
-      await this.#keep({ code, ...key, seen: {}, sent: '', need: false }); this.phase = 'on'; this.problem = ''
+      // Our file may lie in Drive's trash since the other device started over, so it is looked up again.
+      await this.#keep({ code, ...key, seen: {}, sent: '', file: null, made: 0, need: false }); this.phase = 'on'; this.problem = ''
       await this.run()
       return 'ok'
     }
