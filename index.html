@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><script>/* In the hidden frame of signin.js: hand Google's answer over and stop. */if(parent!==self&&/[#&]state=/.test(location.hash)){parent.postMessage(location.hash,location.origin);self.stop()}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>کازیه روی کامپیوتر</title>
-<meta name="claude:search" content="کازیه روی کامپیوتر: نسخه‌ی آزمایشی تحت وب برای شماره‌ها، یادداشت‌ها، قرارها و پرداخت‌ها. یه کادر بالا هم می‌نویسه هم می‌گرده، کارت‌ها چهار دسته دارن و کنارشون نزدیک‌ها و سررسید شمسیه. Persian desktop notebook, contacts and planner, with sample cards.">
+<title>کازیه</title>
+<meta name="claude:search" content="کازیه: نسخه‌ی آزمایشی تحت وب برای شماره‌ها، یادداشت‌ها، قرارها و پرداخت‌ها. یه کادر بالا هم می‌نویسه هم می‌گرده، کارت‌ها چهار دسته دارن و کنارشون نزدیک‌ها و سررسید شمسیه. Persian desktop notebook, contacts and planner, with sample cards.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png" sizes="192x192"><link rel="apple-touch-icon" href="icons/apple.png">
 <meta name="theme-color" content="#eceef4" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme:dark)"><meta name="apple-mobile-web-app-title" content="کازیه">
 <style>
@@ -2465,10 +2465,10 @@ function saveNew() {
   store.add(card).then(ok => { if (!ok) snack('این مرورگر چیزی نگه نمی‌داره. با بستن صفحه، این کارت از بین می‌ره.') })
   snack(`رفت تو «${SIGNS[v.sign][0]}»`, o ? 'بذار تو سررسید: ' + o.words : 'باز کن', () => (o ? takeOffer(id) : open(id)))
 }
-/** The day a new card is written for. Its hours and money are read from the words again with every change, until the user sets them. */
+/** The day a new card is written for. An hour in the words beats the hour that was tapped in the diary. Its hours and money are read from the words again with every change, until the user sets them. */
 function planned({ day, hour, pay, touched }, text) {
   if (day === null || touched) return {}
-  const h = P.hoursIn(fold(text)), out = { due: P.writeDue(pay ? { day, start: null } : hour !== null ? { day, start: hour * 60, end: null } : { day, ...h }) }
+  const h = P.hoursIn(fold(text)), out = { due: P.writeDue(pay ? { day, start: null } : hour !== null && h.start === null ? { day, start: hour * 60, end: null } : { day, ...h }) }
   if (pay) out.pay = P.writePay(payFrom(text))
   return out
 }
