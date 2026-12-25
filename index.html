@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><script>/* In the hidden frame of signin.js: hand Google's answer over and stop. */if(parent!==self&&/[#&]state=/.test(location.hash)){parent.postMessage(location.hash,location.origin);self.stop()}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>کازیه روی کامپیوتر</title>
 <meta name="claude:search" content="کازیه روی کامپیوتر: نسخه‌ی آزمایشی تحت وب برای شماره‌ها، یادداشت‌ها، قرارها و پرداخت‌ها. یه کادر بالا هم می‌نویسه هم می‌گرده، کارت‌ها چهار دسته دارن و کنارشون نزدیک‌ها و سررسید شمسیه. Persian desktop notebook, contacts and planner, with sample cards.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png" sizes="192x192"><link rel="apple-touch-icon" href="icons/apple.png">
@@ -1236,12 +1236,20 @@ function ask(clientId, email = '') {
  * Google sends the user back to [back] with the answer after the #, which never reaches a server.
  */
 const WAY = 'kazieh-way', TEN = 600_000
-function leaveFor(clientId, email, back) {
-  const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-  localStorage.setItem(WAY, JSON.stringify({ state, at: Date.now() }))
-  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: clientId, redirect_uri: back, response_type: 'token', scope: SCOPE, state, ...(email && { login_hint: email }) }))
+const secret = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
+const address = (clientId, email, back, state, quiet) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: clientId, redirect_uri: back, response_type: 'token', scope: SCOPE, state, ...(email && { login_hint: email }), ...(quiet && { prompt: 'none' }) })
+function answer(r) {
+  if (r.has('error')) throw new Error(r.get('error'))
+  if (!(r.get('scope') ?? '').split(' ').includes(SCOPE)) throw new Error('drive not allowed')
+  return { token: r.get('access_token'), until: Date.now() + (Number(r.get('expires_in')) - 60) * 1000 }
 }
-/** What Google sent back, once: { token, until }, null when this is an ordinary visit, or an Error as from [ask]. */
+/** With [quiet], Google shows nothing: it sends the user straight back, with leave or with the reason why not. */
+function leaveFor(clientId, email, back, quiet = false) {
+  const state = secret()
+  localStorage.setItem(WAY, JSON.stringify({ state, at: Date.now(), quiet }))
+  location.assign(address(clientId, email, back, state, quiet))
+}
+/** What Google sent back, once: { token, until }, null when this is an ordinary visit, or an Error as from [ask]. A refusal that nobody saw being asked for has [quiet]. */
 function cameBack() {
   const r = new URLSearchParams(location.hash.slice(1))
   if (!r.has('state') || !r.has('access_token') && !r.has('error')) return null
@@ -1251,12 +1259,30 @@ function cameBack() {
   try { way = JSON.parse(localStorage.getItem(WAY)); localStorage.removeItem(WAY) } catch { /* treated as not ours */ }
   // An answer that this device did not ask for could connect it to a stranger's Drive.
   if (!way || way.state !== r.get('state') || Date.now() - way.at > TEN) throw new Error('not asked')
-  if (r.has('error')) throw new Error(r.get('error'))
-  if (!(r.get('scope') ?? '').split(' ').includes(SCOPE)) throw new Error('drive not allowed')
-  return { token: r.get('access_token'), until: Date.now() + (Number(r.get('expires_in')) - 60) * 1000 }
+  try { return { ...answer(r), quiet: way.quiet } } catch (e) { e.quiet = way.quiet; throw e }
 }
 
-return { load, ask, leaveFor, cameBack }
+/**
+ * A new hour of access without a window or a tap, in a hidden frame. Works where the browser lets Google see its own
+ * sign-in there (Chrome and Edge); elsewhere Google answers that it needs the user. The page in the frame is this
+ * page's own address; its first script hands the answer over. No answer at all: throws 'silence'.
+ */
+function quietly(clientId, email, back, ms = 15_000) {
+  const state = secret(), f = document.createElement('iframe')
+  f.hidden = true; f.setAttribute('aria-hidden', 'true'); f.src = address(clientId, email, back, state, true)
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => end(() => no(new Error('silence'))), ms)
+    const hear = e => {
+      if (e.source !== f.contentWindow || e.origin !== location.origin || typeof e.data !== 'string') return
+      const r = new URLSearchParams(e.data.slice(1))
+      if (r.get('state') === state) end(() => { try { ok(answer(r)) } catch (x) { no(x) } })
+    }
+    const end = work => { clearTimeout(t); removeEventListener('message', hear); f.remove(); work() }
+    addEventListener('message', hear); document.body.append(f)
+  })
+}
+
+return { load, ask, leaveFor, cameBack, quietly }
 })()
 /* ==== merge.js ==== */
 const merge_js = (() => {
@@ -1941,13 +1967,13 @@ const TROUBLE = {
   access_denied: 'گوگل اجازه نداد. اگه خودت رد نکردی، یه بار دیگه امتحان کن.', 'drive not allowed': 'تو پنجره‌ی گوگل، تیک دسترسی به درایو رو هم بزن.',
 }
 /** What this page itself knows: [ready] Google's script is here, [say] the last word on signing in, [sure] a second tap is awaited. */
-const link = { ready: false, say: '', busy: false, code: false, sure: '', codeSay: '' }
+const link = { ready: false, say: '', busy: false, quiet: false, code: false, sure: '', codeSay: '' }
 const loadGoogle = () => HOME_IOS ? Promise.resolve() : Google.load().then(() => { link.ready = true; if (link.say === 'script') link.say = '' }, () => { link.say = 'script' }).then(draw)
 const clockNow = t => (P.dayOf(t) === today ? '' : P.dateLabel(P.dayOf(t), today) + '، ') + P.clock(new Date(t).getHours() * 60 + new Date(t).getMinutes())
 
 /** Runs in the tap itself, because browsers open a window only then. */
 async function signIn(token = null) {
-  if (!token && HOME_IOS) { link.say = ''; flush(); Google.leaveFor(CLIENT, sync.about?.email, new URL('./', location).href); return }
+  if (!token && HOME_IOS) { link.say = ''; flush(); Google.leaveFor(CLIENT, sync.about?.email, HOME()); return }
   if (!token && !link.ready || link.busy) { if (!link.ready) loadGoogle(); return }
   link.busy = true; link.say = ''; draw()
   try {
@@ -1973,7 +1999,7 @@ async function giveCode() {
   link.busy = false; store.tell(); draw()
 }
 function drawState() {
-  const s = $('state'), p = sync.phase, wait = sync.busy || link.busy
+  const s = $('state'), p = sync.phase, wait = sync.busy || link.busy || link.quiet
   s.className = p === 'renew' && !wait ? 'tap' : ''
   s.textContent = !store.lasting ? 'این مرورگر چیزی نگه نمی‌داره' : wait ? 'در حال همگام‌سازی…' : p === 'off' ? 'فقط روی این مرورگر' : p === 'code' ? 'کد اتصال لازمه' : p === 'renew' ? 'همگام کن'
     : sync.problem ? 'همگام‌سازی گیر داره' : sync.about?.last ? 'همگام شد، ' + clockNow(sync.about.last) : ''
@@ -1992,14 +2018,37 @@ function drawSync() {
     : p === 'code' ? `<p>${sync.problem === 'other code' ? 'یه دستگاه دیگه از اول شروع کرده و کد تازه داره.' : 'قبلاً یه دستگاه دیگه رو وصل کردی.'} کد اتصالش رو بزن. تو تنظیمات کازیه‌ی همون دستگاه، زیر «دیدن کد اتصال» می‌بینیش.</p>${sync.fresh ? '' : enter('ورود دوباره به گوگل')}
       <form id="code-form"><input id="code" dir="ltr" autocomplete="off" spellcheck="false" maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-label="کد اتصال"><button class="main" ${link.busy ? 'disabled' : ''}>وصل کن</button></form><p role="status">${link.codeSay}</p>
       ${sync.fresh ? two('over', 'کد رو ندارم', 'مطمئنم، از اول شروع کن') : ''}${link.sure === 'over' ? '<small>فایل‌های قبلی می‌رن تو سطل زباله‌ی درایو و با کارت‌های همین مرورگر از اول شروع می‌شه. کارتی که فقط تو اون فایل‌ها باشه دیگه اینجا نمیاد.</small>' : ''}`
-    : `<p>${a.email ? `وصل به <bdi>${esc(a.email)}</bdi>` : 'وصله'}${a.last ? '، آخرین بار ' + clockNow(a.last) : ''}</p>${p === 'renew' ? `<small>گوگل هر یک ساعت یه بار اجازه می‌خواد. با یه کلیک تازه می‌شه.</small>${enter('همگام کن')}` : `<button class="soft" data-a="sync-now" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'در حال همگام‌سازی…' : 'همین الان همگام کن'}</button>`}
+    : `<p>${a.email ? `وصل به <bdi>${esc(a.email)}</bdi>` : 'وصله'}${a.last ? '، آخرین بار ' + clockNow(a.last) : ''}</p>${p === 'renew' ? `<small>اجازه‌ی گوگل هر یک ساعت تموم می‌شه. کازیه خودش تازه‌ش می‌کنه، ولی این بار نشد و یه کلیک لازمه.</small>${enter('همگام کن')}` : `<button class="soft" data-a="sync-now" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'در حال همگام‌سازی…' : 'همین الان همگام کن'}</button>`}
       ${link.code ? `<p>این کد رو روی گوشی یا کامپیوتر بعدی بزن و یه جای امن هم نگه دار. بدون اون، فایل‌های درایو باز نمی‌شن. به کسی نده.</p><div class="line"><span class="code">${esc(a.code)}</span>${copyB(a.code, 'کد')}</div>` : '<button class="text" data-a="show-code">دیدن کد اتصال</button>'}
       ${two('leave', 'قطع کردن این مرورگر', 'مطمئنم، قطع کن')}${link.sure === 'leave' ? '<small>کارت‌ها همین‌جا می‌مونن و فایل‌های درایو هم پاک نمی‌شن.</small>' : ''}`
   if (say) $('sync').insertAdjacentHTML('beforeend', `<p class="late" role="status">${say}</p>`)
   if ($('code')) { $('code').value = typed; if (focus) $('code').focus() }
 }
 let syncTimer = 0, looked = 0
-const look = () => { looked = Date.now(); sync.run() }
+const look = () => { looked = Date.now(); sync.run(); renew() }
+
+/* Google's leave lasts an hour. It is renewed here before the hour is over, without the user; "همگام کن" is only for when that fails. */
+let renewed = 0, wait = 0, stirred = 0
+for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { stirred = Date.now() }, true)
+const HOME = () => new URL('./', location).href
+/** Nothing would be lost or interrupted if the page went away for a second. */
+const idle = () => Date.now() - stirred > 60_000 && !at.open && at.page === 'list' && !$('settings').open && !$('ask').open && !$('box').value && !link.busy && !sync.busy
+async function renew() {
+  if (!sync.about?.key || sync.phase === 'code' || !store.lasting || document.hidden || !navigator.onLine || location.protocol === 'file:' || link.quiet || link.busy || Date.now() - renewed < wait) return
+  if (sync.fresh && sync.token.until - Date.now() > 300_000) return
+  renewed = Date.now(); wait = 600_000; link.quiet = true; draw()
+  let why = ''
+  try {
+    const work = async () => { await sync.open(); if (!sync.fresh || sync.token.until - Date.now() < 300_000) { const t = await Google.quietly(CLIENT, sync.about.email, HOME()); if (!link.busy && sync.about?.key) { await sync.signedIn(t); wait = 0; store.tell() } } }
+    // Only one of the open tabs asks.
+    await (navigator.locks ? navigator.locks.request('kazieh-renew', { ifAvailable: true }, l => l && work()) : work())
+  } catch (e) { why = e.message; console.info('Not renewed by itself:', why) }
+  link.quiet = false; draw()
+  // Google did answer, so its page can be reached and knows this address. As a whole page it can see its own sign-in in every browser.
+  if (!/_required$/.test(why) || sync.fresh || !idle() || document.hidden) return
+  try { if (Date.now() - (+localStorage.getItem('kazieh-left') || 0) < 1_800_000) return; localStorage.setItem('kazieh-left', Date.now()) } catch { return }
+  Google.leaveFor(CLIENT, sync.about.email, HOME(), true)
+}
 /** A little after the last change, so that a sentence is not sent letter by letter. */
 function soon() { if (sync.phase !== 'on') return; clearTimeout(syncTimer); syncTimer = setTimeout(look, 4000) }
 
@@ -2297,7 +2346,7 @@ async function start() {
   grow($('box')); draw(); if (!TOUCH && !phone()) $('box').focus({ preventScroll: true })
   if (document.querySelector('link[rel=manifest]')) navigator.serviceWorker?.register('sw.js').catch(e => console.warn('Not kept for offline', e.message))
   if (INSTALLED) navigator.storage?.persist?.()
-  try { const back = Google.cameBack(); if (back) { DO.settings(); await signIn(back) } } catch (e) { link.say = TROUBLE[e.message] ? e.message : 'unknown'; DO.settings() }
+  try { const back = Google.cameBack(); if (back?.quiet) await sync.signedIn(back); else if (back) { DO.settings(); await signIn(back) } } catch (e) { if (!e.quiet && !(e instanceof Drive.DriveError)) { link.say = TROUBLE[e.message] ? e.message : 'unknown'; DO.settings() } }
   if (sync.phase !== 'off') loadGoogle()
   look()
 }
