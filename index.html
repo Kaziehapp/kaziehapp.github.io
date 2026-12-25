@@ -89,7 +89,7 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .phone #settings{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:var(--page);padding:0 16px calc(24px + env(safe-area-inset-bottom))}.phone #settings[open]{display:flex;flex-direction:column;gap:12px}.phone #settings .dhead{position:sticky;top:0;z-index:1;background:var(--page);justify-content:start;margin:0 -10px;padding:calc(4px + env(safe-area-inset-top)) 0 4px;order:-2;flex:none}.phone #settings h2{font-size:19px}.phone #settings section{border:0;border-radius:18px;background:var(--card);padding:14px;flex:none}.phone #settings h3{color:var(--pen);font-size:15px}.phone #bin-part{order:-1}
 #bin-row{display:flex;align-items:center;gap:12px;width:100%}#bin-row .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
 .month .red[aria-pressed=true]{color:#fff!important}
-#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
+#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#sync .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:10px 0}.facts bdi{overflow-wrap:anywhere;justify-self:start}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
 #lock,#bell,#lock-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
 </style></head><body>
@@ -1997,6 +1997,8 @@ class Sync {
     if (this.about?.key && this.about.who !== who.id) throw new Error('other account')
     this.token = token; await this.#store.setAbout('token', token)
     this.problem = ''
+    // Shown in the settings of this browser only. It is in no file that is sent.
+    if (this.about?.key && who.email && this.about.email !== who.email) await this.#keep({ email: who.email })
     if (!this.about?.key) {
       await this.#keep({ who: who.id, email: who.email, device: this.about?.device ?? 'web-' + crypto.randomUUID() })
       if ((await this.#drive.list(token.token)).length) { await this.#keep({ need: true }); this.phase = 'code'; this.#changed(); return }
@@ -2115,7 +2117,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.14.3'
+const VERSION = '0.14.4'
 
 return { CLIENT, VERSION }
 })()
@@ -2497,6 +2499,8 @@ function drawState() {
   n.hidden = !words; n.textContent = words ?? ''; n.dataset.a = does ?? 'state'; n.dataset.v = twins[0] ?? ''
   if ($('settings').open) drawSync()
 }
+/** "امروز، ساعت ۱۴:۰۵" */
+const whenSynced = ms => { const d = P.dayOf(ms); return `${d === today - 1 ? 'دیروز' : P.dateLabel(d, today)}، ساعت ${clockNow(ms)}` }
 function drawSync() {
   const p = sync.phase, a = sync.about, say = (link.say === 'script' ? 'ابزار ورود گوگل باز نشد. اینترنت رو ببین و دوباره بزن.' : TROUBLE[link.say]) ?? (p === 'on' ? TROUBLE[sync.problem] : '') ?? ''
   const enter = words => `<button class="main" data-a="sign-in" ${link.busy ? 'disabled' : ''}>${link.busy ? 'یه لحظه…' : words}</button>`, two = (k, words, sure) => `<button class="text late" data-a="sure" data-v="${k}">${link.sure === k ? sure : words}</button>`
@@ -2506,7 +2510,8 @@ function drawSync() {
     : p === 'code' ? `<p>${sync.problem === 'other code' ? 'یه دستگاه دیگه از اول شروع کرده و کد تازه داره.' : 'قبلاً یه دستگاه دیگه رو وصل کردی.'} کد اتصالش رو بزن. تو تنظیمات کازیه‌ی همون دستگاه، زیر «دیدن کد اتصال» می‌بینیش.</p>${sync.fresh ? '' : enter('ورود دوباره به گوگل')}
       <form id="code-form"><input id="code" dir="ltr" autocomplete="off" spellcheck="false" maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-label="کد اتصال"><button class="main" ${link.busy ? 'disabled' : ''}>وصل کن</button></form><p role="status">${link.codeSay}</p>
       ${sync.fresh ? two('over', 'کد رو ندارم', 'مطمئنم، از اول شروع کن') : ''}${link.sure === 'over' ? '<small>فایل‌های قبلی می‌رن تو سطل زباله‌ی درایو و با کارت‌های همین مرورگر از اول شروع می‌شه. کارتی که فقط تو اون فایل‌ها باشه دیگه اینجا نمیاد.</small>' : ''}`
-    : `<p>${a.email ? `وصل به <bdi>${esc(a.email)}</bdi>` : 'وصله'}${a.last ? '، آخرین بار ' + clockNow(a.last) : ''}</p>${p === 'renew' ? `<small>اجازه‌ی گوگل هر یک ساعت تموم می‌شه. کازیه خودش تازه‌ش می‌کنه، ولی این بار نشد و یه کلیک لازمه.</small>${enter('همگام کن')}` : `<button class="soft" data-a="sync-now" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'در حال همگام‌سازی…' : 'همین الان همگام کن'}</button>`}
+    : `<p>این مرورگر به گوگل‌درایو وصله.</p>${p === 'renew' ? `<small>اجازه‌ی گوگل هر یک ساعت تموم می‌شه. کازیه خودش تازه‌ش می‌کنه، ولی این بار نشد و یه کلیک لازمه.</small>${enter('همگام کن')}` : `<button class="soft" data-a="sync-now" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'در حال همگام‌سازی…' : 'همین الان همگام کن'}</button>`}
+      <div class="facts">${a.email ? `<small>حساب گوگل</small><bdi>${esc(a.email)}</bdi>` : ''}<small>آخرین همگام‌سازی</small><span>${a.last ? whenSynced(a.last) : 'هنوز انجام نشده'}</span></div>
       ${link.code ? `<p>این کد رو روی گوشی یا کامپیوتر بعدی بزن و یه جای امن هم نگه دار. بدون اون، فایل‌های درایو باز نمی‌شن. به کسی نده.</p><div class="line"><span class="code">${esc(a.code)}</span>${copyB(a.code, 'کد')}</div>` : '<button class="text" data-a="show-code">دیدن کد اتصال</button>'}
       ${two('leave', 'قطع کردن این مرورگر', 'مطمئنم، قطع کن')}${link.sure === 'leave' ? '<small>کارت‌ها همین‌جا می‌مونن و فایل‌های درایو هم پاک نمی‌شن.</small>' : ''}`
   if (say) $('sync').insertAdjacentHTML('beforeend', `<p class="late" role="status">${say}</p>`)
