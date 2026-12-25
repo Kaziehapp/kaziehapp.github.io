@@ -58,8 +58,15 @@ async function create(token, name, device, text, kind = MARK.kazieh) {
 const update = async (token, id, text) => (await ask(token, `${UPLOAD}/${encodeURIComponent(id)}?uploadType=media&fields=id,version`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text })).json()
 const download = async (token, id) => (await ask(token, `${API}/${encodeURIComponent(id)}?alt=media`)).text()
 const remove = (token, id) => ask(token, `${API}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+/** For a file that the user may want back: Drive empties its trash after 30 days. */
+const trash = (token, id) => ask(token, `${API}/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{"trashed":true}' })
+/** Whose Drive this is, so that two accounts are not mixed up. */
+async function who(token) {
+  const { user } = await (await ask(token, 'https://www.googleapis.com/drive/v3/about?fields=user(permissionId,emailAddress)')).json()
+  return { id: user.permissionId, email: user.emailAddress ?? '' }
+}
 
-return { SCOPE, DriveError, list, create, update, download, remove }
+return { SCOPE, DriveError, list, create, update, download, remove, trash, who }
 })()
 /* ==== signin.js ==== */
 const signin_js = (() => {
@@ -77,10 +84,10 @@ function load(ms = 20_000) {
     document.head.append(s)
   }).catch(e => { loading = null; throw e })
 }
-/** Opens Google's window. Must run in the tap itself. Gives { token, until } or throws an Error with Google's reason. */
-function ask(clientId) {
+/** Opens Google's window. Must run in the tap itself. With [email] it does not ask which account again. Gives { token, until } or throws an Error with Google's reason. */
+function ask(clientId, email = '') {
   return new Promise((ok, no) => google.accounts.oauth2.initTokenClient({
-    client_id: clientId, scope: SCOPE,
+    client_id: clientId, scope: SCOPE, ...(email && { login_hint: email, prompt: '' }),
     callback: r => {
       if (r.error) no(new Error(r.error))
       // The user can leave the box for Drive unticked in Google's window.
@@ -716,7 +723,7 @@ const $ = id => document.getElementById(id), KIND = 'test'
 const R = [], put = () => { $('out').value = ['kazieh login test 1', location.protocol === 'https:' ? 'https' : location.protocol + ' ' + location.hostname, ...R, navigator.userAgent.replace(/^.*?\)\s/, '')].join('\n') }
 const WHY = {
   popup_failed_to_open: 'مرورگر نذاشت پنجره‌ی گوگل باز بشه. اجازه‌ی پنجره‌ی بازشو رو برای این صفحه بده.', popup_closed: 'پنجره‌ی گوگل قبل از تموم شدن بسته شد.',
-  access_denied: 'اجازه داده نشد. اگه خودت رد نکردی، یعنی ایمیلت هنوز تو Test users نیست.', 'drive not allowed': 'تو پنجره‌ی گوگل، تیک دسترسی به درایو رو هم بزن.',
+  access_denied: 'اجازه داده نشد. اگه خودت رد نکردی، یه بار دیگه امتحان کن.', 'drive not allowed': 'تو پنجره‌ی گوگل، تیک دسترسی به درایو رو هم بزن.',
 }
 const row = (list, name) => { const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'); s.textContent = name; b.textContent = 'صبر کن…'; li.append(s, b); $(list).append(li); return b }
 async function step(list, id, name, work) {
