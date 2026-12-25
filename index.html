@@ -89,9 +89,9 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .phone #settings{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:var(--page);padding:0 16px calc(24px + env(safe-area-inset-bottom))}.phone #settings[open]{display:flex;flex-direction:column;gap:12px}.phone #settings .dhead{position:sticky;top:0;z-index:1;background:var(--page);justify-content:start;margin:0 -10px;padding:calc(4px + env(safe-area-inset-top)) 0 4px;order:-2;flex:none}.phone #settings h2{font-size:19px}.phone #settings section{border:0;border-radius:18px;background:var(--card);padding:14px;flex:none}.phone #settings h3{color:var(--pen);font-size:15px}.phone #bin-part{order:-1}
 #bin-row{display:flex;align-items:center;gap:12px;width:100%}#bin-row .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
 .month .red[aria-pressed=true]{color:#fff!important}
-#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#links i{width:100%}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
+#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
-#lock,#lock-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
+#lock,#bell,#lock-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
 </style></head><body>
 <script>/* Safari before 15.4 cannot read the program below and would show an empty page. Plain old JavaScript on purpose. */
 if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding:30vh 24px 0;text-align:center">این مرورگر برای کازیه قدیمیه. اگه آیفون داری، از Settings، بخش General، Software Update، گوشی رو به iOS 15.4 یا تازه‌تر برسون و دوباره بازش کن.</p>'}</script>
@@ -110,12 +110,13 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <dialog id="settings" aria-label="تنظیمات"><div class="dhead"><button class="ghost flat p" data-a="close-settings" aria-label="برگشت"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2>تنظیمات</h2><button class="ghost w" data-a="close-settings" aria-label="بستن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section><h3>همگام‌سازی با گوگل‌درایو</h3><div id="sync"></div></section>
 <section id="install" hidden><h3>نصب کازیه</h3><div id="install-how"></div></section>
+<section id="bells"><h3>نوتیف یادآوری‌ها</h3><div id="bell"></div></section>
 <section id="lock-part"><h3>قفل با رمز</h3><div id="lock"></div></section>
 <section id="backups"><h3>بک‌آپ</h3><p>همه‌ی کارت‌ها تو یه فایل، که هم اینجا باز می‌شه هم تو اپ اندروید.</p><input type="password" id="save-password" placeholder="رمز فایل (اختیاری)" aria-label="رمز فایل بک‌آپ، اختیاری" autocomplete="new-password"><small>بدون رمز، هرکی فایل رو داشته باشه می‌تونه بخوندش. اگه رمز بذاری و یادت بره، فایل دیگه باز نمی‌شه.</small><button class="soft" data-a="save-backup">گرفتن فایل بک‌آپ</button><p id="save-say" role="status"></p><p>فایل بک‌آپ گوشی یا همین‌جا رو باز کن تا کارت‌هاش بیاد. چیزی که داری عوض نمی‌شه.</p><button class="soft" data-a="backup">باز کردن فایل بک‌آپ</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section>
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
 <section><h3>ظاهر</h3><div id="looks" class="chips"></div></section>
 <section id="bin-part"><button id="bin-row" class="p" data-a="bin"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><span class="words"><b>سطل زباله</b><small></small></span></button><h3 class="w">سطل زباله</h3><small class="w">هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section>
-<p id="links"><button data-a="about">درباره‌ی کازیه</button><button data-a="tips">نکات</button><i></i><a href="about/">معرفی کازیه</a><a href="privacy/">حریم خصوصی</a><small id="version"></small></p></dialog>
+<p id="links"><button data-a="tips">نکات</button><a href="about/">معرفی کازیه</a><a href="privacy/">حریم خصوصی</a><small id="version"></small></p></dialog>
 <div id="snack" role="status" hidden><span id="snack-t"></span><button id="snack-b" data-a="snack"></button></div>
 <script>
 /* ==== icons.js ==== */
@@ -657,6 +658,14 @@ function nextRemind(r, after) {
   const all = [regular, r.snooze > after ? r.snooze : null].filter(x => x !== null)
   return all.length ? Math.min(...all) : null
 }
+/** The next time a payment reminds, at nine in the morning as many days ahead as the card says. Only stored payments do. */
+function nextPayRing(v, after) {
+  const p = v.given ? v.pay : null
+  if (!p || p.remind === null || v.due.day === null || v.unpaid < 0) return null
+  const start = Math.max(after, p.since), i = v.payDays.findIndex((d, i) => !(i in p.paid) && timeAt(d - p.remind, 540) > start)
+  const all = [i < 0 ? null : timeAt(v.payDays[i] - p.remind, 540), p.snooze > after ? p.snooze : null].filter(x => x !== null)
+  return all.length ? Math.min(...all) : null
+}
 function describeRemind(r, today) {
   const time = 'ساعت ' + clock(r.at)
   if (!r.days.length) return `${dateLabel(r.from, today)} ${time}`
@@ -894,7 +903,7 @@ function blocks(entries) {
   return all
 }
 
-return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, describeRemind, kindIn, amountIn, toman, dayIn, hoursIn, planIn, view, isPaid, isLate, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
+return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, nextPayRing, describeRemind, kindIn, amountIn, toman, dayIn, hoursIn, planIn, view, isPaid, isLate, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
 })()
 /* ==== follow.js ==== */
 const follow_js = (() => {
@@ -1093,6 +1102,69 @@ function diaryPage(all, day, view, today, now) {
 const sectionButton = (diary, today, due) => (diary ? icon('cards') : `${icon('day')}<span class="num" aria-hidden="true">${persianDigits(P.jalali(today).day)}</span>${due ? '<i class="dot"></i>' : ''}`)
 
 return { reachRows, phoneCard, nearStrip, entryRow, diaryPage, sectionButton }
+})()
+/* ==== bell.js ==== */
+const bell_js = (() => {
+const { persianDigits, without } = read_js
+const { heading, payName } = bits_js
+const P = plan_js
+/*
+ * Reminders as notifications of the browser, only while a page of Kazieh is open. A closed page would need a server.
+ * What rings and when is the same as in the Android app (Remind.kt, Pay.kt).
+ */
+
+const ON = 'kazieh-bell', LAST = 'kazieh-bell-last', GAP = 600_000
+const get = k => { try { return localStorage.getItem(k) } catch { return null } }
+const put = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* off then */ } }
+
+/** An iPhone knows this only in the installed app. */
+const able = () => 'Notification' in window && 'serviceWorker' in navigator && !!document.querySelector('link[rel=manifest]')
+const refused = () => able() && Notification.permission === 'denied'
+const isOn = () => able() && Notification.permission === 'granted' && get(ON) === '1'
+/** To be called from a tap, because the browser asks the user. */
+async function turnOn() {
+  if (await Notification.requestPermission() !== 'granted') return false
+  put(LAST, Date.now()); put(ON, '1')
+  return true
+}
+const turnOff = () => put(ON, null)
+
+/** The cards that ring after [last] and not later than [now]: [[card, time, whether it is a payment]]. */
+function due(views, last, now) {
+  const out = []
+  for (const v of views) {
+    if (v.deleted !== null) continue
+    const own = v.remind && P.nextRemind(v.remind, last), pay = P.nextPayRing(v, last)
+    if (own && own <= now) out.push([v, own, false]); else if (pay && pay <= now) out.push([v, pay, true])
+  }
+  return out
+}
+/** What the notification says. Never a bank number, and with a password on the browser nothing of the card: the system keeps notifications outside of the lock. */
+function words([v, at, pay], sealed, today) {
+  const d = new Date(at), time = 'ساعت ' + P.clock(d.getHours() * 60 + d.getMinutes())
+  if (sealed) return { title: 'یه یادآوری داری', body: time }
+  const i = v.unpaid, plan = pay ? [payName(v.pay, i), v.pay.amount ? P.toman(v.pay.amount) : '', v.payDays[i] !== undefined ? P.dateLabel(v.payDays[i], today) : ''] : [time, v.due.day !== null ? P.dateLabel(v.due.day, today) + (v.span ? '، ' + v.span : '') : '', v.due.place]
+  const clean = s => without(s, v.accounts).replace(/(?:[0-9۰-۹٠-٩][ -]?){12,}/g, '••••').trim()
+  return { title: clean(heading(v)) || 'یادآوری', body: persianDigits(clean(plan.filter(Boolean).join('، '))) }
+}
+async function show(id, { title, body }) {
+  const r = await navigator.serviceWorker.ready
+  await r.showNotification(title, { body, tag: 'card-' + id, renotify: true, icon: 'icons/192.png', lang: 'fa', dir: 'rtl', data: { id } })
+}
+
+let mine = Date.now()
+/** Looks whether something is due. Of several open tabs only one shows it. A computer that slept shows it on waking. */
+async function look(views, sealed) {
+  if (!isOn()) { mine = Date.now(); return }
+  const work = async () => {
+    const now = Date.now(), kept = +get(LAST) || 0, from = Math.min(now, kept > mine || now - kept < GAP ? kept : mine)
+    put(LAST, now); mine = now
+    for (const x of due(views(), from, now)) await show(x[0].id, words(x, sealed, P.dayOf(now)))
+  }
+  await (navigator.locks ? navigator.locks.request('kazieh-bell', work) : work())
+}
+
+return { able, refused, isOn, turnOn, turnOff, due, words, show, look }
 })()
 /* ==== crypt.js ==== */
 const crypt_js = (() => {
@@ -2043,19 +2115,13 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.14.2'
+const VERSION = '0.14.3'
 
 return { CLIENT, VERSION }
 })()
 /* ==== words.js ==== */
 const words_js = (() => {
-/* The two longer texts at the end of the settings. The Android app has the same ones, apart from what works differently there: tell it about a change. */
-const ABOUT = [
-  'کازیه یه دفترچه‌ست برای چیزهایی که وسط روز پیش میاد: شماره‌ی یه تعمیرکار، شماره کارت یه نفر، قرار فردا، قسط این ماه، یا یه یادداشت ساده.',
-  'لازم نیست بگی چی داری می‌نویسی. هرچی هست بنویس. کازیه خودش شماره، لینک، آدرس، حساب بانکی و پرداخت رو می‌شناسه و کارت رو می‌ذاره تو دسته‌ی خودش. اگه روز و ساعت هم نوشته باشی، پیشنهاد می‌ده بذارتش تو سررسید.',
-  'شماره‌هایی که اینجا می‌نویسی از مخاطبین گوشیت جدا می‌مونن. بعداً هم با اسم، چند رقم از شماره یا یه کلمه از متن پیداشون می‌کنی.',
-  'کازیه سرور و تبلیغ نداره و فعلاً آزمایشیه.',
-]
+/* The tips at the end of the settings. The Android app gets the same ones, apart from what works differently there: tell it about a change. */
 /** [short name, words] */
 const TIPS = [
   ['ذخیره', 'تو گوشی دکمه‌ی ذخیره لازم نیست، هرچی بنویسی خودش ذخیره می‌شه. روی کامپیوتر کارت تازه رو با Enter یا دکمه‌ی «کارت تازه» بساز، از اون به بعد خودش ذخیره می‌شه.'],
@@ -2073,10 +2139,10 @@ const TIPS = [
   ['کد اتصال', 'یه جای امن نگهش دار. بدون اون، کارت‌هایی که تو درایو هستن باز نمی‌شن.'],
   ['قفل با رمز', 'کارت‌ها رو تو همین مرورگر رمزشده نگه می‌داره. اگه رمزش یادت بره، هیچ‌کس نمی‌تونه بازشون کنه.'],
   ['چی به بقیه می‌رسه؟', 'فقط وقتی خودت اشتراک، لینک، نقشه، تماس یا پیامک رو بزنی، همون مورد به اپ یا سایتی که باز می‌شه می‌رسه. کازیه پیامک‌ها، تاریخچه‌ی تماس و مخاطبین گوشیت رو نمی‌خونه.'],
-  ['یادآوری', 'نسخه‌ی وب زنگ نمی‌زنه و اعلان نمی‌فرسته. یادآوری فقط تو اپ اندروید کار می‌کنه.'],
+  ['یادآوری', 'اگه نوتیف رو تو تنظیمات روشن کنی، تا وقتی کازیه تو مرورگر بازه، یادآوری همون‌جا هم میاد. وقتی کازیه بسته یا قفله نمیاد. برای این‌که مطمئن باشی از دستت نمی‌ره، روی گوشی هم داشته باشش.'],
 ]
 
-return { ABOUT, TIPS }
+return { TIPS }
 })()
 /* ==== ui.js ==== */
 const ui_js = (() => {
@@ -2089,9 +2155,10 @@ const { openBackup, writeBackup, WrongKey } = crypt_js
 const { samples } = samples_js
 const { Sync } = sync_js
 const { CLIENT, VERSION } = config_js
-const { ABOUT, TIPS } = words_js
+const { TIPS } = words_js
 const P = plan_js
 const Phone = phone_js
+const Bell = bell_js
 const Drive = drive_js
 const Google = signin_js
 
@@ -2296,7 +2363,7 @@ function details(v) {
     <button class="soft wide" data-a="pick" aria-expanded="${at.pick}">${icon('cal')}<span>${d.day === null ? 'انتخاب روز' : (p?.monthly ? 'اولین بار: ' : '') + P.fullDate(d.day)}</span></button>
     ${at.pick ? `<div class="picker">${month(d.day, 'set-day')}${d.day !== null ? '<button class="text" data-a="no-day">برداشتن از سررسید</button>' : ''}</div>` : ''}
     ${d.day !== null && !p ? `<div class="fields"><label>از ساعت<input type="time" id="f-from" value="${hhmm(d.start)}"></label><label>تا ساعت<input type="time" id="f-to" value="${hhmm(d.end)}" ${d.start === null ? 'disabled' : ''}></label><label class="full">کجا<input id="f-place" value="${esc(d.place)}"></label></div>` : ''}
-    ${v.remind ? `<p class="note">${icon('bell')}رو گوشی یادآوری می‌کنه: ${P.describeRemind(v.remind, today)}</p>` : ''}
+    ${v.remind ? `<p class="note">${icon('bell')}${Bell.isOn() ? 'یادآوری' : 'رو گوشی یادآوری می‌کنه'}: ${P.describeRemind(v.remind, today)}</p>` : ''}
     ${p ? pays(v) : ''}
     <button class="text" data-a="${p ? 'not-pay' : 'is-pay'}">${p ? 'این کارت مالی نیست' : 'این یه پرداخته'}</button>`))
   out.push(part('گروه', `<div class="chips">${[...new Set([...live().flatMap(x => x.groups), ...v.groups])].sort((a, b) => a.localeCompare(b, 'fa')).map(g => `<button data-a="in-group" data-v="${esc(g)}" aria-pressed="${v.groups.includes(g)}">${esc(g)}</button>`).join('')}<input id="f-group" maxlength="30" placeholder="گروه تازه" aria-label="گروه تازه"></div>`))
@@ -2615,11 +2682,10 @@ const DO = {
     else { link.busy = true; sync.startOver().then(() => { link.code = true }, () => { link.codeSay = TROUBLE.net }).then(() => { link.busy = false; store.tell(); draw() }) }
   },
   async install() { const i = installer; installer = null; await i?.prompt(); drawInstall() },
-  settings() { drawLock(); link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
+  settings() { drawLock(); drawBell(); link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
   restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
   backup: () => $('file').click(), 'save-backup': () => { saveBackup() }, lock: k => drawLock(k), 'lock-now': lockNow,
-  about() { ask('درباره‌ی کازیه', `<div class="read">${ABOUT.map(t => `<p>${t}</p>`).join('')}<p>نظر یا سؤالی داری؟ <a href="mailto:kazieh.app@gmail.com"><bdi>kazieh.app@gmail.com</bdi></a></p></div>`, [['بستن']]) },
   tips() { ask('نکات', `<div class="read">${TIPS.map(([n, t]) => `<h3>${n}</h3><p>${t}</p>`).join('')}</div>`, [['بستن']]) },
   forgot() { $('gate-more').hidden = !$('gate-more').hidden },
   async forget(_, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'مطمئنم، همه رو پاک کن'; return } await store.forget(); startAnew() },  'open-locked': () => bringBackup($('password').value),
@@ -2712,6 +2778,24 @@ async function giveLock(form) {
   }
 }
 $('lock').addEventListener('submit', e => { e.preventDefault(); giveLock(e.target) })
+
+/* ---- notifications ---- */
+
+function drawBell(say = '') {
+  $('bells').hidden = !Bell.able() || !store.lasting
+  const where = TOUCH ? 'تا وقتی کازیه جلوت بازه' : 'تا وقتی کازیه تو مرورگر بازه، حتی تو یه تب دیگه'
+  $('bell').innerHTML = (Bell.refused() ? '<p>این مرورگر اجازه‌ی نوتیف کازیه رو بسته. از تنظیمات سایت (آیکون کنار آدرس صفحه) یا تنظیمات خود دستگاه، Notifications رو باز کن و صفحه رو تازه کن.</p>'
+    : Bell.isOn() ? `<p>روشنه. ${where}، یادآوری‌ها سر ساعت نوتیف می‌شن.${store.sealed ? ' چون قفل رمز روشنه، متن کارت تو نوتیف نمیاد و وقتی کازیه قفله هم نوتیفی نمیاد.' : ''}</p><button class="soft" data-a="bell-try">یه نوتیف آزمایشی بفرست</button><button class="text late" data-a="bell-off">خاموش کردن</button>`
+    : `<p>${where}، یادآوری‌ها سر ساعت با نوتیف میان. وقتی کازیه بسته باشه نوتیفی نمیاد، پس زنگ اصلی همون گوشیه.</p><button class="soft" data-a="bell-on">روشن کردن نوتیف</button>`) + `<p role="status">${say}</p>`
+}
+Object.assign(DO, {
+  'bell-on': () => { Bell.turnOn().then(ok => drawBell(ok ? 'نوتیف روشن شد.' : Bell.refused() ? '' : 'اجازه داده نشد.'), () => drawBell('این مرورگر نوتیف رو قبول نکرد.')) },
+  'bell-off'() { Bell.turnOff(); drawBell('خاموش شد.') },
+  'bell-try': () => { Bell.show('try', { title: 'کازیه', body: 'نوتیف‌ها کار می‌کنن.' }).then(() => drawBell('فرستادم. اگه ندیدیش، نوتیف مرورگر تو تنظیمات خود دستگاه بسته‌ست.'), () => drawBell('نشد. صفحه رو تازه کن و دوباره بزن.')) },
+})
+const ring = () => { if (!store.locked) Bell.look(live, store.sealed).catch(e => console.warn('No notification', e.message)) }
+/** A tap on a notification. */
+navigator.serviceWorker?.addEventListener('message', e => { const id = e.data?.open; if (id && store.get(id) && !store.get(id).deleted) { $('settings').close(); $('ask').close(); open(id); draw() } })
 
 let backupFile = ''
 async function bringBackup(password = '') {
@@ -2881,6 +2965,10 @@ async function start() {
   try { if (trouble) throw trouble; if (back?.quiet) await sync.signedIn(back); else if (back) { DO.settings(); await signIn(back) } } catch (e) { if (!e.quiet && !(e instanceof Drive.DriveError)) { link.say = TROUBLE[e.message] ? e.message : 'unknown'; DO.settings() } }
   if (sync.phase !== 'off') loadGoogle()
   look()
+  ring(); setInterval(ring, 15_000)
+  // Opened by a tap on a notification while no page was open.
+  const asked = /^#card=(.+)$/.exec(location.hash)?.[1]
+  if (asked) { history.replaceState(history.state, '', location.pathname); const id = decodeURIComponent(asked); if (store.get(id) && !store.get(id).deleted) open(id) }
 }
 start()
 

@@ -20,3 +20,15 @@ self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate') { if (u.pathname === page || u.pathname === page + 'index.html') { const answer = newest(); e.respondWith(answer); e.waitUntil(answer.catch(() => {})) } return }
   if (FILES.slice(1).some(f => u.pathname === page + f)) e.respondWith(caches.match(e.request).then(r => r ?? fetch(e.request)))
 })
+
+/** A tap on a reminder goes to its card, in a page that is open or in a new one. */
+self.addEventListener('notificationclick', e => {
+  e.notification.close()
+  const id = e.notification.data?.id
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async l => {
+    const c = l.find(c => new URL(c.url).pathname === page)
+    if (!c) return self.clients.openWindow(page + (id ? '#card=' + encodeURIComponent(id) : ''))
+    c.postMessage({ open: id })
+    return c.focus()
+  }))
+})
