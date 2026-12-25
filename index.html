@@ -89,7 +89,7 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .phone #settings{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:var(--page);padding:0 16px calc(24px + env(safe-area-inset-bottom))}.phone #settings[open]{display:flex;flex-direction:column;gap:12px}.phone #settings .dhead{position:sticky;top:0;z-index:1;background:var(--page);justify-content:start;margin:0 -10px;padding:calc(4px + env(safe-area-inset-top)) 0 4px;order:-2;flex:none}.phone #settings h2{font-size:19px}.phone #settings section{border:0;border-radius:18px;background:var(--card);padding:14px;flex:none}.phone #settings h3{color:var(--pen);font-size:15px}.phone #bin-part{order:-1}
 #bin-row{display:flex;align-items:center;gap:12px;width:100%}#bin-row .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
 .month .red[aria-pressed=true]{color:#fff!important}
-#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
+#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#links i{width:100%}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
 #lock,#lock-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
 </style></head><body>
@@ -115,7 +115,7 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
 <section><h3>ظاهر</h3><div id="looks" class="chips"></div></section>
 <section id="bin-part"><button id="bin-row" class="p" data-a="bin"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><span class="words"><b>سطل زباله</b><small></small></span></button><h3 class="w">سطل زباله</h3><small class="w">هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section>
-<p id="links"><a href="about/">معرفی کازیه</a><a href="privacy/">حریم خصوصی</a><small id="version"></small></p></dialog>
+<p id="links"><button data-a="about">درباره‌ی کازیه</button><button data-a="tips">نکات</button><i></i><a href="about/">معرفی کازیه</a><a href="privacy/">حریم خصوصی</a><small id="version"></small></p></dialog>
 <div id="snack" role="status" hidden><span id="snack-t"></span><button id="snack-b" data-a="snack"></button></div>
 <script>
 /* ==== icons.js ==== */
@@ -2043,9 +2043,40 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.14.1'
+const VERSION = '0.14.2'
 
 return { CLIENT, VERSION }
+})()
+/* ==== words.js ==== */
+const words_js = (() => {
+/* The two longer texts at the end of the settings. The Android app has the same ones, apart from what works differently there: tell it about a change. */
+const ABOUT = [
+  'کازیه یه دفترچه‌ست برای چیزهایی که وسط روز پیش میاد: شماره‌ی یه تعمیرکار، شماره کارت یه نفر، قرار فردا، قسط این ماه، یا یه یادداشت ساده.',
+  'لازم نیست بگی چی داری می‌نویسی. هرچی هست بنویس. کازیه خودش شماره، لینک، آدرس، حساب بانکی و پرداخت رو می‌شناسه و کارت رو می‌ذاره تو دسته‌ی خودش. اگه روز و ساعت هم نوشته باشی، پیشنهاد می‌ده بذارتش تو سررسید.',
+  'شماره‌هایی که اینجا می‌نویسی از مخاطبین گوشیت جدا می‌مونن. بعداً هم با اسم، چند رقم از شماره یا یه کلمه از متن پیداشون می‌کنی.',
+  'کازیه سرور و تبلیغ نداره و فعلاً آزمایشیه.',
+]
+/** [short name, words] */
+const TIPS = [
+  ['ذخیره', 'تو گوشی دکمه‌ی ذخیره لازم نیست، هرچی بنویسی خودش ذخیره می‌شه. روی کامپیوتر کارت تازه رو با Enter یا دکمه‌ی «کارت تازه» بساز، از اون به بعد خودش ذخیره می‌شه.'],
+  ['پیدا کردن', 'یه کلمه یا چند رقم از شماره کافیه. «هفته پیش» رو هم می‌تونی جستجو کنی.'],
+  ['روز و ساعت', 'همون‌طور که حرف می‌زنی بنویس: «فردا ساعت ۵»، «۱۰ دی»، «آخر ماه»، «پنجشنبه هفته بعد».'],
+  ['عوض کردن متن', 'اگه مبلغ، روز یا ساعت رو تو متن عوض کنی، پرداخت و سررسید هم عوض می‌شن. اگه دستی واردشون کرده باشی یا پرداختی رو تیک زده باشی، اول می‌پرسه.'],
+  ['میان‌بر تو گوشی', 'کارت رو به راست بکشی، دکمه‌ی حذف میاد و به چپ بکشی، دکمه‌ی اشتراک. تو ماهِ سررسید هم دو بار پشت‌هم روی یه روز بزنی، کارتش باز می‌شه.'],
+  ['سطل زباله', 'هرچی حذف کنی ۳۰ روز اونجا می‌مونه و می‌تونی برش گردونی.'],
+  ['چی ننویسی؟', 'رمز کارت بانکی، CVV2 و تاریخ انقضا رو تو کازیه ننویس.'],
+  ['کارت‌ها کجان؟', 'فقط تو همین مرورگر می‌مونن، مگه این‌که خودت بک‌آپ بگیری یا به گوگل‌درایو وصل بشی.'],
+  ['حواست به پاک شدن باشه', 'اگه داده‌های مرورگر رو پاک کنی یا کازیه‌ی نصب‌شده رو حذف کنی، کارت‌ها هم پاک می‌شن. پس قبلش بک‌آپ بگیر.'],
+  ['روی آیفون نصبش کن', 'اگه کازیه فقط تو سافاری باز باشه و چند روز بهش سر نزنی، ممکنه سافاری کارت‌ها رو پاک کنه. کارت‌های سافاری و کازیه‌ی نصب‌شده هم از هم جدان.'],
+  ['فایل بک‌آپ', 'جایی می‌ره که خودت انتخاب کنی. براش رمز بذار، مخصوصاً اگه شماره‌ی بانکی داری. اگه رمزش یادت بره، دیگه باز نمی‌شه.'],
+  ['گوگل‌درایو', 'فقط وقتی خودت وصلش کنی کار می‌کنه. کارت‌ها، حتی اون‌هایی که تو سطل زباله‌ان، همین‌جا رمز می‌شن و بعد می‌رن تو درایو خودت. کازیه رمز گوگلت رو نمی‌بینه و تو درایو فقط فایل‌هایی رو می‌بینه که خودش ساخته. دسترسیش رو هر وقت خواستی از تنظیمات حساب گوگلت بگیر.'],
+  ['کد اتصال', 'یه جای امن نگهش دار. بدون اون، کارت‌هایی که تو درایو هستن باز نمی‌شن.'],
+  ['قفل با رمز', 'کارت‌ها رو تو همین مرورگر رمزشده نگه می‌داره. اگه رمزش یادت بره، هیچ‌کس نمی‌تونه بازشون کنه.'],
+  ['چی به بقیه می‌رسه؟', 'فقط وقتی خودت اشتراک، لینک، نقشه، تماس یا پیامک رو بزنی، همون مورد به اپ یا سایتی که باز می‌شه می‌رسه. کازیه پیامک‌ها، تاریخچه‌ی تماس و مخاطبین گوشیت رو نمی‌خونه.'],
+  ['یادآوری', 'نسخه‌ی وب زنگ نمی‌زنه و اعلان نمی‌فرسته. یادآوری فقط تو اپ اندروید کار می‌کنه.'],
+]
+
+return { ABOUT, TIPS }
 })()
 /* ==== ui.js ==== */
 const ui_js = (() => {
@@ -2058,6 +2089,7 @@ const { openBackup, writeBackup, WrongKey } = crypt_js
 const { samples } = samples_js
 const { Sync } = sync_js
 const { CLIENT, VERSION } = config_js
+const { ABOUT, TIPS } = words_js
 const P = plan_js
 const Phone = phone_js
 const Drive = drive_js
@@ -2587,6 +2619,8 @@ const DO = {
   restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
   backup: () => $('file').click(), 'save-backup': () => { saveBackup() }, lock: k => drawLock(k), 'lock-now': lockNow,
+  about() { ask('درباره‌ی کازیه', `<div class="read">${ABOUT.map(t => `<p>${t}</p>`).join('')}<p>نظر یا سؤالی داری؟ <a href="mailto:kazieh.app@gmail.com"><bdi>kazieh.app@gmail.com</bdi></a></p></div>`, [['بستن']]) },
+  tips() { ask('نکات', `<div class="read">${TIPS.map(([n, t]) => `<h3>${n}</h3><p>${t}</p>`).join('')}</div>`, [['بستن']]) },
   forgot() { $('gate-more').hidden = !$('gate-more').hidden },
   async forget(_, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'مطمئنم، همه رو پاک کن'; return } await store.forget(); startAnew() },  'open-locked': () => bringBackup($('password').value),
   snack() { $('snack').hidden = true; snackDo?.() },
@@ -2710,6 +2744,8 @@ function ask(title, body, answers) {
   // A card that is opened from the list of a day leaves the list.
   d.onclick = e => { if (e.target === d || e.target.closest('[data-a=open]')) d.close() }
   d.showModal()
+  // The browser goes to the first button, which stands below a long text.
+  d.scrollTop = 0
 }
 /** Shares at once, except that bank numbers only go along when the user says so. */
 function share(id) {
@@ -2734,7 +2770,7 @@ function drawLook() { const now = document.documentElement.dataset.theme ?? ''; 
 
 /** The phone's back button closes the uppermost thing. Each open thing is one step in the browser's history. */
 let going = false
-const layersNow = () => (!phone() ? 0 : (at.page === 'diary') + !!at.open + $('settings').open + !!(at.page === 'list' && ($('box').value || at.tag || at.group)))
+const layersNow = () => (!phone() ? 0 : (at.page === 'diary') + !!at.open + $('settings').open + $('ask').open + !!(at.page === 'list' && ($('box').value || at.tag || at.group)))
 function layers() {
   if (going) return
   const want = layersNow(), have = history.state?.layer ?? 0
@@ -2744,10 +2780,10 @@ function layers() {
 addEventListener('popstate', e => {
   if (going) { going = false; return layers() }
   if (!phone() || (e.state?.layer ?? 0) >= layersNow()) return
-  if ($('settings').open) $('settings').close(); else if (at.open) close(); else if (at.page === 'diary') DO.turn(); else if ($('box').value) { $('box').value = ''; keepDraft() } else { at.tag = ''; at.group = '' }
+  if ($('ask').open) $('ask').close(); else if ($('settings').open) $('settings').close(); else if (at.open) close(); else if (at.page === 'diary') DO.turn(); else if ($('box').value) { $('box').value = ''; keepDraft() } else { at.tag = ''; at.group = '' }
   draw()
 })
-$('settings').addEventListener('close', () => draw())
+for (const d of ['settings', 'ask']) $(d).addEventListener('close', () => draw())
 
 /** Pulling a card right uncovers a delete button and pulling it left a share button, as in the app. Nothing happens until the button is tapped. */
 let pull = null
