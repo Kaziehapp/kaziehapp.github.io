@@ -89,7 +89,7 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .phone #settings{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:var(--page);padding:0 16px calc(24px + env(safe-area-inset-bottom))}.phone #settings[open]{display:flex;flex-direction:column;gap:12px}.phone #settings .dhead{position:sticky;top:0;z-index:1;background:var(--page);justify-content:start;margin:0 -10px;padding:calc(4px + env(safe-area-inset-top)) 0 4px;order:-2;flex:none}.phone #settings h2{font-size:19px}.phone #settings section{border:0;border-radius:18px;background:var(--card);padding:14px;flex:none}.phone #settings h3{color:var(--pen);font-size:15px}.phone #bin-part{order:-1}
 #bin-row{display:flex;align-items:center;gap:12px;width:100%}#bin-row .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
 .month .red[aria-pressed=true]{color:#fff!important}
-#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}.phone #links{border:0;padding:0;flex:none}
+#links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
 #lock,#lock-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
 </style></head><body>
@@ -115,7 +115,7 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
 <section><h3>ظاهر</h3><div id="looks" class="chips"></div></section>
 <section id="bin-part"><button id="bin-row" class="p" data-a="bin"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><span class="words"><b>سطل زباله</b><small></small></span></button><h3 class="w">سطل زباله</h3><small class="w">هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section>
-<p id="links"><a href="about/">معرفی کازیه</a><a href="privacy/">حریم خصوصی</a></p></dialog>
+<p id="links"><a href="about/">معرفی کازیه</a><a href="privacy/">حریم خصوصی</a><small id="version"></small></p></dialog>
 <div id="snack" role="status" hidden><span id="snack-t"></span><button id="snack-b" data-a="snack"></button></div>
 <script>
 /* ==== icons.js ==== */
@@ -2042,8 +2042,10 @@ return { join, Sync }
 const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
+/** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
+const VERSION = '0.14.1'
 
-return { CLIENT }
+return { CLIENT, VERSION }
 })()
 /* ==== ui.js ==== */
 const ui_js = (() => {
@@ -2055,7 +2057,7 @@ const { Store } = store_js
 const { openBackup, writeBackup, WrongKey } = crypt_js
 const { samples } = samples_js
 const { Sync } = sync_js
-const { CLIENT } = config_js
+const { CLIENT, VERSION } = config_js
 const P = plan_js
 const Phone = phone_js
 const Drive = drive_js
@@ -2782,6 +2784,7 @@ function fit() {
 }
 NARROW.addEventListener('change', () => { fit(); grow($('box')); drawTrash(); draw(); requestAnimationFrame(() => at.open && grow($('text'))) })
 fit(); wear()
+$('version').textContent = 'نسخه‌ی وب ' + fa(VERSION)
 
 document.addEventListener('click', e => { if (at.menu && !e.target.closest('#menu,#filter')) { at.menu = false; draw() } })
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) { DO[el.dataset.a](el.dataset.v, el); draw() } })
