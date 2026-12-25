@@ -14,7 +14,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}h1{font-size:21px}h2{font-size:17px}h3{font-size:14px;color:var(--soft)}b{font-weight:700}small{font-size:13.5px;color:var(--soft)}
 :focus-visible{outline:2px solid var(--pen);outline-offset:2px}a{color:var(--pen)}bdi{unicode-bidi:isolate}
 svg{width:20px;height:20px;flex:none}.line path{}svg.line path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg.brand path{fill:currentColor}
-header{display:flex;align-items:center;gap:12px;max-width:1200px;margin:auto;padding:16px 24px 0}header .logo{width:36px;height:36px}#state{margin-inline-start:auto;color:var(--soft);font-size:14px}
+header{display:flex;align-items:center;gap:12px;max-width:1200px;margin:auto;padding:16px 24px 0}header .logo{width:36px;height:36px}#state{margin-inline-start:auto;color:var(--soft);font-size:14px;min-height:44px;padding:0 10px;border-radius:12px}#state:hover{background:var(--field)}#state.tap{background:var(--fill);color:#fff;padding:0 16px}#sync{display:grid;gap:8px;justify-items:start}#sync form{display:flex;gap:8px;width:100%}.code{direction:ltr;font-weight:700;letter-spacing:.04em;user-select:all;background:var(--field);border-radius:12px;padding:8px 14px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-width:1200px;margin:auto;padding:16px 24px 90px;align-items:start}
 .write{grid-column:1/-1;background:var(--card);border-radius:20px;box-shadow:var(--lift);padding:10px 14px}
 .write .in{display:flex;gap:10px;align-items:flex-end}.write .in>svg{margin-block:11px;color:var(--soft)}
@@ -42,12 +42,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-wi
 #panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.phead{display:flex;align-items:center;gap:4px;margin-bottom:10px}.phead small{flex:1;padding-inline-start:8px}
 #text{width:100%;border:0;border-radius:14px;background:var(--field);padding:12px 14px;resize:none;line-height:1.75;display:block}#parts{display:grid;gap:16px;margin-top:14px}.part{display:grid;gap:8px;justify-items:start}.part>*{width:100%}.part>.text{width:auto}
 .line{display:flex;align-items:center;gap:8px}div.line{min-height:48px}.line .words b{white-space:normal;overflow-wrap:anywhere;font-weight:400}.note{display:flex;gap:8px;color:var(--soft);font-size:14px}.pays{border-top:1px solid var(--line)}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(520px,calc(100vw - 32px));max-height:86vh}dialog::backdrop{background:#0007}dialog .dhead{margin-bottom:6px}dialog section{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px;justify-items:start}dialog section>ul{width:100%}#locked{display:flex;gap:8px;width:100%}
 #snack{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--page);border-radius:14px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 30px #0004;z-index:5}#snack button{font-weight:700;min-height:36px;color:light-dark(#a3c3f5,#1f3fd1)}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr);padding-inline:14px}header{padding-inline:14px}#side{grid-row:3}.opened #panel{position:fixed;inset:0;max-height:none;border-radius:0;z-index:4}#groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
-<header><svg class="logo" viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="16" fill="#1F3FD1"/><g transform="translate(54 54) scale(.88) translate(-54 -54.5)"><path d="M39.6 32.2L64.5 28.7A4 4 0 0 1 69 32.1L73 62H41L36.2 36.7A4 4 0 0 1 39.6 32.2Z" fill="#FFD84D"/><path d="M41 38H67A4 4 0 0 1 71 42V70H37V42A4 4 0 0 1 41 38Z" fill="#C9D7FF"/><path d="M44 46H64M44 53H57" fill="none" stroke="#1F3FD1" stroke-width="3" stroke-linecap="round"/><path d="M31 57H42.5A3 3 0 0 1 45.2 58.7L46.3 61.3A3 3 0 0 0 49 63H59A3 3 0 0 0 61.7 61.3L62.8 58.7A3 3 0 0 1 65.5 57H77A4 4 0 0 1 81 61V74A6 6 0 0 1 75 80H33A6 6 0 0 1 27 74V61A4 4 0 0 1 31 57Z" fill="#FFF"/></g></svg><h1>کازیه</h1><span id="state"></span><button class="ghost" data-a="settings" aria-label="تنظیمات" title="تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></header>
+<header><svg class="logo" viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="16" fill="#1F3FD1"/><g transform="translate(54 54) scale(.88) translate(-54 -54.5)"><path d="M39.6 32.2L64.5 28.7A4 4 0 0 1 69 32.1L73 62H41L36.2 36.7A4 4 0 0 1 39.6 32.2Z" fill="#FFD84D"/><path d="M41 38H67A4 4 0 0 1 71 42V70H37V42A4 4 0 0 1 41 38Z" fill="#C9D7FF"/><path d="M44 46H64M44 53H57" fill="none" stroke="#1F3FD1" stroke-width="3" stroke-linecap="round"/><path d="M31 57H42.5A3 3 0 0 1 45.2 58.7L46.3 61.3A3 3 0 0 0 49 63H59A3 3 0 0 0 61.7 61.3L62.8 58.7A3 3 0 0 1 65.5 57H77A4 4 0 0 1 81 61V74A6 6 0 0 1 75 80H33A6 6 0 0 1 27 74V61A4 4 0 0 1 31 57Z" fill="#FFF"/></g></svg><h1>کازیه</h1><button id="state" data-a="state"></button><button class="ghost" data-a="settings" aria-label="تنظیمات" title="تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></header>
 <main>
 <div class="write"><div class="in"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"/></svg><textarea id="box" rows="1" placeholder="بنویس یا بگرد" aria-label="نوشتن کارت تازه یا جستجو"></textarea><span id="aim" hidden><span></span><button class="ghost" data-a="no-aim" aria-label="بدون روز"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button id="save" class="main" data-a="save" hidden>کارت تازه</button></div><div id="hint"></div></div>
 <section><div id="groups"></div><div id="tags"></div><div id="title"></div><ul id="list"></ul><div id="foot"></div></section>
@@ -55,9 +55,10 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);paddi
 <aside id="panel" hidden aria-label="کارت باز"><div class="phead"><span id="p-sign"></span><small id="p-when"></small><button class="ghost" data-a="trash" aria-label="انداختن تو سطل زباله" title="سطل زباله"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="ghost" data-a="close" aria-label="بستن" title="بستن (Esc)"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea id="text" aria-label="متن کارت"></textarea><div id="parts"></div></aside>
 </main>
 <dialog id="settings" aria-label="تنظیمات"><div class="dhead"><h2>تنظیمات</h2><button class="ghost" data-a="close-settings" aria-label="بستن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<section><h3>اتصال به گوشی</h3><p>هنوز ساخته نشده. فعلاً کارت‌ها فقط روی همین مرورگر می‌مونن.</p></section>
+<section><h3>همگام‌سازی با گوگل‌درایو</h3><div id="sync"></div></section>
 <section><h3>بک‌آپ اپ اندروید</h3><p>فایل بک‌آپ گوشی رو باز کن تا کارت‌هاش بیاد اینجا. چیزی که اینجا داری عوض نمی‌شه.</p><button class="soft" data-a="backup">انتخاب فایل</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section>
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
+<section><h3>درباره</h3><p><a href="about/">کازیه چیه</a>، <a href="privacy/">حریم خصوصی</a></p></section>
 <section><h3>سطل زباله</h3><small>هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section></dialog>
 <div id="snack" role="status" hidden><span id="snack-t"></span><button id="snack-b" data-a="snack"></button></div>
 <script>
@@ -727,8 +728,11 @@ class Store {
   #db = null
   #changed
   #tabs = null
+  #writing = 0
+  #elsewhere
 
-  constructor(changed) { this.#changed = changed }
+  /** [elsewhere] runs when another tab changed something. */
+  constructor(changed, elsewhere = () => {}) { this.#changed = changed; this.#elsewhere = elsewhere }
 
   async open() {
     try {
@@ -740,7 +744,7 @@ class Store {
       this.lasting = true
       await this.#read()
       this.#tabs = new BroadcastChannel('kazieh')
-      this.#tabs.onmessage = async () => { await this.#read(); this.#changed() }
+      this.#tabs.onmessage = async () => { await this.#read(); await this.#elsewhere(); this.#changed() }
     } catch (e) { console.warn('Nothing is kept in this browser', e) }
   }
   #ask(store, work) {
@@ -754,13 +758,45 @@ class Store {
     for (const id of wipe) this.cards.delete(id)
     this.#changed()
     if (!this.#db) return Promise.resolve(false)
+    this.#writing++
     return new Promise(ok => {
       const t = this.#db.transaction('cards', 'readwrite'), s = t.objectStore('cards')
       for (const c of put) s.put(c)
       for (const id of wipe) s.delete(id)
-      t.oncomplete = () => { this.#tabs?.postMessage(0); ok(true) }
-      t.onerror = t.onabort = () => { this.lasting = false; this.#changed(); ok(false) }
+      t.oncomplete = () => { this.#writing--; this.#tabs?.postMessage(0); ok(true) }
+      t.onabort = () => { this.#writing--; this.lasting = false; this.#changed(); ok(false) }
     })
+  }
+  /**
+   * For the sync: hands over the cards and the state as they are kept, and writes what comes back, all in one step.
+   * [work] must answer at once. Starts again when the user changed a card in the meantime.
+   */
+  async exchange(work) {
+    if (!this.#db) return false
+    for (;;) {
+      const done = await new Promise(ok => {
+        const t = this.#db.transaction(['cards', 'about'], 'readwrite'), s = t.objectStore('cards'), a = t.objectStore('about')
+        let changed = false, handed = false
+        a.get('state').onsuccess = e => {
+          const state = e.target.result
+          s.getAll().onsuccess = r => {
+            if (this.#writing) return t.abort()
+            handed = true
+            const out = work(r.target.result, state)
+            for (const c of out.put) { s.put(c); this.cards.set(c.id, c) }
+            for (const id of out.wipe) { s.delete(id); this.cards.delete(id) }
+            a.put(out.state, 'state'); a.put(out.about, 'sync')
+            changed = out.put.length + out.wipe.length > 0
+          }
+        }
+        t.oncomplete = () => { if (changed) this.#tabs?.postMessage(0); ok('yes') }
+        t.onabort = () => ok(handed ? 'no' : 'again')
+      })
+      if (done === 'yes') return true
+      // What the screen holds must not get ahead of what is kept.
+      if (done === 'no') { await this.#read(); this.#changed(); return false }
+      await new Promise(r => setTimeout(r, 20))
+    }
   }
   get(id) { return this.cards.get(id) }
   add(card) { return this.#write([card]) }
@@ -780,7 +816,13 @@ class Store {
     return fresh.length
   }
   async about(key) { return this.#db ? this.#ask('about', s => s.get(key)) : undefined }
-  setAbout(key, value) { this.#db?.transaction('about', 'readwrite').objectStore('about').put(value, key) }
+  /** An undefined [value] removes it. */
+  setAbout(key, value) {
+    if (!this.#db) return Promise.resolve(false)
+    return new Promise(ok => { const t = this.#db.transaction('about', 'readwrite'), s = t.objectStore('about'); if (value === undefined) s.delete(key); else s.put(value, key); t.oncomplete = () => ok(true); t.onabort = () => ok(false) })
+  }
+  /** Lets the other tabs look again, also when no card changed. */
+  tell() { this.#tabs?.postMessage(0) }
   clearOld() { const old = [...this.cards.values()].filter(c => c.deleted && c.deleted < Date.now() - 30 * 864e5).map(c => c.id); if (old.length) this.wipe(old) }
 }
 
@@ -888,6 +930,479 @@ function samples(today, now) {
 
 return { samples }
 })()
+/* ==== drive.js ==== */
+const drive_js = (() => {
+/* The sync files in the user's own Google Drive. Asks only for "drive.file": Kazieh sees nothing but the files it made itself. */
+const SCOPE = 'https://www.googleapis.com/auth/drive.file'
+const API = 'https://www.googleapis.com/drive/v3/files', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files'
+const MARK = { kazieh: 'sync' }
+
+/** [status] is 0 when Google was not reached. 401 means that the hour of access is over. */
+class DriveError extends Error { constructor(status, reason) { super(`Drive ${status} ${reason}`); this.status = status; this.reason = reason } }
+
+async function ask(token, url, options = {}, ms = 45_000) {
+  let r
+  try {
+    r = await fetch(url, { cache: 'no-store', ...options, signal: AbortSignal.timeout(ms), headers: { ...options.headers, Authorization: 'Bearer ' + token } })
+  } catch (e) { throw new DriveError(0, e.name) }
+  if (r.ok) return r
+  const body = await r.text()
+  let reason = ''
+  try { const e = JSON.parse(body).error; reason = e.errors?.[0]?.reason ?? e.status ?? '' } catch { reason = 'not Google\'s answer' }
+  throw new DriveError(r.status, reason)
+}
+
+/** Kazieh's files, each with the device that writes it. "version" changes with every write. */
+async function list(token, kind = MARK.kazieh) {
+  const out = []
+  let page = ''
+  do {
+    const q = new URLSearchParams({ q: `appProperties has { key='kazieh' and value='${kind}' } and trashed=false`, fields: 'nextPageToken,files(id,name,version,appProperties)', pageSize: '100', ...(page && { pageToken: page }) })
+    const r = await (await ask(token, `${API}?${q}`)).json()
+    out.push(...r.files.map(f => ({ id: f.id, name: f.name, version: f.version, device: f.appProperties?.device })))
+    page = r.nextPageToken
+  } while (page)
+  return out
+}
+async function create(token, name, device, text, kind = MARK.kazieh) {
+  const cut = 'kazieh' + crypto.getRandomValues(new Uint32Array(2)).join('')
+  const about = JSON.stringify({ name, mimeType: 'application/json', appProperties: { kazieh: kind, device } })
+  const body = `--${cut}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${about}\r\n--${cut}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${cut}--`
+  return (await ask(token, `${UPLOAD}?uploadType=multipart&fields=id,version`, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + cut }, body })).json()
+}
+const update = async (token, id, text) => (await ask(token, `${UPLOAD}/${encodeURIComponent(id)}?uploadType=media&fields=id,version`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text })).json()
+const download = async (token, id) => (await ask(token, `${API}/${encodeURIComponent(id)}?alt=media`)).text()
+const remove = (token, id) => ask(token, `${API}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+/** For a file that the user may want back: Drive empties its trash after 30 days. */
+const trash = (token, id) => ask(token, `${API}/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{"trashed":true}' })
+/** Whose Drive this is, so that two accounts are not mixed up. */
+async function who(token) {
+  const { user } = await (await ask(token, 'https://www.googleapis.com/drive/v3/about?fields=user(permissionId,emailAddress)')).json()
+  return { id: user.permissionId, email: user.emailAddress ?? '' }
+}
+
+return { SCOPE, DriveError, list, create, update, download, remove, trash, who }
+})()
+/* ==== signin.js ==== */
+const signin_js = (() => {
+const { SCOPE } = drive_js
+/* Signing in with Google in the browser. There is no server, so access lasts about an hour and is asked for again with a tap. */
+
+let loading = null
+/** Loads Google's sign-in script. Call it before the button is shown: the window may only open right after a tap. */
+function load(ms = 20_000) {
+  return loading ??= new Promise((ok, no) => {
+    const s = document.createElement('script'), t = setTimeout(() => no(new Error('script timeout')), ms)
+    s.src = 'https://accounts.google.com/gsi/client'
+    s.onload = () => { clearTimeout(t); ok() }
+    s.onerror = () => { clearTimeout(t); no(new Error('script blocked')) }
+    document.head.append(s)
+  }).catch(e => { loading = null; throw e })
+}
+/** Opens Google's window. Must run in the tap itself. With [email] it does not ask which account again. Gives { token, until } or throws an Error with Google's reason. */
+function ask(clientId, email = '') {
+  return new Promise((ok, no) => google.accounts.oauth2.initTokenClient({
+    client_id: clientId, scope: SCOPE, ...(email && { login_hint: email, prompt: '' }),
+    callback: r => {
+      if (r.error) no(new Error(r.error))
+      // The user can leave the box for Drive unticked in Google's window.
+      else if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) no(new Error('drive not allowed'))
+      else ok({ token: r.access_token, until: Date.now() + (Number(r.expires_in) - 60) * 1000 })
+    },
+    error_callback: e => no(new Error(e.type ?? 'unknown')),
+  }).requestAccessToken())
+}
+
+return { load, ask }
+})()
+/* ==== merge.js ==== */
+const merge_js = (() => {
+/*
+ * Bringing the cards of several devices together. Pure functions, no browser or Google code, so it can be tested alone
+ * and ported to Kotlin line by line.
+ *
+ * A device keeps a "state": { id: { at, f: { name: [value, clock] } } }. Every field of a card has its own clock
+ * ({ device: count }), so a tick on the phone and a new text on the computer do not get in each other's way.
+ * When the same field changed on two devices that had not seen each other's change, both versions stay as cards.
+ * Every device writes only its own file and reads the others', so no device can overwrite another's work.
+ */
+
+const EMPTY = { text: '', groups: [], remind: '', due: '', pay: '', deleted: null, gone: false }
+/** On a conflict these are settled without a second card. */
+const settled = {
+  groups: (a, b) => [...new Set([...a, ...b])].sort(),
+  // The later one, so that the 30 days in the trash are never cut short. Undoing a delete wins over deleting.
+  deleted: (a, b) => (a === null || b === null ? null : Math.max(a, b)),
+  // A card that one device still wants is not wiped.
+  gone: () => false,
+}
+/** A payment that is ticked on one device and unticked on the other is unpaid: better one reminder too many than a missed payment. */
+const settlePaid = (a, b) => (a === null || b === null ? null : Math.min(a, b))
+const isPaid = name => name.startsWith('paid.')
+const blank = name => (isPaid(name) ? null : EMPTY[name])
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const covers = (a, b) => Object.keys(b).every(d => (a[d] ?? 0) >= b[d])
+const join = (a, b) => {
+  const out = {}
+  for (const d of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) out[d] = Math.max(a[d] ?? 0, b[d] ?? 0)
+  return out
+}
+const clockOf = item => Object.values(item.f).reduce((c, [, clock]) => join(c, clock), {})
+const valueOf = (item, name) => (item.f[name] ? item.f[name][0] : blank(name))
+
+/** A short name that every device works out alike. 2 x 32 bits of FNV-1a. */
+function hash(text) {
+  let a = 0x811c9dc5, b = 0x1b873593
+  for (const byte of new TextEncoder().encode(text)) {
+    a = Math.imul(a ^ byte, 0x01000193) >>> 0
+    b = Math.imul(b ^ byte ^ (a >>> 24), 0x01000193) >>> 0
+  }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0')
+}
+
+/** Trashed, unless another device changed the card without knowing that. An edit is never lost to a delete. */
+function deletedAt(item) {
+  const [when, clock] = item.f.deleted ?? [null, {}]
+  if (when === null) return null
+  return Object.entries(item.f).every(([name, [, c]]) => name === 'deleted' || name === 'gone' || covers(clock, c)) ? when : null
+}
+const isGone = item => valueOf(item, 'gone') && Object.entries(item.f).every(([name, [, c]]) => name === 'gone' || covers(item.f.gone[1], c))
+
+/* ---- a card as Android writes it in its backup file, and as fields ---- */
+
+// What only matters to the phone that rings (since, snooze) is not shared.
+const REMIND_LOCAL = [5, 6], PAY_LOCAL = [6, 7]
+const without = (text, places) => {
+  if (!text || text === '-') return text || ''
+  const p = text.split('|')
+  for (const i of places) if (p[i] !== undefined) p[i] = ''
+  return p.join('|')
+}
+const paidOf = pay => (!pay || pay === '-' ? [] : (pay.split('|')[8] ?? '').split(',').filter(Boolean).map(x => x.split(':').map(Number)))
+
+/** The same day or reminder in one written form. Cards of Android 0.10 lack the later parts, which would look like a change. */
+const evenDue = due => {
+  if (!due) return ''
+  const p = due.split('|')
+  return [p[0], p[1] ?? '', p[1] ? p[2] || 0 : 0, p[1] ? p[3] ?? '' : '', p.slice(4).join('|')].join('|')
+}
+const evenRemind = remind => {
+  if (!remind) return ''
+  const p = remind.split('|')
+  while (p.length < 8) p.push(p.length === 7 ? '0' : '')
+  return p.join('|')
+}
+
+function fieldsOf(card) {
+  const pay = without(card.pay, [...PAY_LOCAL, 8])
+  const out = {
+    text: card.text, groups: [...(card.groups ?? [])].sort(), remind: without(evenRemind(card.remind), REMIND_LOCAL),
+    due: evenDue(card.due), pay, deleted: card.deleted ?? null, gone: false,
+  }
+  for (const [n, at] of paidOf(card.pay)) out['paid.' + n] = at
+  return out
+}
+
+function cardOf(id, item, old, now) {
+  const get = name => valueOf(item, name)
+  const card = { id, text: get('text'), at: item.at }
+  if (get('groups').length) card.groups = get('groups')
+  if (get('due')) card.due = get('due')
+  const deleted = deletedAt(item)
+  if (deleted !== null) card.deleted = deleted
+  // A reminder or payment that came from elsewhere starts counting now, so it does not ring for the past.
+  const local = (shared, mine, places) => {
+    if (!shared || shared === '-') return shared
+    const p = shared.split('|'), kept = mine && without(mine, places.includes(6) && places.includes(7) ? [...places, 8] : places) === shared ? mine.split('|') : null
+    p[places[0]] = kept?.[places[0]] ?? String(now)
+    p[places[1]] = kept?.[places[1]] ?? '0'
+    return p.join('|')
+  }
+  const remind = local(get('remind'), evenRemind(old?.remind), REMIND_LOCAL)
+  if (remind) card.remind = remind
+  let pay = local(get('pay'), old?.pay, PAY_LOCAL)
+  if (pay && pay !== '-') {
+    const p = pay.split('|')
+    p[8] = Object.keys(item.f).filter(n => isPaid(n) && item.f[n][0] !== null).map(n => [Number(n.slice(5)), item.f[n][0]]).sort((a, b) => a[0] - b[0]).map(x => x.join(':')).join(',')
+    pay = p.join('|')
+  }
+  if (pay) card.pay = pay
+  return card
+}
+
+/* ---- the three steps of a sync ---- */
+
+/**
+ * 1. Notes in the state what the user of this device changed since the last sync.
+ * A card that is missing here counts as wiped only if it was in the trash. Otherwise this device lost it, and gets it back.
+ */
+function absorb(state, cards, device) {
+  const next = { ...state }, here = new Set()
+  const stamp = (item, changes) => {
+    const clock = clockOf(item)
+    clock[device] = (clock[device] ?? 0) + 1
+    const f = { ...item.f }
+    for (const [name, value] of Object.entries(changes)) f[name] = [value, clock]
+    return { ...item, f }
+  }
+  for (const card of cards) {
+    here.add(card.id)
+    const item = next[card.id] ?? { at: card.at, f: {} }
+    const now = fieldsOf(card), changes = {}
+    for (const name of new Set([...Object.keys(now), ...Object.keys(item.f)])) {
+      const before = name === 'deleted' ? deletedAt(item) : name === 'gone' ? isGone(item) : valueOf(item, name)
+      const value = name in now ? now[name] : blank(name)
+      if (!same(before, value)) changes[name] = value
+    }
+    if (Object.keys(changes).length) next[card.id] = stamp(item, changes)
+  }
+  for (const [id, item] of Object.entries(state)) {
+    if (here.has(id) || isGone(item) || deletedAt(item) === null) continue
+    // Only the mark is kept, not the words.
+    const wiped = stamp({ at: item.at, f: {} }, { gone: true })
+    wiped.f.gone[1] = join(clockOf(item), { [device]: (clockOf(item)[device] ?? 0) + 1 })
+    next[id] = wiped
+  }
+  return next
+}
+
+function mergeItem(id, a, b) {
+  const goneA = isGone(a), goneB = isGone(b)
+  // Wiped after the wiping device had seen everything the other one knows.
+  if (goneA && covers(clockOf(a), clockOf(b))) return { item: a }
+  if (goneB && covers(clockOf(b), clockOf(a))) return { item: b }
+  // The other device changed the card meanwhile: its words stay.
+  if (goneA !== goneB) return { item: goneA ? b : a }
+
+  const f = {}, lost = {}
+  for (const name of [...new Set([...Object.keys(a.f), ...Object.keys(b.f)])].sort()) {
+    const x = a.f[name], y = b.f[name]
+    if (!x || !y) { f[name] = x ?? y; continue }
+    const xy = covers(x[1], y[1]), yx = covers(y[1], x[1])
+    if (same(x[0], y[0])) { f[name] = [x[0], join(x[1], y[1])]; continue }
+    if (xy !== yx) { f[name] = xy ? x : y; continue }
+    const clock = join(x[1], y[1]), settle = isPaid(name) ? settlePaid : settled[name]
+    if (settle) { f[name] = [settle(x[0], y[0]), clock]; continue }
+    // An empty value holds nothing worth a second card.
+    const [win, lose] = !x[0] ? [y, x] : !y[0] ? [x, y] : JSON.stringify(x[0]) > JSON.stringify(y[0]) ? [x, y] : [y, x]
+    f[name] = [win[0], clock]
+    if (lose[0]) lost[name] = [lose[0], clock]
+  }
+  const item = { at: Math.min(a.at, b.at), f }
+  if (!Object.keys(lost).length) return { item }
+  const copy = { at: item.at, of: id, f: { ...f, ...lost } }
+  return { item, copy, copyId: id + '~' + hash(JSON.stringify(Object.entries(lost).map(([n, [v]]) => [n, v]))) }
+}
+
+/** 2. Brings another device's state in. The order of devices does not matter, and doing it twice changes nothing. */
+function merge(mine, theirs) {
+  const out = { ...mine }
+  const add = (id, item) => {
+    if (!out[id]) { out[id] = item; return }
+    const m = mergeItem(id, out[id], item)
+    out[id] = out[id].of ? { ...m.item, of: out[id].of } : m.item
+    if (m.copy) add(m.copyId, m.copy)
+  }
+  for (const id of Object.keys(theirs).sort()) add(id, theirs[id])
+  return out
+}
+
+/** 3. The cards this device should now have, in Android's backup form. [old] are the ones it has. */
+function cardsOf(state, old = [], now = Date.now()) {
+  const mine = new Map(old.map(c => [c.id, c]))
+  return Object.entries(state).filter(([, item]) => !isGone(item)).map(([id, item]) => cardOf(id, item, mine.get(id), now))
+}
+
+/** Pairs of cards made from one card that was changed in two places, for the "two versions" note. */
+const conflicts = state => Object.entries(state).filter(([, i]) => i.of && !isGone(i) && deletedAt(i) === null).map(([id, i]) => ({ id, of: i.of }))
+
+return { covers, deletedAt, isGone, absorb, merge, cardsOf, conflicts }
+})()
+/* ==== sync.js ==== */
+const sync_js = (() => {
+const { DriveError } = drive_js
+const { absorb, merge, cardsOf, conflicts } = merge_js
+const { newCode, readCode, makeKey, lockState, openState, peek, WrongKey } = crypt_js
+/*
+ * Keeps the cards of this browser and the user's other devices alike, through their own Google Drive.
+ * Every device writes one locked file of its own and reads the others'. merge.js joins them.
+ * What is known about Drive's side is kept in the browser together with the cards, in one step:
+ * cards without their state, or the other way round, would look like changes made by the user.
+ */
+
+const NEW_FILE = 60_000 // Drive's list can lag behind a file that was just made.
+const KNOWN = ['id', 'text', 'at', 'groups', 'remind', 'due', 'pay', 'deleted']
+const flat = card => JSON.stringify(KNOWN.map(k => (k === 'groups' ? [...(card.groups ?? [])].sort() : card[k] ?? null)))
+async function mark(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('') }
+
+/** The cards to write and the state that belongs to them. Runs at once, without waiting for anything. */
+function join(cards, state, device, others, now) {
+  let next = absorb(state, cards, device)
+  for (const o of others) next = merge(next, o)
+  const old = new Map(cards.map(c => [c.id, c])), will = cardsOf(next, cards, now), stay = new Set(will.map(c => c.id))
+  const put = will.filter(c => !old.has(c.id) || flat(old.get(c.id)) !== flat(c)).map(c => {
+    // Parts that this version does not know are left as they are.
+    const rest = Object.fromEntries(Object.entries(old.get(c.id) ?? {}).filter(([k]) => !KNOWN.includes(k)))
+    return { ...rest, ...c }
+  })
+  return { state: next, put, wipe: cards.filter(c => !stay.has(c.id)).map(c => c.id) }
+}
+
+class Sync {
+  /** off: not connected. code: the code of the other devices is needed. renew: Google wants a tap. on: works by itself. */
+  phase = 'off'
+  busy = false
+  /** The last failure as a short name, or '' */
+  problem = ''
+  about = null
+  token = null
+  /** Cards that exist twice because they changed in two places: id of the copy -> id of the card. */
+  twins = new Map()
+  #store; #drive; #changed; #before; #lock; #again = false; #tries = 0
+
+  constructor({ store, drive, changed = () => {}, before = () => {}, lock = work => work() }) {
+    this.#store = store; this.#drive = drive; this.#changed = changed; this.#before = before; this.#lock = lock
+  }
+
+  /** Reads what this browser keeps. Also called when another tab changed it. */
+  async open() {
+    this.about = (await this.#store.about('sync')) ?? null
+    this.token = (await this.#store.about('token')) ?? null
+    this.#seeTwins((await this.#store.about('state')) ?? {})
+    this.phase = this.about?.need ? 'code' : !this.about?.key ? 'off' : this.fresh ? 'on' : 'renew'
+    this.#changed()
+  }
+  /** Whether Google still lets this browser in without a tap. */
+  get fresh() { return !!this.token && this.token.until > Date.now() }
+  #seeTwins(state) { this.twins = new Map(conflicts(state).map(c => [c.id, c.of])) }
+  async #keep(change) { this.about = { ...this.about, ...change }; await this.#store.setAbout('sync', this.about) }
+
+  /** After Google's window. The first device makes the code, the next ones ask for it. */
+  async signedIn(token) {
+    const who = await this.#drive.who(token.token)
+    if (this.about?.key && this.about.who !== who.id) throw new Error('other account')
+    this.token = token; await this.#store.setAbout('token', token)
+    this.problem = ''
+    if (!this.about?.key) {
+      await this.#keep({ who: who.id, email: who.email, device: this.about?.device ?? 'web-' + crypto.randomUUID() })
+      if ((await this.#drive.list(token.token)).length) { await this.#keep({ need: true }); this.phase = 'code'; this.#changed(); return }
+      await this.#start()
+    } else if (this.phase !== 'code') this.phase = 'on'
+    await this.run()
+  }
+  async #start() {
+    const code = newCode()
+    await this.#keep({ code, ...(await makeKey(code)), seen: {}, sent: '', file: null, need: false }); this.phase = 'on'
+  }
+  /** Gives 'typo', 'wrong' or 'ok'. Needs Google's leave to be fresh, as startOver does. */
+  async useCode(typed) {
+    const code = readCode(typed)
+    if (!code) return 'typo'
+    const t = this.token.token, tried = new Set()
+    for (const f of (await this.#drive.list(t)).filter(f => f.device !== this.about.device)) {
+      const text = await this.#drive.download(t, f.id)
+      let salt
+      try { salt = peek(text).salt } catch { continue }
+      if (tried.has(salt)) continue
+      const key = await makeKey(code, salt)
+      try { await openState(text, key) } catch { tried.add(salt); continue }
+      await this.#keep({ code, ...key, seen: {}, sent: '', need: false }); this.phase = 'on'; this.problem = ''
+      await this.run()
+      return 'ok'
+    }
+    return 'wrong'
+  }
+  /** For a lost code: the locked files go to Drive's trash and this browser's cards start a new set. */
+  async startOver() {
+    const t = this.token.token
+    for (const f of await this.#drive.list(t)) await this.#drive.trash(t, f.id)
+    await this.#start(); await this.run()
+  }
+  /** The cards stay here and the files stay in Drive. */
+  async leave() {
+    this.about = this.token = null; this.phase = 'off'; this.problem = ''; this.twins = new Map()
+    for (const k of ['sync', 'token', 'state']) await this.#store.setAbout(k, undefined)
+    this.#changed()
+  }
+
+  /** How long to wait before the next look, longer after failures in a row. */
+  get pause() { return Math.min(600_000, 60_000 * 2 ** Math.max(0, this.#tries - 1)) }
+
+  async run() {
+    if (this.phase !== 'on') return
+    if (this.busy) { this.#again = true; return }
+    this.busy = true; this.#changed()
+    try {
+      do { this.#again = false; await this.#lock(() => this.#round()) } while (this.#again && this.phase === 'on')
+      this.#tries = 0
+    } catch (e) {
+      this.#tries++
+      this.problem = this.#name(e)
+      if (e.status === 401) { this.token = null; await this.#store.setAbout('token', undefined); this.phase = 'renew'; this.problem = '' }
+      if (!(e instanceof DriveError)) console.error(e)
+    } finally { this.busy = false; this.#changed() }
+  }
+  #name(e) {
+    if (!(e instanceof DriveError)) return e.message === 'not kept' ? 'browser' : 'unknown'
+    if (/quota/i.test(e.reason) && /storage/i.test(e.reason)) return 'full'
+    if (/accessNotConfigured|SERVICE_DISABLED/.test(e.reason)) return 'api off'
+    return e.status === 0 || e.status === 429 || e.status >= 500 || /rateLimit/i.test(e.reason) ? 'net' : 'refused'
+  }
+
+  async #round() {
+    // Another tab may have been at work since.
+    this.about = (await this.#store.about('sync')) ?? null
+    if (!this.about?.key) { this.phase = 'off'; return }
+    if (!this.fresh) { this.phase = 'renew'; return }
+    const { device, key, salt } = this.about, t = this.token.token, box = { key, salt }
+    const files = await this.#drive.list(t), seen = {}, states = []
+    let problem = ''
+    for (const f of files.filter(f => f.device !== device)) {
+      seen[f.id] = f.version
+      if (this.about.seen[f.id] === f.version) continue
+      let text
+      try { text = await this.#drive.download(t, f.id) } catch (e) { if (e.status !== 404) throw e; delete seen[f.id]; continue }
+      try { states.push(await openState(text, box)) } catch (e) {
+        delete seen[f.id]
+        if (e instanceof WrongKey && peek(text).salt !== salt) { await this.#keep({ need: true }); this.phase = 'code'; this.problem = 'other code'; return }
+        problem = /newer/.test(e.message) ? 'newer' : 'damaged'
+      }
+    }
+    await this.#before()
+    let state
+    const ok = await this.#store.exchange((cards, old) => {
+      const out = join(cards, old ?? {}, device, states, Date.now())
+      state = out.state; this.about = { ...this.about, seen }
+      return { ...out, about: this.about }
+    })
+    if (!ok) throw new Error('not kept')
+    this.#seeTwins(state)
+
+    // Kept in the browser first, sent after: a count that was sent is never used again for something else.
+    const text = JSON.stringify(state), sum = await mark(text), mine = files.find(f => f.device === device)
+    const id = mine?.id ?? (Date.now() - (this.about.made ?? 0) < NEW_FILE ? this.about.file : null)
+    if (!id || this.about.sent !== sum) {
+      const locked = await lockState(state, device, box)
+      let file = id
+      if (id) try { await this.#drive.update(t, id, locked) } catch (e) { if (e.status !== 404) throw e; file = null }
+      if (!file) { file = (await this.#drive.create(t, 'kazieh-sync.json', device, locked)).id; await this.#keep({ made: Date.now() }) }
+      await this.#keep({ file, sent: sum })
+    }
+    this.problem = problem
+    await this.#keep({ last: Date.now() })
+  }
+}
+
+return { join, Sync }
+})()
+/* ==== config.js ==== */
+const config_js = (() => {
+/** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
+const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
+
+return { CLIENT }
+})()
 /* ==== ui.js ==== */
 const ui_js = (() => {
 const { ICONS } = icons_js
@@ -895,7 +1410,11 @@ const { latinDigits, persianDigits, prettyPhone, accountWord, fold } = read_js
 const { Store } = store_js
 const { openBackup, WrongKey } = crypt_js
 const { samples } = samples_js
+const { Sync } = sync_js
+const { CLIENT } = config_js
 const P = plan_js
+const Drive = drive_js
+const Google = signin_js
 
 const $ = id => document.getElementById(id)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -909,7 +1428,8 @@ const MORE = 150
 let now = Date.now(), today = P.dayOf(now)
 /** What the user is looking at. [aim] is the day that the next card is written for. */
 const at = { group: '', tag: '', open: null, day: today, month: P.monthStart(today), aim: null, row: 0, limit: MORE, pick: false, allPays: false }
-const store = new Store(() => draw())
+const store = new Store(() => { draw(); soon() }, () => sync.open())
+const sync = new Sync({ store, drive: Drive, changed: () => draw(), before: () => flush(), lock: work => (navigator.locks ? navigator.locks.request('kazieh-sync', work) : work()) })
 const views = () => [...store.cards.values()].map(P.view)
 const live = () => views().filter(v => v.deleted === null)
 
@@ -934,6 +1454,7 @@ function row(v, i) {
     p?.amount ? `<span>${P.toman(p.amount)}</span>` : '', p?.monthly && v.unpaid >= 0 ? `<span>${payName(p, v.unpaid)}</span>` : '',
     d ? `<span class="${P.isLate(v, today) ? 'late' : ''}">${d}${P.isLate(v, today) ? '، عقب افتاده' : ''}</span>` : '', v.due.place ? `<span>${esc(v.due.place)}</span>` : '',
     v.title && first ? `<span dir="ltr">${prettyPhone(first.dial)}</span>` : '', !first && acc ? `<span>${accountWord[acc.kind]} ${esc(acc.bank ?? '')} <bdi>${fa(acc.number.slice(-4))}</bdi></span>` : '',
+    twinOf(v.id) ? '<span class="late">دو نسخه داره</span>' : '',
     ...v.groups.map(g => `<span class="tag">${esc(g)}</span>`),
   ].filter(Boolean).slice(0, 5).join('')
   const service = v.links.find(l => l.service)?.service, brand = service && ICONS['brand_' + service.id.toLowerCase()]
@@ -1003,6 +1524,13 @@ function drawSide() {
     <button class="soft" data-a="aim">${icon('pen')}نوشتن برای این روز</button>`
 }
 
+/** The other version of a card that was changed in two places, when both are still there. */
+function twinOf(id) {
+  const there = x => store.get(x) && !store.get(x).deleted
+  const other = sync.twins.get(id) ?? [...sync.twins].find(([copy, of]) => of === id && there(copy))?.[0]
+  return other && there(other) ? other : null
+}
+
 /* ---- an opened card ---- */
 
 const part = (name, body) => `<section class="part"><h3>${name}</h3>${body}</section>`
@@ -1025,7 +1553,8 @@ function takeOffer(id) {
 
 const hhmm = m => (m === null ? '' : `${String(Math.trunc(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
 function details(v) {
-  const o = offer(v), p = v.pay, out = []
+  const o = offer(v), p = v.pay, out = [], twin = twinOf(v.id)
+  if (twin) out.push(`<section class="part"><p class="note">این کارت رو دو جا هم‌زمان عوض کردی، برای همین هر دو نسخه موند. هر کدوم رو نمی‌خوای بنداز تو سطل زباله.</p><button class="soft wide" data-a="open" data-v="${esc(twin)}">دیدن اون یکی نسخه</button></section>`)
   if (o) out.push(`<button class="soft wide" data-a="offer">${icon('cal')}<span>بذار تو سررسید: ${esc(o.words)}</span></button>`)
   const reach = v.phones.map(x => line(esc(v.labels[x.dial] ?? ''), `<bdi dir="ltr">${prettyPhone(x.dial)}</bdi>`, copyB(x.dial, 'شماره')))
     .concat(v.links.map(l => line(l.service ? esc(l.service.label) : l.isMap ? 'روی نقشه' : 'سایت', `<a href="${esc(l.target)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.label)}</bdi></a>`, copyB(l.target, 'لینک'))),
@@ -1054,16 +1583,28 @@ function pays(v) {
     ${v.pay.count && v.pay.monthly ? `<p class="note">${fa(paid)} از ${fa(n)} پرداخت شده</p>` : ''}${n >= 6 && !at.allPays ? `<button class="text" data-a="all-pays">دیدن همه</button>` : ''}`
 }
 
+/** Puts the card's words in the box. What the user is typing is left alone, also when the card changed on another device. */
+function fillText(card) {
+  const t = $('text'), base = t.dataset.base
+  if (t.dataset.id === card.id) {
+    if (card.text === base) return card
+    // The user's words went on in a second version: they stay with that one.
+    const twin = twinOf(card.id)
+    if (twin && store.get(twin).text === base) { t.dataset.id = at.open = twin; return store.get(twin) }
+    if (t.value !== base) return card
+  }
+  const caret = [t.selectionStart, t.selectionEnd], same = t.dataset.id === card.id
+  t.value = t.dataset.base = card.text; t.dataset.id = card.id; grow(t)
+  if (same && document.activeElement === t) t.setSelectionRange(...caret)
+  return card
+}
 function drawOpen() {
   const card = at.open && store.get(at.open)
   if (!card || card.deleted) { at.open = null; $('panel').hidden = true; $('side').hidden = false; document.body.classList.remove('opened'); return }
-  const v = P.view(card)
+  const v = P.view(fillText(card))
   $('panel').hidden = false; $('side').hidden = true; document.body.classList.add('opened')
   $('p-sign').innerHTML = sign(v.sign)
   $('p-when').textContent = 'نوشته‌شده ' + P.fullDate(P.dayOf(v.at))
-  // The box is left alone while the user types in it.
-  const t = $('text')
-  if (t.dataset.id !== v.id || document.activeElement !== t) { t.value = card.text; t.dataset.id = v.id; grow(t) }
   const f = document.activeElement?.id, el = f?.startsWith('f-') ? { id: f, at: document.activeElement.selectionStart, v: document.activeElement.value } : null
   $('parts').innerHTML = details(v)
   if (el && $(el.id)) { $(el.id).focus(); if ($(el.id).type === 'text') { $(el.id).value = el.v; $(el.id).setSelectionRange(el.at, el.at) } }
@@ -1073,8 +1614,77 @@ let drawing = false
 function draw() {
   if (drawing) return
   drawing = true
-  queueMicrotask(() => { drawing = false; now = Date.now(); const t = P.dayOf(now); if (t !== today) { if (at.day === today) { at.day = t; at.month = P.monthStart(t) } today = t } drawList(); drawSide(); drawOpen(); $('state').textContent = store.lasting ? 'فقط روی این مرورگر' : 'این مرورگر چیزی نگه نمی‌داره' })
+  queueMicrotask(() => { drawing = false; now = Date.now(); const t = P.dayOf(now); if (t !== today) { if (at.day === today) { at.day = t; at.month = P.monthStart(t) } today = t } drawOpen(); drawList(); drawSide(); drawState() })
 }
+
+/* ---- Google Drive ---- */
+
+const TROUBLE = {
+  net: 'به گوگل نرسیدم. خودم دوباره امتحان می‌کنم.', full: 'فضای گوگل‌درایوت پره. تا جا باز نشه، تغییرهای اینجا به بقیه نمی‌رسه.', 'api off': 'Google Drive API تو پروژه‌ی گوگل روشن نیست.',
+  refused: 'گوگل اجازه نداد. دوباره وارد شو.', browser: 'این مرورگر نتونست کارت‌ها رو ذخیره کنه. فضای دیسک رو ببین.', unknown: 'همگام‌سازی گیر کرد. خودم دوباره امتحان می‌کنم.',
+  damaged: 'فایل یکی از دستگاه‌هات خونده نشد. بقیه همگام شدن.', newer: 'یکی از دستگاه‌هات نسخه‌ی تازه‌تری داره. این صفحه رو دوباره باز کن.',
+  'other account': 'این همون حساب قبلی نیست. با همون حسابی وارد شو که اول وصل کردی.',
+  popup_failed_to_open: 'مرورگر نذاشت پنجره‌ی گوگل باز بشه. اجازه‌ی پنجره‌ی بازشو رو برای این صفحه بده.', popup_closed: 'پنجره‌ی گوگل قبل از تموم شدن بسته شد.',
+  access_denied: 'گوگل اجازه نداد. اگه خودت رد نکردی، ایمیلت هنوز تو Test users نیست.', 'drive not allowed': 'تو پنجره‌ی گوگل، تیک دسترسی به درایو رو هم بزن.',
+}
+/** What this page itself knows: [ready] Google's script is here, [say] the last word on signing in, [sure] a second tap is awaited. */
+const link = { ready: false, say: '', busy: false, code: false, sure: '', codeSay: '' }
+const loadGoogle = () => Google.load().then(() => { link.ready = true; if (link.say === 'script') link.say = '' }, () => { link.say = 'script' }).then(draw)
+const clockNow = t => (P.dayOf(t) === today ? '' : P.dateLabel(P.dayOf(t), today) + '، ') + P.clock(new Date(t).getHours() * 60 + new Date(t).getMinutes())
+
+/** Runs in the tap itself, because browsers open a window only then. */
+async function signIn() {
+  if (!link.ready || link.busy) { if (!link.ready) loadGoogle(); return }
+  link.busy = true; link.say = ''; draw()
+  try {
+    const token = await Google.ask(CLIENT, sync.about?.email)
+    dropSamples()
+    const first = !sync.about?.key
+    await sync.signedIn(token)
+    if (first && sync.phase === 'on') link.code = true
+    if (sync.phase === 'code' && !$('settings').open) DO.settings()
+  } catch (e) { link.say = TROUBLE[e.message] ? e.message : e instanceof Drive.DriveError ? (e.status === 0 ? 'net' : /accessNotConfigured|SERVICE_DISABLED/.test(e.reason) ? 'api off' : 'refused') : 'unknown'; console.warn(e.message); if (!$('settings').open) snack(TROUBLE[link.say]) }
+  link.busy = false; store.tell(); drawTrash(); draw()
+}
+/** Made-up cards have no place in the user's Drive. One that the user wrote something in stays, as an own card. */
+function dropSamples() {
+  const made = new Map(samples(today, now).map(c => [c.id, c.text])), mine = [...store.cards.values()].filter(c => made.has(c.id))
+  for (const c of mine) if (!c.deleted && c.text !== made.get(c.id)) store.add({ ...c, id: crypto.randomUUID() })
+  if (mine.length) store.wipe(mine.map(c => c.id))
+}
+async function giveCode() {
+  if (!sync.fresh) { link.codeSay = 'اول دوباره وارد گوگل شو.'; return draw() }
+  link.busy = true; link.codeSay = 'یه لحظه…'; draw()
+  try { link.codeSay = { typo: 'کد کامل نیست یا یه حرفش اشتباهه.', wrong: 'این کد به فایل‌های تو نمی‌خوره.', ok: '' }[await sync.useCode($('code').value)] } catch (e) { link.codeSay = TROUBLE[e.status === 401 ? 'refused' : 'net'] }
+  link.busy = false; store.tell(); draw()
+}
+function drawState() {
+  const s = $('state'), p = sync.phase, wait = sync.busy || link.busy
+  s.className = p === 'renew' && !wait ? 'tap' : ''
+  s.textContent = !store.lasting ? 'این مرورگر چیزی نگه نمی‌داره' : wait ? 'در حال همگام‌سازی…' : p === 'off' ? 'فقط روی این مرورگر' : p === 'code' ? 'کد اتصال لازمه' : p === 'renew' ? 'همگام کن'
+    : sync.problem ? 'همگام‌سازی گیر داره' : sync.about?.last ? 'همگام شد، ' + clockNow(sync.about.last) : ''
+  if ($('settings').open) drawSync()
+}
+function drawSync() {
+  const p = sync.phase, a = sync.about, say = (link.say === 'script' ? 'ابزار ورود گوگل باز نشد. اینترنت رو ببین و دوباره بزن.' : TROUBLE[link.say]) ?? (p === 'on' ? TROUBLE[sync.problem] : '') ?? ''
+  const enter = words => `<button class="main" data-a="sign-in" ${link.busy ? 'disabled' : ''}>${link.busy ? 'یه لحظه…' : words}</button>`, two = (k, words, sure) => `<button class="text late" data-a="sure" data-v="${k}">${link.sure === k ? sure : words}</button>`
+  const typed = $('code')?.value ?? '', focus = document.activeElement?.id === 'code'
+  $('sync').innerHTML = !store.lasting ? '<p>این مرورگر چیزی نگه نمی‌داره، مثلاً چون پنجره‌ی خصوصیه. اینجا نمی‌شه وصل شد.</p>'
+    : p === 'off' ? `<p>کارت‌ها رمزشده تو گوگل‌درایو خودت می‌مونن و بین کامپیوترهات یکی می‌شن. کازیه فقط فایل‌های خودش رو تو درایو می‌بینه. اپ گوشی هنوز به این وصل نمی‌شه.</p>${enter('وصل شدن به گوگل‌درایو')}`
+    : p === 'code' ? `<p>${sync.problem === 'other code' ? 'یه دستگاه دیگه از اول شروع کرده و کد تازه داره.' : 'قبلاً یه دستگاه دیگه رو وصل کردی.'} کد اتصالش رو بزن. تو تنظیمات همون دستگاه می‌بینیش.</p>${sync.fresh ? '' : enter('ورود دوباره به گوگل')}
+      <form id="code-form"><input id="code" dir="ltr" autocomplete="off" spellcheck="false" maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-label="کد اتصال"><button class="main" ${link.busy ? 'disabled' : ''}>وصل کن</button></form><p role="status">${link.codeSay}</p>
+      ${sync.fresh ? two('over', 'کد رو ندارم', 'مطمئنم، از اول شروع کن') : ''}${link.sure === 'over' ? '<small>فایل‌های قبلی می‌رن تو سطل زباله‌ی درایو و با کارت‌های همین مرورگر از اول شروع می‌شه. کارتی که فقط تو اون فایل‌ها باشه دیگه اینجا نمیاد.</small>' : ''}`
+    : `<p>${a.email ? `وصل به <bdi>${esc(a.email)}</bdi>` : 'وصله'}${a.last ? '، آخرین بار ' + clockNow(a.last) : ''}</p>${p === 'renew' ? `<small>گوگل هر یک ساعت یه بار اجازه می‌خواد. با یه کلیک تازه می‌شه.</small>${enter('همگام کن')}` : `<button class="soft" data-a="sync-now" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'در حال همگام‌سازی…' : 'همین الان همگام کن'}</button>`}
+      ${link.code ? `<p>این کد رو روی کامپیوتر بعدی بزن و یه جای امن هم نگه دار. بدون اون، فایل‌های درایو باز نمی‌شن. به کسی نده.</p><div class="line"><span class="code">${esc(a.code)}</span>${copyB(a.code, 'کد')}</div>` : '<button class="text" data-a="show-code">دیدن کد اتصال</button>'}
+      ${two('leave', 'قطع کردن این مرورگر', 'مطمئنم، قطع کن')}${link.sure === 'leave' ? '<small>کارت‌ها همین‌جا می‌مونن و فایل‌های درایو هم پاک نمی‌شن.</small>' : ''}`
+  if (say) $('sync').insertAdjacentHTML('beforeend', `<p class="late" role="status">${say}</p>`)
+  if ($('code')) { $('code').value = typed; if (focus) $('code').focus() }
+}
+let syncTimer = 0, looked = 0
+const look = () => { looked = Date.now(); sync.run() }
+/** A little after the last change, so that a sentence is not sent letter by letter. */
+function soon() { if (sync.phase !== 'on') return; clearTimeout(syncTimer); syncTimer = setTimeout(look, 4000) }
+
 const grow = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, innerHeight * 0.45) + 'px' }
 
 /* ---- what the user does ---- */
@@ -1101,8 +1711,8 @@ let typing = 0
 function flush(leaving = false) {
   clearTimeout(typing); typing = 0
   const t = $('text'), card = store.get(t.dataset.id)
-  if (!card || card.deleted || t.value === card.text) return
-  if (t.value.trim()) store.change(card.id, { text: t.value })
+  if (!card || card.deleted || t.value === t.dataset.base) return
+  if (t.value.trim()) { t.dataset.base = t.value; store.change(card.id, { text: t.value }) }
   else if (leaving) trash(card.id)
 }
 function open(id) { flush(true); at.open = id; at.pick = false; at.allPays = false; const d = store.get(id) && P.view(store.get(id)).due.day; at.month = P.monthStart(d ?? at.day); draw(); queueMicrotask(() => $('panel').scrollTo?.(0, 0)) }
@@ -1138,7 +1748,14 @@ const DO = {
   'is-pay'() { const v = opened(); store.change(at.open, { pay: P.writePay({ kind: P.kindIn(v.card.text, v.links.some(l => !l.isMap)), amount: P.amountIn(v.card.text), monthly: false, count: 0, remind: 1, ring: true, since: Date.now(), snooze: 0, paid: {} }) }) },
   'not-pay'() { store.change(at.open, { pay: '-' }) },
   'in-group'(g) { const v = opened(); store.change(at.open, { groups: v.groups.includes(g) ? v.groups.filter(x => x !== g) : [...v.groups, g] }) },
-  settings() { drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
+  state() { if (sync.phase === 'renew') signIn(); else DO.settings() }, 'sign-in': () => { signIn() }, 'sync-now': () => { look() }, 'show-code'() { link.code = true },
+  sure(k) {
+    if (link.sure !== k) { link.sure = k; return }
+    link.sure = ''; link.code = false; link.codeSay = ''
+    if (k === 'leave') sync.leave().then(() => store.tell())
+    else { link.busy = true; sync.startOver().then(() => { link.code = true }, () => { link.codeSay = TROUBLE.net }).then(() => { link.busy = false; store.tell(); draw() }) }
+  },
+  settings() { link.sure = ''; link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
   restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
   backup: () => $('file').click(), 'open-locked': () => bringBackup($('password').value),
@@ -1188,6 +1805,7 @@ $('parts').addEventListener('change', e => {
   }
 })
 $('parts').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur() })
+$('sync').addEventListener('submit', e => { e.preventDefault(); giveCode() })
 $('file').addEventListener('change', async () => { const f = $('file').files[0]; $('file').value = ''; if (f) { backupFile = await f.text(); bringBackup() } })
 $('password').addEventListener('keydown', e => { if (e.key === 'Enter') bringBackup($('password').value) })
 document.addEventListener('keydown', e => {
@@ -1195,16 +1813,20 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.target.matches('input,textarea,select')) { e.preventDefault(); $('box').focus() }
 })
 addEventListener('pagehide', () => flush())
-document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else draw() })
+document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); if (sync.phase === 'on') look() } else { draw(); if (Date.now() - looked > 20_000) look() } })
 setInterval(() => { if (P.dayOf(Date.now()) !== today) draw() }, 60_000)
+setInterval(() => { if (!document.hidden && Date.now() - looked >= sync.pause) look() }, 10_000)
 
 async function start() {
   await store.open()
+  await sync.open()
   store.clearOld()
   if (document.documentElement.dataset.samples && !store.cards.size && !(await store.about('started'))) await store.bringIn(samples(today, now))
   store.setAbout('started', 1)
   try { $('box').value = localStorage.getItem('kazieh-draft') ?? '' } catch { /* only a convenience */ }
   grow($('box')); draw(); $('box').focus({ preventScroll: true })
+  if (sync.phase !== 'off') loadGoogle()
+  look()
 }
 start()
 
