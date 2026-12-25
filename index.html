@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-samples="1" lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کازیه روی کامپیوتر</title>
 <meta name="claude:search" content="کازیه روی کامپیوتر: نسخه‌ی آزمایشی تحت وب برای شماره‌ها، یادداشت‌ها، قرارها و پرداخت‌ها. یه کادر بالا هم می‌نویسه هم می‌گرده، کارت‌ها چهار دسته دارن و کنارشون نزدیک‌ها و سررسید شمسیه. Persian desktop notebook, contacts and planner, with sample cards.">
 <style>
@@ -1823,6 +1823,8 @@ async function start() {
   await sync.open()
   store.clearOld()
   if (document.documentElement.dataset.samples && !store.cards.size && !(await store.about('started'))) await store.bringIn(samples(today, now))
+  // The page online starts empty. Samples left from its first days go, the user's own cards stay.
+  if (!document.documentElement.dataset.samples) dropSamples()
   store.setAbout('started', 1)
   try { $('box').value = localStorage.getItem('kazieh-draft') ?? '' } catch { /* only a convenience */ }
   grow($('box')); draw(); $('box').focus({ preventScroll: true })
