@@ -12,12 +12,12 @@
 --Contact-b:var(--c9);--Contact-i:var(--c10);--Money-b:var(--c11);--Money-i:var(--c12);--Dates-b:var(--c13);--Dates-i:var(--c14);--Notes-b:var(--c15);--Notes-i:var(--c16);--lift:0 1px 2px var(--c17),0 4px 14px var(--c18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 Vz,Tahoma,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 Vz,Tahoma,sans-serif;overflow-x:hidden;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:start}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}h1{font-size:21px}h2{font-size:17px}h3{font-size:14px;color:var(--soft)}b{font-weight:700}small{font-size:13.5px;color:var(--soft)}
 :focus-visible{outline:2px solid var(--pen);outline-offset:2px}a{color:var(--pen)}bdi{unicode-bidi:isolate}
 svg{width:20px;height:20px;flex:none}.line path{}svg.line path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg.brand path{fill:currentColor}
-header{display:flex;align-items:center;gap:12px;max-width:1200px;margin:auto;padding:16px 24px 0}header .logo{width:36px;height:36px}#state{margin-inline-start:auto;color:var(--soft);font-size:14px;min-height:44px;padding:0 10px;border-radius:12px}#state:hover{background:var(--field)}#state.tap{background:var(--fill);color:#fff;padding:0 16px}#sync{display:grid;gap:8px;justify-items:start}#sync form{display:flex;gap:8px;width:100%}.code{direction:ltr;font-weight:700;white-space:nowrap;font-size:min(16px,4vw);user-select:all;background:var(--field);border-radius:12px;padding:8px 14px}
+header{display:flex;align-items:center;gap:12px;max-width:1200px;margin:auto;padding:16px 24px 0}header .logo{width:36px;height:36px}#state{margin-inline-start:auto;color:var(--soft);font-size:14px;min-height:44px;padding:0 10px;border-radius:12px}#state:hover{background:var(--field)}#state.tap{background:var(--fill);color:#fff;padding:0 16px}#sync{display:grid;gap:8px;justify-items:start}#sync form{display:flex;gap:8px;width:100%}.code{direction:ltr;font-weight:700;white-space:nowrap;font-size:min(16px,4vw);-webkit-user-select:all;user-select:all;background:var(--field);border-radius:12px;padding:8px 14px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-width:1200px;margin:auto;padding:16px 24px 90px;align-items:start}
 .write{grid-column:1/-1;background:var(--card);border-radius:20px;box-shadow:var(--lift);padding:10px 14px}
 .write .in{display:flex;gap:10px;align-items:flex-end}.write .in>svg{margin-block:11px;color:var(--soft)}
@@ -91,8 +91,8 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .month .red[aria-pressed=true]{color:#fff!important}
 #links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}.phone #links{border:0;padding:0;flex:none}
 </style></head><body>
-<script>/* Safari before 16.4 cannot read the program below and would show an empty page. Plain old JavaScript on purpose. */
-try{new RegExp('(?<!a)b')}catch(e){document.body.innerHTML='<p style="padding:30vh 24px 0;text-align:center">این مرورگر برای کازیه قدیمیه. اگه آیفون داری، از Settings، بخش General، Software Update، گوشی رو به iOS 16.4 یا تازه‌تر برسون و دوباره بازش کن.</p>'}</script>
+<script>/* Safari before 15.4 cannot read the program below and would show an empty page. Plain old JavaScript on purpose. */
+if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding:30vh 24px 0;text-align:center">این مرورگر برای کازیه قدیمیه. اگه آیفون داری، از Settings، بخش General، Software Update، گوشی رو به iOS 15.4 یا تازه‌تر برسون و دوباره بازش کن.</p>'}</script>
 <header><svg class="logo" viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="16" fill="#1F3FD1"/><g transform="translate(54 54) scale(.88) translate(-54 -54.5)"><path d="M39.6 32.2L64.5 28.7A4 4 0 0 1 69 32.1L73 62H41L36.2 36.7A4 4 0 0 1 39.6 32.2Z" fill="#FFD84D"/><path d="M41 38H67A4 4 0 0 1 71 42V70H37V42A4 4 0 0 1 41 38Z" fill="#C9D7FF"/><path d="M44 46H64M44 53H57" fill="none" stroke="#1F3FD1" stroke-width="3" stroke-linecap="round"/><path d="M31 57H42.5A3 3 0 0 1 45.2 58.7L46.3 61.3A3 3 0 0 0 49 63H59A3 3 0 0 0 61.7 61.3L62.8 58.7A3 3 0 0 1 65.5 57H77A4 4 0 0 1 81 61V74A6 6 0 0 1 75 80H33A6 6 0 0 1 27 74V61A4 4 0 0 1 31 57Z" fill="#FFF"/></g></svg><h1>کازیه</h1><button id="state" data-a="state"></button><button class="ghost" data-a="settings" aria-label="تنظیمات" title="تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></header>
 <main>
 <div class="write"><div class="in"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"/></svg><textarea id="box" rows="1" placeholder="بنویس یا بگرد" aria-label="نوشتن کارت تازه یا جستجو"></textarea><span id="aim" hidden><span></span><button class="ghost" data-a="no-aim" aria-label="بدون روز"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button id="save" class="main" data-a="save" hidden>کارت تازه</button><button id="clear" class="ghost p" data-a="clear" aria-label="پاک کردن جستجو"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="filter" class="ghost p" data-a="menu" aria-label="فیلتر" aria-haspopup="true"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div><button class="ghost p" data-a="settings" aria-label="تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button><div id="menu" class="p" hidden></div><div id="hint"></div></div>
@@ -289,25 +289,54 @@ function fold(s) {
     .replace(/[ـءٔ\u0670\uFEFF\u064B-\u065F\u200B-\u200F]/g, '').replace(/\s+/g, ' ').trim()
 }
 
+/**
+ * A pattern that may not stand right after certain characters. The same as beginning it with (?<![before]), which Safari
+ * knows only since 16.4. [also] can refuse more. A refused match is looked for again one place further, as the browser would.
+ * It goes into replace, matchAll and search like any pattern with a "g".
+ */
+class After {
+  #re; #before; #also
+  constructor(pattern, flags, before, also = () => true) {
+    this.#re = new RegExp(pattern, flags + 'g'); this.#before = new RegExp(`[${before}]$`, flags); this.#also = also
+  }
+  *#all(t) {
+    for (let at = 0; ;) {
+      this.#re.lastIndex = at
+      const m = this.#re.exec(t)
+      if (!m) return
+      const good = !this.#before.test(t.slice(Math.max(0, m.index - 2), m.index)) && this.#also(m, t)
+      at = good ? m.index + m[0].length : m.index + 1
+      if (good) yield m
+    }
+  }
+  [Symbol.matchAll](t) { return this.#all(t) }
+  [Symbol.search](t) { for (const m of this.#all(t)) return m.index; return -1 }
+  [Symbol.replace](t, f) {
+    let out = '', at = 0
+    for (const m of this.#all(t)) { out += t.slice(at, m.index) + f(...m, m.index, t); at = m.index + m[0].length }
+    return out + t.slice(at)
+  }
+}
+
 /* ---- phone numbers ---- */
 
 const GAP = '[ \\u00A0\\u200C\\-–.()]{0,2}'
 const IRAN = `(?:\\+${GAP}9${GAP}8|00${GAP}9${GAP}8)${GAP}(?:\\(?0\\)?${GAP})?`
 const NINE = `(?:${GAP}[0-9]){9}(?![0-9])`
 const PATTERNS = [
-  `(?<![0-9+])(?:${IRAN}|98|0${GAP})?9${NINE}`,
-  `(?<![0-9+])(?:${IRAN}|0${GAP})[1-8]${NINE}`,
-  `(?<![0-9+])\\+${GAP}(?!9${GAP}8)[1-9](?:${GAP}[0-9]){7,14}(?![0-9])`,
-  '(?<![0-9+/.,٬٫])[2-9][0-9]{7}(?![0-9/]|[.,٬٫][0-9])',
-].map(p => new RegExp(p, 'g'))
+  [`(?:${IRAN}|98|0${GAP})?9${NINE}`, '0-9+'],
+  [`(?:${IRAN}|0${GAP})[1-8]${NINE}`, '0-9+'],
+  [`\\+${GAP}(?!9${GAP}8)[1-9](?:${GAP}[0-9]){7,14}(?![0-9])`, '0-9+'],
+  ['[2-9][0-9]{7}(?![0-9/]|[.,٬٫][0-9])', '0-9+/.,٬٫'],
+].map(([p, before]) => new After(p, '', before))
 const LOCAL = 3
 const MAP_LINK = /(?:https?:\/\/)?(?:www\.)?(?:maps\.google\.[a-z.]+|google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|neshan\.org|nshn\.ir|balad\.ir|map\.ir|maps\.apple\.com|waze\.com|(?:www\.)?openstreetmap\.org)[^\s]*|geo:[\-0-9.,]+[^\s]*/gi
-const MAIL = /(?<![A-Za-z0-9_.+\-@/])[a-z0-9][A-Za-z0-9_.+\-]*@(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+[a-z]{2,}(?![A-Za-z0-9_@\-])/gi
-const WEB_LINK = /(?<![A-Za-z0-9_@.\-])(?:https?:\/\/[^\s/]+\.[^\s]+|lnkd\.in\/[^\s]+|(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+(?:com|ir|org|net|me|io|co|app|shop|info|dev|edu|gov|ai|tv|be|it|gl|online|store|site|xyz|uk|de|tr|ae|gg|ee|fm|social|link)(?![A-Za-z0-9_@\-])(?:[/?#][^\s]*)?)/gi
+const MAIL = new After(/[a-z0-9][A-Za-z0-9_.+\-]*@(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+[a-z]{2,}(?![A-Za-z0-9_@\-])/.source, 'i', 'A-Za-z0-9_.+\\-@/')
+const WEB_LINK = new After(/(?:https?:\/\/[^\s/]+\.[^\s]+|lnkd\.in\/[^\s]+|(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+(?:com|ir|org|net|me|io|co|app|shop|info|dev|edu|gov|ai|tv|be|it|gl|online|store|site|xyz|uk|de|tr|ae|gg|ee|fm|social|link)(?![A-Za-z0-9_@\-])(?:[/?#][^\s]*)?)/.source, 'i', 'A-Za-z0-9_@.\\-')
 const MASKS = [
   MAP_LINK, MAIL, WEB_LINK,
-  /(?<![A-Za-z0-9_.])@(?=[0-9_.\-]*[A-Za-z])[A-Za-z0-9_.\-]+/g,
-  /(?<![0-9])[0-9]{4}([ \-]?)[0-9]{4}\1[0-9]{4}\1[0-9]{4}(?![0-9])/g,
+  new After(/@(?=[0-9_.\-]*[A-Za-z])[A-Za-z0-9_.\-]+/.source, '', 'A-Za-z0-9_.'),
+  new After(/[0-9]{4}([ \-]?)[0-9]{4}\1[0-9]{4}\1[0-9]{4}(?![0-9])/.source, '', '0-9'),
   /IR[ \-]?[0-9]{2}(?:[ \-]?[0-9]){22}/gi,
 ]
 const MONEY = /^[\s\u00A0\u200C]*(?:تومان|تومن|ریال|هزار|میلیون|میلیارد)/
@@ -358,12 +387,15 @@ const prettyPhone = d => persianDigits(
 const banks = BANKS.map(([name, english, cards, sheba]) => ({ name, english, prefixes: cards.split(' '), sheba }))
 const BANK_WORDS = banks.flatMap(b => [b.name, b.english]).sort((a, b) => b.length - a.length)
   .map(n => n.replace('(', '\\(').replace(')', '\\)').replaceAll(' ', '[\\s\\u200C]+')).join('|')
-const ACCOUNT = new RegExp(
-  '(?:(?<!\\p{L})(?:شماره[\\s\\u200C]*(?:ی\\s+)?)?(کارت(?:[\\s\\u200C]*بانکی)?|شبا|حساب|bank card|card|sheba|iban|account)ش?' +
+const FOUR_FOURS = /^[0-9]{4}([ \-]?)[0-9]{4}\1[0-9]{4}\1[0-9]{4}$/
+const ACCOUNT = new After(
+  '(?:(?:شماره[\\s\\u200C]*(?:ی\\s+)?)?(کارت(?:[\\s\\u200C]*بانکی)?|شبا|حساب|bank card|card|sheba|iban|account)ش?' +
   `(?:\\s+(?:بانک\\s+)?(${BANK_WORDS})(?!\\p{L}))?\\s*([:：])?[ \\t]*)?` +
-  '(IR(?:[ \\-]?[0-9]){24}(?![0-9])|IR[0-9]{10,}|(?<![0-9])[0-9]{4}([ \\-]?)[0-9]{4}\\5[0-9]{4}\\5[0-9]{4}(?![0-9])|(?<![0-9+])[0-9]{24}(?![0-9])' +
-  '|(?<![0-9+])[0-9][0-9.\\-\\/]{4,22}[0-9](?![0-9]))' +
-  `(?:[ \\t]*[،,\\-\\(]?[ \\t]*بانک[ \\t]+(${BANK_WORDS})(?!\\p{L}))?`, 'giu')
+  '(IR(?:[ \\-]?[0-9]){24}(?![0-9])|IR[0-9]{10,}|[0-9]{4}([ \\-]?)[0-9]{4}\\5[0-9]{4}\\5[0-9]{4}(?![0-9])|[0-9]{24}(?![0-9])' +
+  '|[0-9][0-9.\\-\\/]{4,22}[0-9](?![0-9]))' +
+  `(?:[ \\t]*[،,\\-\\(]?[ \\t]*بانک[ \\t]+(${BANK_WORDS})(?!\\p{L}))?`, 'iu', '',
+  // What may stand before it depends on how it begins: a word not after a letter, a number not after a digit, and after a + only four fours.
+  (m, t) => { const c = m.index ? t[m.index - 1] : ''; return m[1] ? !/\p{L}$/u.test(t.slice(Math.max(0, m.index - 2), m.index)) : !/^[0-9]/.test(m[4]) || !/[0-9]/.test(c) && (c !== '+' || FOUR_FOURS.test(m[4])) })
 
 const luhn = d => [...d].reduce((s, c, i) => { const n = c * (i % 2 ? 1 : 2); return s + (n > 9 ? n - 9 : n) }, 0) % 10 === 0
 const shebaFits = d => [...(d.slice(2) + '1827' + d.slice(0, 2))].reduce((r, c) => (r * 10 + +c) % 97, 0) === 1
@@ -412,15 +444,17 @@ const nameIn = (s, host, path) => {
   return rest !== null && /^[A-Za-z0-9_.\-]{2,60}$/.test(rest) && !NOT_NAMES.has(rest.toLowerCase()) ? rest : null
 }
 const NAME = '[A-Za-z0-9_](?:[A-Za-z0-9_.]|-(?=[A-Za-z0-9])){1,59}'
-const AT = `(?<![A-Za-z0-9_.@\\/])@(${NAME})`
+const AT = `@(${NAME})`, NOT_BEFORE_AT = 'A-Za-z0-9_.@\\/'
 const NAMED = services.filter(s => s.page)
-const wordRe = words => `(?<![\\p{L}0-9_.@\\/\\-])(${words.filter(Boolean).join('|')})ش?(?!\\p{L})`
+const wordRe = words => `(${words.filter(Boolean).join('|')})ش?(?!\\p{L})`, NOT_BEFORE_WORD = '\\p{L}0-9_.@\\/\\-'
 const SERVICE_WORD = wordRe(NAMED.map(s => s.words))
-const SERVICE_FIRST = new RegExp(`${SERVICE_WORD}(?:\\s*(?:آیدی|ایدی|پیج|کانال|id))?\\s*[:：]?\\s*${AT}`, 'giu')
-const NAME_FIRST = new RegExp(`${AT}(?![A-Za-z0-9_])\\s*(?:\\(|،|,|-)?\\s*(?:تو|توی|در)?\\s*${SERVICE_WORD}\\)?`, 'giu')
-const SERVICE_COLON = new RegExp(`${wordRe(NAMED.map(s => s.strong))}\\s*[:：]\\s*(${NAME})\\s*$`, 'giu')
-const ANY_WORD = new RegExp(SERVICE_WORD, 'iu')
-const LONE = new RegExp(AT, 'g')
+const SERVICE_FIRST = new After(`${SERVICE_WORD}(?:\\s*(?:آیدی|ایدی|پیج|کانال|id))?\\s*[:：]?\\s*${AT}`, 'iu', NOT_BEFORE_WORD, m => !/[A-Za-z0-9_.@\/]$/iu.test(m[0].slice(0, m[0].indexOf('@'))))
+// Between the name and the service stands at least a space, a comma or a bracket, also after a "-" and after "in".
+const IN = '(?:تو|توی|در)\\s+', PAUSE = '(?:\\s+(?:[(،,]\\s*|-\\s+)?|[(،,]\\s*|-\\s+)'
+const NAME_FIRST = new After(`${AT}(?![A-Za-z0-9_])(?:${PAUSE}(?:${IN})?|${IN})${SERVICE_WORD}\\)?`, 'iu', NOT_BEFORE_AT)
+const SERVICE_COLON = new After(`${wordRe(NAMED.map(s => s.strong))}\\s*[:：]\\s*(${NAME})\\s*$`, 'iu', NOT_BEFORE_WORD)
+const ANY_WORD = new After(SERVICE_WORD, 'iu', NOT_BEFORE_WORD)
+const LONE = new After(AT, '', NOT_BEFORE_AT)
 
 const labelOf = l => (l.name ? `\u2066@${l.name}\u2069` : l.url.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''))
 const link = (url, from, to, isMap, service, name) => {
@@ -453,7 +487,7 @@ function scanWeb(text) {
     return blanks(m[0])
   })
   eachLine((line, start) => {
-    const at = line.search(new RegExp(AT)), word = line.search(ANY_WORD)
+    const at = line.search(LONE), word = line.search(ANY_WORD)
     const order = [[SERVICE_FIRST, 1, 2], [NAME_FIRST, 2, 1]]
     if ((at < 0 ? Infinity : at) < (word < 0 ? Infinity : word)) order.reverse()
     for (const [re, w, n] of order) line = take(line, start, re, w, n)
@@ -466,9 +500,9 @@ function scanWeb(text) {
 /* ---- addresses ---- */
 
 const STREET = '(?:خیابان|خیابون|خ\\.|کوچه|بلوار|میدان|میدون|بزرگراه|اتوبان|جاده|بن‌بست|بن بست|شهرک)(?!\\p{L})'
-const STREET_WORD = new RegExp(`(?<!\\p{L})(?:${STREET}|(?:پلاک|نبش)(?!\\p{L}))`, 'gu')
+const STREET_WORD = new After(`(?:${STREET}|(?:پلاک|نبش)(?!\\p{L}))`, 'u', '\\p{L}')
 const TAGGED = /^\s*(?:آدرس|نشانی|address)\s*[:：]\s*\S/i
-const NUMBERED = /(?<!\p{L})پلاک(?!\p{L}).*[0-9]/u
+const NUMBERED = new After('پلاک(?!\\p{L}).*[0-9]', 'u', '\\p{L}')
 const AFTER_COMMA = new RegExp(`[،,]\\s*${STREET}\\s*\\p{L}`, 'u')
 const ONLY_STREET = new RegExp(`^\\s*${STREET}\\s*\\p{L}+(?:\\s+\\p{L}+)?\\s*$`, 'u')
 const CITY = /^\s*(?:استان |شهر )?(?:تهران|کرج|مشهد|اصفهان|شیراز|تبریز|قم|اهواز|کرمانشاه|ارومیه|رشت|زاهدان|همدان|کرمان|یزد|اردبیل|بندرعباس|اراک|قزوین|زنجان|گرگان|ساری|بابل|آمل|سنندج|خرم.?آباد|بوشهر|بیرجند|بجنورد|ایلام|شهرکرد|یاسوج|سمنان|کاشان|قشم|کیش|پردیس|ورامین|شهریار|اسلامشهر|لواسان|دماوند)(?!\p{L})/u
@@ -476,7 +510,7 @@ const CITY = /^\s*(?:استان |شهر )?(?:تهران|کرج|مشهد|اصفه
 function findAddress(text) {
   for (const [i, original] of text.split('\n').entries()) {
     const line = latinDigits(original), tag = TAGGED.exec(line), words = [...line.matchAll(STREET_WORD)]
-    if (!(tag || words.length > 1 || NUMBERED.test(line) || AFTER_COMMA.test(line) || ONLY_STREET.test(line))) continue
+    if (!(tag || words.length > 1 || line.search(NUMBERED) >= 0 || AFTER_COMMA.test(line) || ONLY_STREET.test(line))) continue
     const from = tag ? tag.index + tag[0].length - 1 : i > 0 || !words.length || CITY.test(line) ? 0 : words[0].index
     const rest = original.slice(from), clean = without(rest, [...scanPhones(rest), ...scanAccounts(rest), ...scanWeb(rest).links])
     if (clean) return clean
@@ -1163,10 +1197,13 @@ const MARK = { kazieh: 'sync' }
 /** [status] is 0 when Google was not reached. 401 means that the hour of access is over. */
 class DriveError extends Error { constructor(status, reason) { super(`Drive ${status} ${reason}`); this.status = status; this.reason = reason } }
 
+/** AbortSignal.timeout, which Safari has only since 16. */
+const within = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal }
+
 async function ask(token, url, options = {}, ms = 45_000) {
   let r
   try {
-    r = await fetch(url, { cache: 'no-store', ...options, signal: AbortSignal.timeout(ms), headers: { ...options.headers, Authorization: 'Bearer ' + token } })
+    r = await fetch(url, { cache: 'no-store', ...options, signal: within(ms), headers: { ...options.headers, Authorization: 'Bearer ' + token } })
   } catch (e) { throw new DriveError(0, e.name) }
   if (r.ok) return r
   const body = await r.text()
