@@ -31,7 +31,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-wi
 #groups button[aria-pressed=true]{background:var(--b);color:var(--i)}#groups button[aria-pressed=true] small{color:inherit}
 .Contact{--b:var(--Contact-b);--i:var(--Contact-i)}.Money{--b:var(--Money-b);--i:var(--Money-i)}.Dates{--b:var(--Dates-b);--i:var(--Dates-i)}.Notes{--b:var(--Notes-b);--i:var(--Notes-i)}
 #tags,.chips{display:flex;flex-wrap:wrap;gap:8px}#tags:not(:empty){margin-top:10px}#tags button,.chips button{border-radius:99px;padding:0 14px;min-height:36px;background:var(--card);color:var(--soft)}.chips button{background:var(--field)}#tags [aria-pressed=true],.chips [aria-pressed=true]{background:var(--fill);color:#fff}
-#title{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin:14px 0 6px}
+.sub{background:none!important;box-shadow:none!important;padding:10px 0 0;min-height:0}.phone .sub h2{font-size:16px}#title{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin:14px 0 6px}
 #list{display:grid;gap:10px}.card{display:flex;align-items:center;background:var(--card);border-radius:18px;box-shadow:var(--lift);padding-inline-end:8px}.card.on,.card.here{outline:2px solid var(--pen)}
 .open{display:flex;align-items:center;gap:12px;flex:1;border-radius:inherit}.card .open{padding:13px 14px}.words{display:grid;flex:1}.words b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:right}.card small{display:flex;flex-wrap:wrap;gap:0 14px}.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag::before{content:"#"}
 .sign{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--b);color:var(--i);flex:none}.sign.small{width:34px;height:34px;border-radius:11px}.sign.small svg{width:18px;height:18px}
@@ -680,6 +680,17 @@ const PAY_WORD = /(?:^|[^\p{L}])(?:پرداخت(?!\s*(?:شد|کردم|کردیم
 const AMOUNT = /((?:[0-9]+(?:\.[0-9]+)?\s*(?:میلیارد|میلیون|هزار)\s*(?:و\s*)?)*)([0-9]+)?\s*(تومان|تومن|ریال)?/g
 const UNIT = { میلیارد: 1e9, میلیون: 1e6, هزار: 1e3 }
 
+/** These say less by themselves: "اجاره ماشین ۰۹۱۲…" is a contact, and so is "کارت علی برای واریز ۶۰۳۷…". */
+const RENT = /(?:^|[^\p{L}])اجاره(?=ی?(?:$|[^\p{L}]))/u, PAY_IN = /(?:^|[^\p{L}])واریز(?!\s*(?:شد|کردم|کردیم))(?=ی?(?:$|[^\p{L}]))/u
+/** Whether the words speak of money to pay. [bank]: they hold a bank number. [day]: when they were written. The samples in compare/pay.json are shared with the Android app. */
+function isPayText(text, bank, day) {
+  const f = fold(text)
+  if (PAY_WORD.test(f) || !bank && PAY_IN.test(f)) return true
+  if (!RENT.test(f) && !PAY_IN.test(f)) return false
+  if (amountIn(text)) return true
+  const p = planIn(text, 'Other', day)
+  return p.monthly || p.first !== null && !MEETING.test(f) && hoursIn(f).start === null
+}
 const kindIn = (text, linked) => { const f = fold(text); return f.includes('قسط') || f.includes('اقساط') ? 'Loan' : f.includes('بده') ? 'Debt' : linked || /انلاین|اینترنتی/.test(f) ? 'Online' : 'Other' }
 /** The first amount of money in the text, in toman, or 0. */
 function amountIn(text) {
@@ -797,14 +808,16 @@ function view(card) {
   let v = seen.get(card)
   if (v) return v
   const r = read(card.text), f = fold(card.text), due = readDue(card.due), given = readPay(card.pay)
-  const pay = given ?? (card.pay !== '-' && PAY_WORD.test(f) ? { kind: kindIn(card.text, r.links.some(l => !l.isMap)), amount: amountIn(card.text), monthly: false, count: 0, remind: null, ring: true, since: 0, snooze: 0, paid: {} } : null)
+  const pay = given ?? (card.pay !== '-' && isPayText(card.text, r.accounts.length > 0, dayOf(card.at)) ? { kind: kindIn(card.text, r.links.some(l => !l.isMap)), amount: amountIn(card.text), monthly: false, count: 0, remind: null, ring: true, since: 0, snooze: 0, paid: {} } : null)
   const payDays = !pay ? [] : due.day === null ? [null] : !pay.monthly ? [due.day] : monthly(due.day, pay.count || 120 + Math.max(0, div((dayOf(Date.now()) - due.day) / 30)))
   const unpaid = payDays.findIndex((_, i) => !(i in pay.paid)), remind = readRemind(card.remind), groups = card.groups ?? []
+  // An appointment is done for its day. When that moves, on any device, it is open again.
+  const once = remind && !remind.days.length ? remind.from : null, doneFor = pay || due.day === null && once === null ? null : Math.max(due.day ?? 0, once ?? 0)
   const more = [...new Set([...r.links.filter(l => l.service).map(l => l.service.find), ...r.accounts.map(a => `${{ Card: 'کارت بانکی', Sheba: 'شبا', Account: 'حساب' }[a.kind]} بانک ${a.bank ?? ''}`), ...groups])]
   const folded = fold([card.text, due.place, ...more].join(' '))
   const isContact = r.phones.length > 0 || r.accounts.length > 0 || r.address !== null || r.handles.length > 0 || r.links.some(l => l.isMap || PEOPLE.has(l.service?.id) && r.hasWords)
   v = {
-    ...r, card, text: card.text, id: card.id, at: card.at, groups, due, pay, given: !!given, payDays, unpaid, remind, folded, foldedTight: folded.replaceAll(' ', ''), foldedDigits: folded.replace(/[^0-9]/g, ''), isContact, deleted: card.deleted ?? null,
+    ...r, card, text: card.text, id: card.id, at: card.at, groups, due, pay, given: !!given, payDays, unpaid, remind, folded, foldedTight: folded.replaceAll(' ', ''), foldedDigits: folded.replace(/[^0-9]/g, ''), isContact, deleted: card.deleted ?? null, doneFor, done: doneFor !== null && card.done === doneFor, pin: card.pin || 0,
     sign: pay ? 'Money' : remind || due.day !== null && (due.start !== null || due.place || MEETING.test(f)) ? 'Dates' : isContact ? 'Contact' : 'Notes',
     span: due.start === null ? null : clock(due.start) + (due.end !== null ? ' تا ' + clock(due.end) : ''),
   }
@@ -815,13 +828,15 @@ function view(card) {
 }
 const isPaid = (v, i) => !!v.pay && i in v.pay.paid
 const isLate = (v, today) => !!v.pay && !v.allPaid && v.dueNow !== null && v.dueNow < today
+/** The next time a card's own reminder rings. A weekly one goes on after the day is done. */
+const nextRing = (v, after) => (v.remind && !(v.done && !v.remind.days.length) ? nextRemind(v.remind, after) : null)
 /** The next day the user has something to do with this card, also a missed payment's; null when there is none left. */
 function nextDay(v, today, now) {
   if (v.pay) return v.allPaid ? null : v.dueNow
-  const ring = v.remind && nextRemind(v.remind, now), all = [v.due.day !== null && v.due.day >= today ? v.due.day : null, ring ? dayOf(ring) : null].filter(x => x !== null)
+  const ring = nextRing(v, now), all = [v.due.day !== null && !v.done && v.due.day >= today ? v.due.day : null, ring ? dayOf(ring) : null].filter(x => x !== null)
   return all.length ? Math.min(...all) : null
 }
-const isOver = (v, today, now) => (v.pay ? v.allPaid : v.due.day !== null && nextDay(v, today, now) === null)
+const isOver = (v, today, now) => (v.pay ? v.allPaid : (v.due.day !== null || v.done) && nextDay(v, today, now) === null)
 const isNear = (v, today, now) => { const d = nextDay(v, today, now); return d !== null && d <= today + 3 }
 const isPlain = (v, today, now) => !isOver(v, today, now) && nextDay(v, today, now) === null
 const isIn = (v, g, today, now) => ({
@@ -836,10 +851,10 @@ function diary(views, first, last) {
   for (const v of views) {
     if (v.deleted !== null) continue
     const days = v.pay ? v.payDays : [v.due.day]
-    days.forEach((d, i) => { if (d !== null && d >= first && d <= last) add(d, { v, start: v.due.start, index: i, bell: false, paid: isPaid(v, i) }) })
+    days.forEach((d, i) => { if (d !== null && d >= first && d <= last) add(d, { v, start: v.due.start, index: i, bell: false, paid: v.pay ? isPaid(v, i) : v.done }) })
     const r = v.remind
     if (r) for (let d = Math.max(first, r.from); d <= last; d++) {
-      if (!days.includes(d) && (r.days.length ? r.days.includes(weekday(d)) && (r.to === null || d <= r.to) : d === r.from)) add(d, { v, start: r.at, index: 0, bell: true, paid: false })
+      if (!days.includes(d) && (r.days.length ? r.days.includes(weekday(d)) && (r.to === null || d <= r.to) : d === r.from)) add(d, { v, start: r.at, index: 0, bell: true, paid: v.done && !r.days.length })
       if (!r.days.length) break
     }
   }
@@ -903,7 +918,7 @@ function blocks(entries) {
   return all
 }
 
-return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, nextPayRing, describeRemind, kindIn, amountIn, toman, dayIn, hoursIn, planIn, view, isPaid, isLate, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
+return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, nextPayRing, describeRemind, isPayText, kindIn, amountIn, toman, dayIn, hoursIn, planIn, view, isPaid, isLate, nextRing, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
 })()
 /* ==== follow.js ==== */
 const follow_js = (() => {
@@ -984,15 +999,19 @@ const whenOf = (v, today, now) => {
   const own = d === v.due.day || v.pay
   return P.dateLabel(d, today) + (own ? (v.span ? '، ' + v.span : '') : v.remind ? '، ' + P.clock(v.remind.at) : '')
 }
-const tickB = (v, i, on) => `<button class="tick" role="checkbox" aria-checked="${on}" data-a="tick" data-v="${esc(v.id)}" data-i="${i}" aria-label="پرداخت شد: ${esc(heading(v))}">${icon('ok')}</button>`
+const tickB = (v, i, on) => `<button class="tick" role="checkbox" aria-checked="${on}" data-a="tick" data-v="${esc(v.id)}" data-i="${i}" aria-label="${v.pay ? 'پرداخت' : 'انجام'} شد: ${esc(heading(v))}">${icon('ok')}</button>`
+/** The tick of one entry of the diary. A weekly reminder is never over, so it has none. */
+const entryTick = e => ((e.bell ? !e.v.pay && !e.v.remind.days.length : e.v.pay || e.v.doneFor !== null) ? tickB(e.v, e.index, e.paid) : '')
+/** The tick of what comes next. */
+const nextTick = v => (v.pay ? v.unpaid >= 0 : v.doneFor !== null && !v.done) ? tickB(v, Math.max(0, v.unpaid), false) : ''
 
-return { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB }
+return { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB, entryTick, nextTick }
 })()
 /* ==== phone.js ==== */
 const phone_js = (() => {
 const { ICONS } = icons_js
 const { persianDigits, prettyPhone, accountWord } = read_js
-const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB } = bits_js
+const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB, entryTick, nextTick } = bits_js
 const P = plan_js
 /* The narrow layout, drawn like the Android app (Screens.kt, DiaryPage.kt). Only makes HTML; ui.js decides what is shown. */
 
@@ -1027,9 +1046,9 @@ function phoneCard(v, today, now, touch, twin) {
   const p = v.pay, i = p && (v.unpaid < 0 ? v.payDays.length - 1 : v.unpaid), when = P.isLate(v, today) ? `${P.dateLabel(v.dueNow, today)}، ${late}` : whenOf(v, today, now)
   const reach = reachRows(v, touch)
   const rest = [
-    p ? `<div class="reach"><span class="words">${p.amount ? `<b class="sum">${P.toman(p.amount)}</b>` : ''}<small class="${P.isLate(v, today) ? 'late' : ''}">${payName(p, i)}، ${v.allPaid ? 'پرداخت شد' : when || 'بدون روز'}</small></span>${v.unpaid >= 0 ? tickB(v, i, false) : ''}</div>` : v.due.day !== null ? lead('cal', P.dateLabel(v.due.day, today) + (v.span ? '، ساعت ' + v.span : ''), 'date') : '',
+    p ? `<div class="reach"><span class="words">${p.amount ? `<b class="sum">${P.toman(p.amount)}</b>` : ''}<small class="${P.isLate(v, today) ? 'late' : ''}">${payName(p, i)}، ${v.allPaid ? 'پرداخت شد' : when || 'بدون روز'}</small></span>${v.unpaid >= 0 ? tickB(v, i, false) : ''}</div>` : v.due.day !== null ? `<div class="reach">${lead('cal', P.dateLabel(v.due.day, today) + (v.span ? '، ساعت ' + v.span : '') + (v.done ? '، انجام شد' : ''), 'date words')}${tickB(v, 0, v.done)}</div>` : '',
     v.due.place ? lead('pin', esc(v.due.place)) : '',
-    v.remind && P.nextRemind(v.remind, now) ? lead('bell', P.describeRemind(v.remind, today), 'ring') : '',
+    P.nextRing(v, now) ? lead('bell', P.describeRemind(v.remind, today), 'ring') : '',
     v.groups.length ? lead('group', v.groups.map(esc).join('، ')) : '', twin ? lead('copy', 'دو نسخه داره', 'late') : '',
     v.unnamed ? lead('plus', 'افزودن توضیح', 'ring') : '',
   ].join('')
@@ -1040,7 +1059,7 @@ function phoneCard(v, today, now, touch, twin) {
 /** What comes up next: three at most, one line each. */
 function nearStrip(near, today, now) {
   if (!near.length) return ''
-  return `<div class="nhead"><h2>نزدیک‌ها</h2>${near.length > 3 ? `<button class="text" data-a="turn">${persianDigits(near.length - 3)} مورد دیگه</button>` : ''}</div><ul>${near.slice(0, 3).map(v => `<li><button class="open" data-a="open" data-v="${esc(v.id)}">${sign(v.sign, 'tiny')}<b>${esc(heading(v))}</b><small class="${P.isLate(v, today) ? 'late' : ''}">${P.isLate(v, today) ? late : esc(whenOf(v, today, now))}</small></button>${v.pay && v.unpaid >= 0 ? tickB(v, v.unpaid, false) : ''}</li>`).join('')}</ul>`
+  return `<div class="nhead"><h2>نزدیک‌ها</h2>${near.length > 3 ? `<button class="text" data-a="turn">${persianDigits(near.length - 3)} مورد دیگه</button>` : ''}</div><ul>${near.slice(0, 3).map(v => `<li><button class="open" data-a="open" data-v="${esc(v.id)}">${sign(v.sign, 'tiny')}<b>${esc(heading(v))}</b><small class="${P.isLate(v, today) ? 'late' : ''}">${P.isLate(v, today) ? late : esc(whenOf(v, today, now))}</small></button>${nextTick(v)}</li>`).join('')}</ul>`
 }
 
 /* ---- the diary ---- */
@@ -1049,7 +1068,7 @@ function nearStrip(near, today, now) {
 function entryRow(e, time = true) {
   const v = e.v, pay = !e.bell && v.pay
   const more = [pay?.monthly ? payName(pay, e.index) : '', pay?.amount ? P.toman(pay.amount) : '', !e.bell && v.due.end !== null ? 'تا ' + P.clock(v.due.end) : '', e.bell ? '' : v.due.place].filter(Boolean).map(esc).join('، ')
-  return `<div class="entry ${e.paid ? 'paid' : ''}"><button class="${v.sign}" data-a="open" data-v="${esc(v.id)}">${icon(e.bell ? 'bell' : SIGNS[v.sign][1])}<span class="words"><b>${esc(heading(v))}</b>${more ? `<small>${more}</small>` : ''}</span>${time && e.start !== null ? `<small>${P.clock(e.start)}</small>` : ''}</button>${pay ? tickB(v, e.index, e.paid) : ''}</div>`
+  return `<div class="entry ${e.paid ? 'paid' : ''}"><button class="${v.sign}" data-a="open" data-v="${esc(v.id)}">${icon(e.bell ? 'bell' : SIGNS[v.sign][1])}<span class="words"><b>${esc(heading(v))}</b>${more ? `<small>${more}</small>` : ''}</span>${time && e.start !== null ? `<small>${P.clock(e.start)}</small>` : ''}</button>${entryTick(e)}</div>`
 }
 const RINGS = `<div class="rings" aria-hidden="true">${'<i></i>'.repeat(6)}<b></b>${'<i></i>'.repeat(6)}</div>`
 const paper = (body, rings = true) => `<section class="paper ${rings ? 'ringed' : ''}">${rings ? RINGS : ''}${body}</section>`
@@ -1134,7 +1153,7 @@ function due(views, last, now) {
   const out = []
   for (const v of views) {
     if (v.deleted !== null) continue
-    const own = v.remind && P.nextRemind(v.remind, last), pay = P.nextPayRing(v, last)
+    const own = P.nextRing(v, last), pay = P.nextPayRing(v, last)
     if (own && own <= now) out.push([v, own, false]); else if (pay && pay <= now) out.push([v, pay, true])
   }
   return out
@@ -1484,14 +1503,14 @@ class Store {
   /** As on Android: adds the cards that are missing or in the trash and leaves the others alone. */
   async bringIn(cards) {
     const now = Date.now(), fresh = cards.filter(c => c && typeof c.id === 'string' && typeof c.text === 'string' && c.text.trim() && (this.get(c.id)?.deleted ?? 1))
-      .map(c => ({ id: c.id, text: c.text, at: Number(c.at) || now, ...(Array.isArray(c.groups) && c.groups.length ? { groups: c.groups.map(String) } : {}), ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => typeof c[k] === 'string' && c[k]).map(k => [k, c[k]])) }))
+      .map(c => ({ id: c.id, text: c.text, at: Number(c.at) || now, ...(Array.isArray(c.groups) && c.groups.length ? { groups: c.groups.map(String) } : {}), ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => typeof c[k] === 'string' && c[k]).map(k => [k, c[k]])), ...Object.fromEntries(['done', 'pin'].filter(k => Number.isSafeInteger(c[k]) && c[k] > 0).map(k => [k, c[k]])) }))
     await this.#write(fresh)
     return fresh.length
   }
   /** The cards as they stand in a backup file of the Android app. The trash is left out, as there. */
   forBackup() {
     return [...this.cards.values()].filter(c => !c.deleted).sort((a, b) => a.at - b.at)
-      .map(c => ({ id: c.id, text: c.text, at: c.at, groups: c.groups ?? [], ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => c[k]).map(k => [k, c[k]])) }))
+      .map(c => ({ id: c.id, text: c.text, at: c.at, groups: c.groups ?? [], ...Object.fromEntries(['remind', 'due', 'pay', 'done', 'pin'].filter(k => c[k]).map(k => [k, c[k]])) }))
   }
   async about(key) {
     if (!this.#db) return undefined
@@ -1740,7 +1759,7 @@ const merge_js = (() => {
  * Every device writes only its own file and reads the others', so no device can overwrite another's work.
  */
 
-const EMPTY = { text: '', groups: [], remind: '', due: '', pay: '', deleted: null, gone: false }
+const EMPTY = { text: '', groups: [], remind: '', due: '', pay: '', deleted: null, gone: false, done: 0, pin: 0 }
 /** On a conflict these are settled without a second card. */
 const settled = {
   groups: (a, b) => [...new Set([...a, ...b])].sort(),
@@ -1748,7 +1767,16 @@ const settled = {
   deleted: (a, b) => (a === null || b === null ? null : Math.max(a, b)),
   // A card that one device still wants is not wiped.
   gone: () => false,
+  // Not done and not pinned win: better one reminder too many.
+  done: Math.min, pin: Math.min,
 }
+/** A version from before "done" and "pin" blanks them with a newer clock, because it does not know them. Such an entry says nothing and is left out. */
+const LATER = ['done', 'pin']
+function known(item) {
+  if (LATER.every(n => !item.f[n] || typeof item.f[n][0] === 'number')) return item
+  return { ...item, f: Object.fromEntries(Object.entries(item.f).filter(([n, [v]]) => !LATER.includes(n) || typeof v === 'number')) }
+}
+const allKnown = state => Object.fromEntries(Object.entries(state).map(([id, item]) => [id, known(item)]))
 /** A payment that is ticked on one device and unticked on the other is unpaid: better one reminder too many than a missed payment. */
 const settlePaid = (a, b) => (a === null || b === null ? null : Math.min(a, b))
 const isPaid = name => name.startsWith('paid.')
@@ -1811,7 +1839,7 @@ function fieldsOf(card) {
   const pay = without(card.pay, [...PAY_LOCAL, 8])
   const out = {
     text: card.text, groups: [...(card.groups ?? [])].sort(), remind: without(evenRemind(card.remind), REMIND_LOCAL),
-    due: evenDue(card.due), pay, deleted: card.deleted ?? null, gone: false,
+    due: evenDue(card.due), pay, deleted: card.deleted ?? null, gone: false, done: card.done || 0, pin: card.pin || 0,
   }
   for (const [n, at] of paidOf(card.pay)) out['paid.' + n] = at
   return out
@@ -1824,6 +1852,7 @@ function cardOf(id, item, old, now) {
   if (get('due')) card.due = get('due')
   const deleted = deletedAt(item)
   if (deleted !== null) card.deleted = deleted
+  for (const n of LATER) if (get(n)) card[n] = get(n)
   // A reminder or payment that came from elsewhere starts counting now, so it does not ring for the past.
   const local = (shared, mine, places) => {
     if (!shared || shared === '-') return shared
@@ -1850,8 +1879,8 @@ function cardOf(id, item, old, now) {
  * 1. Notes in the state what the user of this device changed since the last sync.
  * A card that is missing here counts as wiped only if it was in the trash. Otherwise this device lost it, and gets it back.
  */
-function absorb(state, cards, device) {
-  const next = { ...state }, here = new Set()
+function absorb(before, cards, device) {
+  const state = allKnown(before), next = { ...state }, here = new Set()
   const stamp = (item, changes) => {
     const clock = clockOf(item)
     clock[device] = (clock[device] ?? 0) + 1
@@ -1862,16 +1891,18 @@ function absorb(state, cards, device) {
   for (const card of cards) {
     here.add(card.id)
     const item = next[card.id] ?? { at: card.at, f: {} }
+    // A blank that was left out may have hidden a delete from this device, and then its user did not undo it.
+    const was = before[card.id] ?? item
     const now = fieldsOf(card), changes = {}
     for (const name of new Set([...Object.keys(now), ...Object.keys(item.f)])) {
-      const before = name === 'deleted' ? deletedAt(item) : name === 'gone' ? isGone(item) : valueOf(item, name)
+      const had = name === 'deleted' ? deletedAt(was) : name === 'gone' ? isGone(was) : valueOf(item, name)
       const value = name in now ? now[name] : blank(name)
-      if (!same(before, value)) changes[name] = value
+      if (!same(had, value)) changes[name] = value
     }
     if (Object.keys(changes).length) next[card.id] = stamp(item, changes)
   }
   for (const [id, item] of Object.entries(state)) {
-    if (here.has(id) || isGone(item) || deletedAt(item) === null) continue
+    if (here.has(id) || isGone(item) || deletedAt(before[id]) === null) continue
     // Only the mark is kept, not the words.
     const wiped = stamp({ at: item.at, f: {} }, { gone: true })
     wiped.f.gone[1] = join(clockOf(item), { [device]: (clockOf(item)[device] ?? 0) + 1 })
@@ -1909,8 +1940,8 @@ function mergeItem(id, a, b) {
 }
 
 /** 2. Brings another device's state in. The order of devices does not matter, and doing it twice changes nothing. */
-function merge(mine, theirs) {
-  const out = { ...mine }
+function merge(mine, other) {
+  const out = allKnown(mine), theirs = allKnown(other)
   const add = (id, item) => {
     if (!out[id]) { out[id] = item; return }
     const m = mergeItem(id, out[id], item)
@@ -1945,7 +1976,7 @@ const { newCode, readCode, makeKey, lockState, openState, peek, WrongKey } = cry
  */
 
 const NEW_FILE = 60_000 // Drive's list can lag behind a file that was just made.
-const KNOWN = ['id', 'text', 'at', 'groups', 'remind', 'due', 'pay', 'deleted']
+const KNOWN = ['id', 'text', 'at', 'groups', 'remind', 'due', 'pay', 'deleted', 'done', 'pin']
 const flat = card => JSON.stringify(KNOWN.map(k => (k === 'groups' ? [...(card.groups ?? [])].sort() : card[k] ?? null)))
 async function mark(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('') }
 
@@ -2117,7 +2148,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.14.4'
+const VERSION = '0.15.0'
 
 return { CLIENT, VERSION }
 })()
@@ -2151,7 +2182,7 @@ const ui_js = (() => {
 const { ICONS } = icons_js
 const { latinDigits, persianDigits, prettyPhone, accountWord, fold, without } = read_js
 const { tie, follow, written, gone, newDay, ticks } = follow_js
-const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf: whenIs } = bits_js
+const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf: whenIs, entryTick, nextTick } = bits_js
 const { Store } = store_js
 const { openBackup, writeBackup, WrongKey } = crypt_js
 const { samples } = samples_js
@@ -2208,6 +2239,11 @@ function row(v, i) {
   return `<li class="card ${v.id === at.open ? 'on' : ''} ${i === at.row && $('box').value.trim() ? 'here' : ''}"><button class="open" data-a="open" data-v="${esc(v.id)}">${face}<span class="words"><b>${esc(heading(v))}</b>${bits ? `<small>${bits}</small>` : v.body ? `<small><span class="clip">${esc(v.body.replaceAll('\n', '، '))}</span></small>` : ''}</span></button>${copy}</li>`
 }
 
+/** What the user put on top, the latest first. */
+const pinned = all => all.filter(v => v.pin).sort((a, b) => b.pin - a.pin)
+/** The rows, with a title between the pinned cards and the latest ones. */
+const rows = (l, draw, split) => l.slice(0, at.limit).map((v, i) => (split && i && !v.pin && l[i - 1].pin ? '<li class="sub"><h2>کارت‌های تازه</h2></li>' : '') + draw(v, i)).join('')
+
 function shown() {
   const q = $('box').value, all = live()
   // On the phone a search or a filter looks through everything.
@@ -2215,27 +2251,29 @@ function shown() {
   let l = all.filter(v => (!at.tag || (at.tag === REMINDING ? v.remind : v.groups.includes(at.tag))) && (at.aim !== null || P.matches(q, v, today)))
   if (group === 'Near') l = l.filter(v => P.isNear(v, today, now)); else if (group) l = l.filter(v => P.isIn(v, group, today, now))
   else if (!q.trim() && !at.tag) l = l.filter(v => P.isPlain(v, today, now))
+  if (!group && !q.trim() && !at.tag) return [...pinned(all), ...l.filter(v => !v.pin).sort((a, b) => b.at - a.at)]
   return l.sort(['Money', 'Dates', 'Near'].includes(group) ? P.soonest(today, now) : (a, b) => b.at - a.at)
 }
 
 function drawList() {
   const all = live(), l = shown(), q = at.aim === null && $('box').value.trim()
   at.row = Math.max(0, Math.min(at.row, l.length - 1))
-  if (phone()) return drawPhoneList(all, l, q)
+  const split = !q && !at.group && !at.tag, latest = split && l[0]?.pin ? 'سنجاق‌شده‌ها' : 'کارت‌های تازه'
+  if (phone()) return drawPhoneList(all, l, q, latest)
   $('groups').innerHTML = Object.entries(SIGNS).map(([g, [name, ic]]) => `<button data-a="group" data-v="${g}" class="${g}" aria-pressed="${at.group === g}">${icon(ic)}${name}<small>${fa(all.filter(v => P.isIn(v, g, today, now)).length)}</small></button>`).join('')
   const tags = [...new Set(all.flatMap(v => v.groups))].sort((a, b) => a.localeCompare(b, 'fa'))
   $('tags').innerHTML = tags.map(t => `<button data-a="tag" data-v="${esc(t)}" aria-pressed="${at.tag === t}">${esc(t)}</button>`).join('')
   const name = SIGNS[at.group]?.[0] ?? EXTRA[at.group]
-  $('title').innerHTML = `<h2>${q ? `${fa(l.length)} کارت پیدا شد` : name ?? (at.tag ? `گروه ${esc(at.tag)}` : 'کارت‌های تازه')}</h2>${at.group || at.tag ? '<button class="text" data-a="all">همه‌ی کارت‌ها</button>' : ''}`
+  $('title').innerHTML = `<h2>${q ? `${fa(l.length)} کارت پیدا شد` : name ?? (at.tag ? `گروه ${esc(at.tag)}` : latest)}</h2>${at.group || at.tag ? '<button class="text" data-a="all">همه‌ی کارت‌ها</button>' : ''}`
   const none = q ? 'کارتی با این نوشته نداری.' : at.group ? EMPTY[at.group] : at.tag ? 'کارت تازه‌ای تو این گروه نیست.' : all.length ? 'همه‌ی کارت‌هات تاریخ دارن. تو نزدیک‌ها و سررسید می‌بینیشون.' : 'هنوز چیزی ننوشتی. شماره یا یادداشت، هرچی به ذهنت رسید بالا بنویس.'
-  $('list').innerHTML = l.slice(0, at.limit).map(row).join('') || `<li class="none">${none}</li>`
+  $('list').innerHTML = rows(l, row, split) || `<li class="none">${none}</li>`
   const done = all.filter(v => P.isOver(v, today, now)).length
   $('foot').innerHTML = (l.length > at.limit ? `<button class="text" data-a="more">${fa(l.length - at.limit)} کارت دیگه</button>` : '') + (done && !at.group && !q ? `<button class="text" data-a="group" data-v="Done">${icon('ok')}انجام‌شده‌ها (${fa(done)})</button>` : '')
   drawHint(l)
 }
 
 /** As on the first page of the Android app: whoever searches or filters gets one plain list, else the groups, what is near and the latest cards. */
-function drawPhoneList(all, l, q) {
+function drawPhoneList(all, l, q, latest) {
   const tags = [...new Set(all.flatMap(v => v.groups))].sort((a, b) => a.localeCompare(b, 'fa')), over = all.filter(v => P.isOver(v, today, now)).length, free = !q && !at.tag, name = SIGNS[at.group]?.[0] ?? EXTRA[at.group]
   if (all.some(v => v.remind)) tags.unshift(REMINDING)
   const word = t => (t === REMINDING ? 'یادآوری‌دار' : esc(t))
@@ -2246,9 +2284,9 @@ function drawPhoneList(all, l, q) {
   $('groups').hidden = !free || !all.length
   $('groups').innerHTML = Object.entries(SIGNS).map(([g, [n, ic]]) => `<button data-a="group" data-v="${g}" class="${g}" aria-pressed="${at.group === g}" aria-label="${n}، ${fa(all.filter(v => P.isIn(v, g, today, now)).length)}">${icon(ic)}${n}</button>`).join('')
   $('strip').innerHTML = free && !at.group ? Phone.nearStrip(all.filter(v => P.isNear(v, today, now)).sort(P.soonest(today, now)), today, now) : ''
-  $('title').innerHTML = free && (l.length || name) ? `<h2>${name ? `${name} (${fa(l.length)})` : 'کارت‌های تازه'}</h2>` : ''
+  $('title').innerHTML = free && (l.length || name) ? `<h2>${name ? `${name} (${fa(l.length)})` : latest}</h2>` : ''
   const message = (b, t, more = '') => `<li class="message"><b>${b}</b><p>${t}</p>${more}</li>`
-  $('list').innerHTML = l.slice(0, at.limit).map(v => Phone.phoneCard(v, today, now, TOUCH, twinOf(v.id))).join('')
+  $('list').innerHTML = rows(l, v => Phone.phoneCard(v, today, now, TOUCH, twinOf(v.id)), free && !at.group)
     || (q ? message('چیزی پیدا نشد', 'یه کلمه‌ی دیگه، چند رقم از شماره، یا «هفته پیش» رو امتحان کن.', `<button class="soft" data-a="save">${icon('plus')}<span class="clip">ذخیره‌ی «${esc(q)}»</span></button>`)
       : !all.length ? message('هنوز چیزی ننوشتی', 'شماره یا یادداشت، هرچی به ذهنت رسید با دکمه‌ی آبی پایین بنویس.', sync.phase === 'off' && store.lasting ? '<button class="soft" data-a="settings">آوردن کارت‌ها از گوگل‌درایو</button>' : '')
       : name ? '<li class="none">فعلاً چیزی اینجا نیست.</li>' : '')
@@ -2290,7 +2328,7 @@ function month(chosen, action, entries) {
     <div class="month">${['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => `<small>${x}</small>`).join('')}${cells.join('')}</div>`
 }
 const entry = e => {
-  const v = e.v, tick = v.pay && !e.bell ? `<button class="tick" role="checkbox" aria-checked="${e.paid}" data-a="tick" data-v="${esc(v.id)}" data-i="${e.index}" aria-label="پرداخت شد: ${esc(heading(v))}">${icon('ok')}</button>` : ''
+  const v = e.v, tick = entryTick(e)
   const info = [e.bell ? 'یادآوری ' + P.clock(e.start) : v.span, v.pay?.monthly ? payName(v.pay, e.index) : '', v.pay?.amount ? P.toman(v.pay.amount) : '', v.due.place].filter(Boolean).map(esc).join('، ')
   return `<li class="${e.paid ? 'paid' : ''}"><button class="open" data-a="open" data-v="${esc(v.id)}">${sign(v.sign, 'small')}<span class="words"><b>${esc(heading(v))}</b>${info ? `<small>${info}</small>` : ''}</span></button>${tick}</li>`
 }
@@ -2298,7 +2336,7 @@ function drawSide() {
   const all = live(), near = all.filter(v => P.isNear(v, today, now)).sort(P.soonest(today, now)), last = P.monthAfter(at.month) - 1
   const d = P.diary(all, Math.min(at.month, at.day), Math.max(last, at.day)), here = d.get(at.day) ?? []
   $('near').innerHTML = `<h2>نزدیک‌ها</h2><ul class="lines">${near.slice(0, 5).map(v => {
-    const tick = v.pay && v.unpaid >= 0 ? `<button class="tick" role="checkbox" aria-checked="false" data-a="tick" data-v="${esc(v.id)}" data-i="${v.unpaid}" aria-label="پرداخت شد: ${esc(heading(v))}">${icon('ok')}</button>` : ''
+    const tick = nextTick(v)
     return `<li><button class="open" data-a="open" data-v="${esc(v.id)}">${sign(v.sign, 'small')}<span class="words"><b>${esc(heading(v))}</b><small class="${P.isLate(v, today) ? 'late' : ''}">${esc(whenOf(v))}${P.isLate(v, today) ? '، عقب افتاده' : ''}${v.pay?.amount ? '، ' + P.toman(v.pay.amount) : ''}</small></span></button>${tick}</li>`
   }).join('') || `<li class="none">${EMPTY.Near}</li>`}</ul>${near.length > 5 ? `<button class="text" data-a="group" data-v="Near">${fa(near.length - 5)} تای دیگه</button>` : ''}`
   $('diary').innerHTML = `<div class="dhead"><h2>سررسید</h2>${at.month !== P.monthStart(today) || at.day !== today ? '<button class="text" data-a="today">امروز</button>' : ''}</div>${month(at.day, 'day', d)}
@@ -2358,7 +2396,8 @@ function details(v) {
 
   const d = v.due
   // As in the app, a card that is only a number or a note is not buried in fields.
-  if (phone() && !at.more && d.day === null && !p && !v.remind && !v.groups.length) return out.join('') + `<button class="text" data-a="fields">${icon('plus')}بیشتر</button>`
+  const pin = `<button class="text" data-a="pin" aria-pressed="${!!v.pin}">${v.pin ? 'برداشتن سنجاق' : 'سنجاق کن بالای کارت‌ها'}</button>`
+  if (phone() && !at.more && d.day === null && !p && !v.remind && !v.groups.length) return out.join('') + pin + `<button class="text" data-a="fields">${icon('plus')}بیشتر</button>`
   out.push(part(p ? 'پرداخت' : 'سررسید', `
     ${p ? `<div class="fields"><label>چی<select id="f-kind">${Object.entries(P.PAY_KINDS).map(([k, n]) => `<option value="${k}" ${k === p.kind ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>مبلغ (تومان)<input id="f-amount" inputmode="numeric" value="${p.amount ? fa(p.amount) : ''}"></label>
       <label class="check"><input type="checkbox" id="f-monthly" ${p.monthly ? 'checked' : ''}>هر ماه</label>${p.monthly ? `<label>چند بار<input id="f-count" inputmode="numeric" value="${p.count ? fa(p.count) : ''}" placeholder="بی‌پایان"></label>` : ''}</div>` : ''}
@@ -2366,9 +2405,10 @@ function details(v) {
     ${at.pick ? `<div class="picker">${month(d.day, 'set-day')}${d.day !== null ? '<button class="text" data-a="no-day">برداشتن از سررسید</button>' : ''}</div>` : ''}
     ${d.day !== null && !p ? `<div class="fields"><label>از ساعت<input type="time" id="f-from" value="${hhmm(d.start)}"></label><label>تا ساعت<input type="time" id="f-to" value="${hhmm(d.end)}" ${d.start === null ? 'disabled' : ''}></label><label class="full">کجا<input id="f-place" value="${esc(d.place)}"></label></div>` : ''}
     ${v.remind ? `<p class="note">${icon('bell')}${Bell.isOn() ? 'یادآوری' : 'رو گوشی یادآوری می‌کنه'}: ${P.describeRemind(v.remind, today)}</p>` : ''}
-    ${p ? pays(v) : ''}
+    ${p ? pays(v) : ''}${v.doneFor !== null ? `<button class="soft wide" data-a="tick" data-v="${esc(v.id)}" aria-pressed="${v.done}">${icon('ok')}<span>${v.done ? 'انجام شده. برگردون' : 'انجام شد'}</span></button>` : ''}
     <button class="text" data-a="${p ? 'not-pay' : 'is-pay'}">${p ? 'این کارت مالی نیست' : 'این یه پرداخته'}</button>`))
   out.push(part('گروه', `<div class="chips">${[...new Set([...live().flatMap(x => x.groups), ...v.groups])].sort((a, b) => a.localeCompare(b, 'fa')).map(g => `<button data-a="in-group" data-v="${esc(g)}" aria-pressed="${v.groups.includes(g)}">${esc(g)}</button>`).join('')}<input id="f-group" maxlength="30" placeholder="گروه تازه" aria-label="گروه تازه"></div>`))
+  out.push(pin)
   return out.join('')
 }
 function pays(v) {
@@ -2628,7 +2668,7 @@ async function copy(text) {
 }
 const num = s => +latinDigits(s).replace(/[^0-9]/g, '') || 0
 const opened = () => P.view(store.get(at.open))
-const setDue = change => put({ due: P.writeDue({ ...opened().due, ...change }) })
+const setDue = change => put({ ...('start' in change ? { done: undefined } : {}), due: P.writeDue({ ...opened().due, ...change }) })
 /** Moves the first day. Ticks that belong to other months go, and can come back. */
 function setPlan(day, change = {}) {
   const v = opened(), due = P.writeDue({ ...v.due, day }), id = v.id, old = { due: v.card.due, pay: v.card.pay }
@@ -2636,6 +2676,12 @@ function setPlan(day, change = {}) {
   const paid = ticks(v, day, change.monthly), lost = Object.keys(v.pay.paid).length - Object.keys(paid).length
   put({ due: day === null ? undefined : due, pay: P.writePay({ ...v.pay, since: Date.now(), ...change, paid }) })
   if (lost) snack('تیک پرداخت‌ها برداشته شد، چون ماه‌هاش عوض شد', 'برگردون', () => { at.tie = null; store.change(id, old) })
+}
+/** An appointment that is over, or open again. */
+function finish(id) {
+  const v = P.view(store.get(id))
+  store.change(id, { done: v.done ? undefined : v.doneFor })
+  if (!v.done) snack('انجام شد', 'برگردون', () => store.change(id, { done: undefined }))
 }
 const setPay = change => { const p = opened().pay; put({ pay: P.writePay({ ...p, since: Date.now(), ...change }) }) }
 
@@ -2664,11 +2710,13 @@ const DO = {
   aim() { at.aim = at.day; $('box').focus() }, 'no-aim'() { at.aim = null; $('box').focus() },
   tick(id, el) {
     if (at.fresh?.id === id) at.fresh.touched = true
+    if (!P.view(store.get(id)).pay) return finish(id)
     const v = P.view(store.get(id)), i = +el.dataset.i, on = !P.isPaid(v, i), paid = { ...v.pay.paid }
     if (on) paid[i] = Date.now(); else delete paid[i]
     store.change(id, { pay: P.writePay({ ...v.pay, paid, snooze: 0, since: on ? v.pay.since : Date.now() }) })
     if (on) snack(`${payName(v.pay, i)} پرداخت شد`, 'برگردون', () => { const w = P.view(store.get(id)), back = { ...w.pay.paid }; delete back[i]; store.change(id, { pay: P.writePay({ ...w.pay, paid: back }) }) })
   },
+  pin() { const v = opened(); store.change(at.open, { pin: v.pin ? undefined : Date.now() }) },
   trash: () => trash(at.open), offer() { if (at.fresh) at.fresh.touched = true; takeOffer(at.open); at.tie = null }, pick() { at.pick = !at.pick; at.month = P.monthStart(opened().due.day ?? today) },
   'set-day'(d) { at.pick = false; setPlan(+d) }, 'no-day'() { at.pick = false; setPlan(null) },
   'take-words'() {
