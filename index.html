@@ -45,7 +45,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-wi
 #panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.phead{display:flex;align-items:center;gap:4px;margin-bottom:10px}.phead small{flex:1;padding-inline-start:8px}
 #text{width:100%;border:0;border-radius:14px;background:var(--field);padding:12px 14px;resize:none;line-height:1.75;display:block}#parts{display:grid;gap:16px;margin-top:14px}.part{display:grid;gap:8px;justify-items:start}.part>*{width:100%}.part>.text{width:auto}
 .line{display:flex;align-items:center;gap:8px}div.line{min-height:48px}.line .words b{white-space:normal;overflow-wrap:anywhere;font-weight:400}.note{display:flex;gap:8px;color:var(--soft);font-size:14px}.note.with{align-items:center}.note.with span{flex:1}.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.examples .soft{background:var(--card)}.message .examples{justify-content:center}.message .examples .soft{margin:0}.half button{font-size:16px;min-height:40px}.pays{border-top:1px solid var(--line)}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code,#save-password,#lock input[type=password],#bale input,#telegram input,#gate input{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code,#save-password,#lock input[type=password],#bale input,#telegram input,#account input,#gate input{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(520px,calc(100vw - 32px));max-height:86vh}dialog::backdrop{background:#0007}dialog .dhead{margin-bottom:6px}dialog section{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px;justify-items:start}dialog section>ul{width:100%}#locked{display:flex;gap:8px;width:100%}
 #snack{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--page);border-radius:14px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 30px #0004;z-index:5}#snack button{font-weight:700;min-height:36px;color:var(--c19)}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr);padding-inline:14px}header{padding-inline:14px}#side{grid-row:3}.opened #panel{position:fixed;inset:0;max-height:none;border-radius:0;z-index:4}#groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -91,7 +91,7 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .month .red[aria-pressed=true]{color:#fff!important}
 #links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#sync .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:10px 0}.facts bdi{overflow-wrap:anywhere;justify-self:start}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
-#lock,#bell,#bale,#telegram,#lock-form,.chat-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
+#lock,#bell,#bale,#telegram,#account,#account form,#lock-form,.chat-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
 #tags button{display:flex;align-items:center;gap:6px;max-width:100%}#tags svg{width:18px;height:18px;flex:none}#tags small{color:inherit;opacity:.75}#tags .new{background:none;color:var(--pen)}
 .fhead{flex:1;min-width:0;display:flex;align-items:center;gap:2px}.fhead h2{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}.fhead h2 .clip{min-width:0}.fhead h2 small{flex:none;font-weight:400}
 .phone #tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px -16px 8px;padding:0 16px}.phone #tags::-webkit-scrollbar{display:none}.phone #tags button{flex:none;max-width:70%}.phone #title .fhead{margin-inline-start:-10px}
@@ -114,6 +114,7 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <dialog id="settings" aria-label="تنظیمات"><div class="dhead"><button class="ghost flat p" data-a="close-settings" aria-label="برگشت"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2>تنظیمات</h2><button class="ghost w" data-a="close-settings" aria-label="بستن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section><h3>همگام‌سازی با گوگل‌درایو</h3><div id="sync"></div></section>
 <section id="install" hidden><h3>نصب کازیه</h3><div id="install-how"></div></section>
+<section id="account-part" hidden><h3>حساب کازیه</h3><div id="account"></div></section>
 <section id="alerts-part"><button id="alerts-row" class="go" data-a="alerts"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0 -1 2 -2 2 -7zM10 20.5h4"/></svg></i><span class="words"><b>اعلانات</b><small></small></span><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></section>
 <section id="lock-part"><h3>قفل با رمز</h3><div id="lock"></div></section>
 <section id="backups"><h3>بک‌آپ</h3><p>همه‌ی کارت‌ها تو یه فایل، که هم اینجا باز می‌شه هم تو اپ اندروید.</p><input type="password" id="save-password" placeholder="رمز فایل (اختیاری)" aria-label="رمز فایل بک‌آپ، اختیاری" autocomplete="new-password"><small>بدون رمز، هرکی فایل رو داشته باشه می‌تونه بخوندش. اگه رمز بذاری و یادت بره، فایل دیگه باز نمی‌شه.</small><button class="soft" data-a="save-backup">گرفتن فایل بک‌آپ</button><p id="save-say" role="status"></p><p>فایل بک‌آپ گوشی یا همین‌جا رو باز کن تا کارت‌هاش بیاد. چیزی که داری عوض نمی‌شه.</p><button class="soft" data-a="backup">باز کردن فایل بک‌آپ</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section>
@@ -1305,6 +1306,47 @@ async function send(app, store, views) {
 
 return { AHEAD, coming, bots, mine, start, look, tryIt, stop, send }
 })()
+/* ==== account.js ==== */
+const account_js = (() => {
+/*
+ * The account of Kazieh: a mobile number that Bale vouches for, and a name if the user wants one. Kazieh works the same without it,
+ * and no card goes there. account.php beside this page keeps it (project files, bale/source). Without that file nothing of this is shown.
+ */
+
+/** The bot that vouches for numbers, '' when accounts cannot be made here, or null when there was no answer. */
+async function door() {
+  if (!document.querySelector('link[rel=manifest]')) return ''
+  try { const r = await fetch('account.php', { cache: 'no-store' }); if (!r.ok) return r.status === 404 || r.status === 405 ? '' : null; const a = await r.json(); return a.ready ? String(a.bot) : '' } catch (e) { return e instanceof SyntaxError ? '' : null }
+}
+/** Throws an error named after what is wrong: phone, often, or net. */
+async function call(body) {
+  let r, a
+  try { r = await fetch('account.php', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout?.(20_000) }); a = await r.json() } catch { throw new Error('net') }
+  if (!r.ok || a.error) throw new Error(['phone', 'often'].includes(a.error) ? a.error : 'net')
+  return a
+}
+
+/** What this browser knows: { key, code, bot, state: 'wait' or 'on', phone, name }, or null. */
+async function mine(store) { const m = await store.about('account'); return typeof m?.key === 'string' ? m : null }
+async function keep(store, m, a) {
+  if (a.state === 'off') { await store.setAbout('account', undefined); return null }
+  const next = a.state === 'on' ? { key: m.key, state: 'on', phone: a.phone, name: a.name } : { ...m, state: a.state }
+  if (JSON.stringify(next) !== JSON.stringify(m)) await store.setAbout('account', next)
+  return next
+}
+async function start(store, phone, name) {
+  const a = await call({ do: 'start', phone, name }), m = { key: a.key, code: a.code, bot: a.bot, state: 'wait' }
+  if (!await store.setAbout('account', m)) throw new Error('net')
+  return m
+}
+/** Asks how the account stands. [chats]: the keys of the reminders that this browser turned on in Bale and Telegram. */
+async function look(store, chats) { const m = await mine(store); return m && keep(store, m, await call({ do: 'state', key: m.key, chats })) }
+async function rename(store, name) { const m = await mine(store); return m && keep(store, m, await call({ do: 'name', key: m.key, name })) }
+/** Signs out here ('out') or deletes the account ('delete'). Throws when the server did not hear it. */
+async function end(store, how) { const m = await mine(store); if (m) await call({ do: how, key: m.key }); await store.setAbout('account', undefined) }
+
+return { door, mine, start, look, rename, end }
+})()
 /* ==== crypt.js ==== */
 const crypt_js = (() => {
 /* Locking and opening files. AES-256-GCM with a PBKDF2 key, the same as Lock.kt in the Android app. */
@@ -2268,7 +2310,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.16.1'
+const VERSION = '0.16.2'
 
 return { CLIENT, VERSION }
 })()
@@ -2288,6 +2330,7 @@ const TIPS = [
   ['سطل زباله', 'هرچی حذف کنی ۳۰ روز اونجا می‌مونه و می‌تونی برش گردونی.'],
   ['چی ننویسی؟', 'رمز کارت بانکی، CVV2 و تاریخ انقضا رو تو کازیه ننویس.'],
   ['کارت‌ها کجان؟', 'کارت‌ها تو همین مرورگر می‌مونن، مگه این‌که خودت بک‌آپ بگیری یا به گوگل‌درایو وصل بشی. فقط اگه «یادآوری تو بله» یا «یادآوری تو تلگرام» رو روشن کنی، ساعت و متن یادآوری‌ها به سرور کازیه هم می‌ره.'],
+  ['حساب کازیه', 'اختیاریه و از تنظیمات ساخته می‌شه. فقط شماره، اسم (اگه بنویسی) و زمان ثبت‌نام و ورودت رو نگه می‌داره و کارت‌هات بهش نمی‌رن. هر وقت خواستی همون‌جا پاکش کن.'],
   ['حواست به پاک شدن باشه', 'اگه داده‌های مرورگر رو پاک کنی یا کازیه‌ی نصب‌شده رو حذف کنی، کارت‌ها هم پاک می‌شن. پس قبلش بک‌آپ بگیر.'],
   ['روی آیفون نصبش کن', 'اگه کازیه فقط تو سافاری باز باشه و چند روز بهش سر نزنی، ممکنه سافاری کارت‌ها رو پاک کنه. کارت‌های سافاری و کازیه‌ی نصب‌شده هم از هم جدان.'],
   ['فایل بک‌آپ', 'جایی می‌ره که خودت انتخاب کنی. براش رمز بذار، مخصوصاً اگه شماره‌ی بانکی داری. اگه رمزش یادت بره، دیگه باز نمی‌شه.'],
@@ -2295,7 +2338,7 @@ const TIPS = [
   ['کد اتصال', 'یه جای امن نگهش دار. بدون اون، کارت‌هایی که تو درایو هستن باز نمی‌شن.'],
   ['قفل با رمز', 'کارت‌ها رو تو همین مرورگر رمزشده نگه می‌داره. اگه رمزش یادت بره، هیچ‌کس نمی‌تونه بازشون کنه.'],
   ['چی به بقیه می‌رسه؟', 'فقط وقتی خودت اشتراک، لینک، نقشه، تماس یا پیامک رو بزنی، همون مورد به اپ یا سایتی که باز می‌شه می‌رسه. کازیه پیامک‌ها، تاریخچه‌ی تماس و مخاطبین گوشیت رو نمی‌خونه.'],
-  ['یادآوری', 'اگه نوتیف رو تو تنظیمات، بخش «اعلانات»، روشن کنی، تا وقتی کازیه تو مرورگر بازه، یادآوری همون‌جا هم میاد. وقتی کازیه بسته یا قفله نمیاد. اگه «یادآوری تو بله» یا «یادآوری تو تلگرام» رو روشن کنی، موقع بسته بودن کازیه هم همون‌جا پیام میاد. هر حساب بله یا تلگرام فقط به یه دستگاه وصل می‌مونه: گوشی یا یه مرورگر. برای این‌که مطمئن باشی از دستت نمی‌ره، روی گوشی هم داشته باشش.'],
+  ['یادآوری', 'اگه نوتیف رو تو تنظیمات، بخش «اعلانات»، روشن کنی، تا وقتی کازیه تو مرورگر بازه، یادآوری همون‌جا هم میاد. وقتی کازیه بسته یا قفله نمیاد. اگه «یادآوری تو بله» یا «یادآوری تو تلگرام» رو روشن کنی، موقع بسته بودن کازیه هم همون‌جا پیام میاد. تا ۵ دستگاه می‌تونن با هم به یه حساب بله یا تلگرام وصل بمونن. برای این‌که مطمئن باشی از دستت نمی‌ره، روی گوشی هم داشته باشش.'],
 ]
 
 return { EXAMPLES, TIPS }
@@ -2316,6 +2359,7 @@ const P = plan_js
 const Phone = phone_js
 const Bell = bell_js
 const Bale = bale_js
+const Account = account_js
 const Drive = drive_js
 const Google = signin_js
 
@@ -2908,14 +2952,14 @@ const DO = {
     else { link.busy = true; sync.startOver().then(() => { link.code = true }, () => { link.codeSay = TROUBLE.net }).then(() => { link.busy = false; store.tell(); draw() }) }
   },
   async install() { const i = installer; installer = null; await i?.prompt(); drawInstall() },
-  settings() { drawLock(); drawBell(); checkChats(); link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
+  settings() { drawLock(); drawBell(); checkChats(); checkAccount(); link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
   alerts() { drawBell(); checkChats(); $('alerts').showModal(); $('alerts').scrollTop = 0 }, 'close-alerts'() { $('alerts').close() },
   restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
   backup: () => $('file').click(), 'save-backup': () => { saveBackup() }, lock: k => drawLock(k), 'lock-now': lockNow,
   tips() { ask('نکات', `<div class="read">${TIPS.map(([n, t]) => `<h3>${n}</h3><p>${t}</p>`).join('')}</div>`, [['بستن']]) },
   forgot() { $('gate-more').hidden = !$('gate-more').hidden },
-  async forget(_, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'مطمئنم، همه رو پاک کن'; return } await Promise.all(APPS.map(k => Bale.stop(k, store).catch(() => {}))); await store.forget(); startAnew() },  'open-locked': () => bringBackup($('password').value),
+  async forget(_, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'مطمئنم، همه رو پاک کن'; return } await Promise.all([...APPS.map(k => Bale.stop(k, store)), Account.end(store, 'out')].map(p => p.catch(() => {}))); await store.forget(); startAnew() },  'open-locked': () => bringBackup($('password').value),
   snack() { $('snack').hidden = true; snackDo?.() },
 }
 function drawTrash() {
@@ -3086,6 +3130,58 @@ Object.assign(DO, {
 })
 for (const k of APPS) $(k).addEventListener('submit', e => { e.preventDefault(); const phone = $(k + '-phone').value; chatDo(k, async () => { chatNow(k, await Bale.start(k, store, phone)); return '' }) })
 const sendChat = k => Bale.send(k, store, live).then(m => { const before = chats[k].mine; if (chatNow(k, m) && before && $('settings').open) chatChanged(k, before) }).catch(e => console.warn('Bot', e.message))
+
+/* ---- the account ---- */
+
+/** [bot] vouches for the number, '' when accounts cannot be made here; [mine]: what this browser knows of its account; [sure]: "delete" was tapped once. */
+const account = { bot: '', mine: null, busy: false, sure: false, timer: 0 }
+function drawAccount(say = '') {
+  const m = account.mine
+  $('account-part').hidden = !store.lasting || !m && !account.bot
+  $('account').innerHTML = (!m ? `<p>ساختن حساب اختیاریه و کازیه بدون اون هم کامل کار می‌کنه. فقط شماره‌ت، اسمت (اگه بنویسی) و زمان ثبت‌نام و ورودت پیش ما می‌مونه. کارت‌هات به حساب نمی‌رن.</p>
+      <form id="account-form"><input type="tel" id="account-phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره موبایلی که باهاش تو بله هستی"><small>شماره موبایلی که باهاش تو بله هستی. بات بله تأییدش می‌کنه و رمز لازم نیست.</small><input id="account-name" maxlength="40" autocomplete="name" placeholder="اسم (اختیاری)" aria-label="اسم، اختیاری"><button class="soft">ثبت‌نام یا ورود</button></form>`
+    : m.state === 'wait' ? `<p>دو قدم مونده:</p><p>۱. بازوی کازیه رو تو بله باز کن و «شروع» رو بزن.<br>۲. اونجا دکمه‌ی «فرستادن شماره‌ی من» رو بزن.</p><a class="soft" href="${chats.bale.link(encodeURIComponent(m.bot), esc(m.code))}" target="_blank" rel="noopener noreferrer">باز کردن بازو تو بله</a><div class="line"><span class="words"><b><bdi dir="ltr" id="account-code">${esc(m.code)}</bdi></b><small>اگه بازو کد خواست، این رو برای <bdi dir="ltr">@${esc(m.bot)}</bdi> بفرست. تا نیم ساعت کار می‌کنه.</small></span>${copyB(m.code, 'کد')}</div><button class="text late" data-a="account-out">بی‌خیال</button>`
+    : `<p>با شماره‌ی <bdi dir="ltr">${fa(prettyPhone(m.phone))}</bdi> وارد شدی.</p><form id="account-rename"><input id="account-name" maxlength="40" autocomplete="name" value="${esc(m.name)}" placeholder="اسم (اختیاری)" aria-label="اسم، اختیاری"><button class="soft">ذخیره‌ی اسم</button></form><button class="text" data-a="account-out">خروج از حساب</button>
+      ${account.sure ? '<div class="warn"><p>شماره، اسم و زمان‌های ورودت همون موقع از سرور پاک می‌شن. کارت‌هات می‌مونن. یادآوری بله و تلگرام جداست و از «اعلانات» خاموش می‌شه.</p><button class="text late" data-a="account-delete">مطمئنم، حسابم رو پاک کن</button></div>' : '<button class="text late" data-a="account-delete">پاک کردن حساب</button>'}`)
+    + `<p role="status" id="account-say">${say}</p>`
+}
+/** Looks when the settings open, and every few seconds while the user's steps in Bale are awaited. */
+async function checkAccount() {
+  if (!store.lasting) return
+  account.sure = false; account.mine = await Account.mine(store); drawAccount()
+  Account.door().then(bot => { if (bot !== null && bot !== account.bot) { account.bot = bot; if (account.mine || $('account-phone')?.value) $('account-part').hidden = false; else drawAccount() } })
+  await lookAccount(); againAccount()
+}
+async function lookAccount() {
+  const before = account.mine
+  if (!before || account.busy) return
+  try {
+    const m = await Account.look(store, APPS.filter(k => chats[k].on).map(k => chats[k].mine.key))
+    if (account.busy || JSON.stringify(m) === JSON.stringify(before)) return
+    account.mine = m
+    drawAccount(m?.state === 'on' && before.state === 'wait' ? 'وارد شدی.' : m ? '' : before.state === 'wait' ? 'وارد نشدی. وقت کد گذشت، شماره‌ها یکی نبودن یا حساب غیرفعاله. جواب بازو تو بله رو ببین.' : 'از حساب بیرون اومدی. اگه خودت نخواستی، دوباره وارد شو.')
+  } catch { /* looked at again later */ }
+}
+function againAccount() {
+  clearTimeout(account.timer)
+  if (account.mine?.state === 'wait' && $('settings').open) account.timer = setTimeout(async () => { await lookAccount(); againAccount() }, 3000)
+}
+/** One tap at a time. */
+async function accountDo(work) {
+  if (account.busy) return
+  account.busy = true; $('account-say').textContent = 'یه لحظه…'
+  try { const say = await work(); account.mine = await Account.mine(store); account.sure = false; drawAccount(say) } catch (e) { $('account-say').textContent = CHAT_TROUBLE[e.message] ?? CHAT_TROUBLE.net }
+  account.busy = false; againAccount()
+}
+Object.assign(DO, {
+  'account-out': () => { const waits = account.mine?.state === 'wait'; accountDo(async () => { await Account.end(store, 'out'); return waits ? '' : 'از حساب بیرون اومدی.' }) },
+  'account-delete'() { if (!account.sure) { account.sure = true; drawAccount(); return } accountDo(async () => { await Account.end(store, 'delete'); return 'حسابت پاک شد.' }) },
+})
+$('account').addEventListener('submit', e => {
+  e.preventDefault()
+  const name = $('account-name').value, phone = $('account-phone')?.value
+  accountDo(async () => { if (e.target.id === 'account-rename') { await Account.rename(store, name); return 'ذخیره شد.' } await Account.start(store, phone, name); return '' })
+})
 
 const ring = () => { if (store.locked) return; Bell.look(live, store.sealed).catch(e => console.warn('No notification', e.message)); APPS.forEach(sendChat) }
 /** A tap on a notification. */
@@ -3299,6 +3395,8 @@ async function start() {
   if (sync.phase !== 'off') loadGoogle()
   look()
   ring(); setInterval(ring, 15_000)
+  // Tells the account that it is still used.
+  setTimeout(async () => { if (!store.lasting || account.mine) return; account.mine = await Account.mine(store); for (const k of APPS) if (!chats[k].mine) chatNow(k, await Bale.mine(k, store)); if (account.mine?.state === 'on') lookAccount() }, 3000)
   // Opened by a tap on a notification while no page was open.
   const asked = /^#card=(.+)$/.exec(location.hash)?.[1]
   if (asked) { history.replaceState(history.state, '', location.pathname); const id = decodeURIComponent(asked); if (store.get(id) && !store.get(id).deleted) open(id) }
