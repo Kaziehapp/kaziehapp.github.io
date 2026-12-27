@@ -1309,24 +1309,25 @@ return { AHEAD, coming, bots, mine, start, look, tryIt, stop, send }
 /* ==== account.js ==== */
 const account_js = (() => {
 /*
- * The account of Kazieh: a mobile number that Bale vouches for, and a name if the user wants one. Kazieh works the same without it,
+ * The account of Kazieh: a mobile number that Bale vouches for or that gets a code by SMS, and a name if the user wants one. Kazieh works the same without it,
  * and no card goes there. account.php beside this page keeps it (project files, bale/source). Without that file nothing of this is shown.
  */
 
-/** The bot that vouches for numbers, '' when accounts cannot be made here, or null when there was no answer. */
+/** The ways to confirm a number here: { bot, sms }, a name or '' and whether codes by SMS go out; or null when there was no answer. */
 async function door() {
-  if (!document.querySelector('link[rel=manifest]')) return ''
-  try { const r = await fetch('account.php', { cache: 'no-store' }); if (!r.ok) return r.status === 404 || r.status === 405 ? '' : null; const a = await r.json(); return a.ready ? String(a.bot) : '' } catch (e) { return e instanceof SyntaxError ? '' : null }
+  const none = { bot: '', sms: false }
+  if (!document.querySelector('link[rel=manifest]')) return none
+  try { const r = await fetch('account.php', { cache: 'no-store' }); if (!r.ok) return r.status === 404 || r.status === 405 ? none : null; const a = await r.json(); return { bot: a.ready ? String(a.bot) : '', sms: !!a.sms } } catch (e) { return e instanceof SyntaxError ? none : null }
 }
-/** Throws an error named after what is wrong: phone, often, or net. */
+/** Throws an error named after what is wrong: phone, often, full (no more SMS today), sms (it did not go out), code, closed (turned off by the owner), or net. */
 async function call(body) {
   let r, a
   try { r = await fetch('account.php', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout?.(20_000) }); a = await r.json() } catch { throw new Error('net') }
-  if (!r.ok || a.error) throw new Error(['phone', 'often'].includes(a.error) ? a.error : 'net')
+  if (!r.ok || a.error) throw new Error(['phone', 'often', 'full', 'sms', 'code', 'closed'].includes(a.error) ? a.error : 'net')
   return a
 }
 
-/** What this browser knows: { key, code, bot, state: 'wait' or 'on', phone, name }, or null. */
+/** What this browser knows: { key, code, bot, state: 'wait' or 'on', phone, name }, or null. [sms]: waits for a code by SMS, not for the bot. */
 async function mine(store) { const m = await store.about('account'); return typeof m?.key === 'string' ? m : null }
 async function keep(store, m, a) {
   if (a.state === 'off') { await store.setAbout('account', undefined); return null }
@@ -1334,18 +1335,21 @@ async function keep(store, m, a) {
   if (JSON.stringify(next) !== JSON.stringify(m)) await store.setAbout('account', next)
   return next
 }
-async function start(store, phone, name) {
-  const a = await call({ do: 'start', phone, name }), m = { key: a.key, code: a.code, bot: a.bot, state: 'wait' }
+/** [by]: 'sms' or 'bale'. */
+async function start(store, by, phone, name) {
+  const a = await call({ do: 'start', by, phone, name }), m = by === 'sms' ? { key: a.key, sms: true, phone, state: 'wait' } : { key: a.key, code: a.code, bot: a.bot, state: 'wait' }
   if (!await store.setAbout('account', m)) throw new Error('net')
   return m
 }
+/** Gives the code of the SMS back. */
+async function confirm(store, code) { const m = await mine(store); return m && keep(store, m, await call({ do: 'code', key: m.key, phone: m.phone, code })) }
 /** Asks how the account stands. [chats]: the keys of the reminders that this browser turned on in Bale and Telegram. */
 async function look(store, chats) { const m = await mine(store); return m && keep(store, m, await call({ do: 'state', key: m.key, chats })) }
 async function rename(store, name) { const m = await mine(store); return m && keep(store, m, await call({ do: 'name', key: m.key, name })) }
 /** Signs out here ('out') or deletes the account ('delete'). Throws when the server did not hear it. */
 async function end(store, how) { const m = await mine(store); if (m) await call({ do: how, key: m.key }); await store.setAbout('account', undefined) }
 
-return { door, mine, start, look, rename, end }
+return { door, mine, start, confirm, look, rename, end }
 })()
 /* ==== crypt.js ==== */
 const crypt_js = (() => {
@@ -2310,7 +2314,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.16.2'
+const VERSION = '0.16.3'
 
 return { CLIENT, VERSION }
 })()
@@ -3133,13 +3137,15 @@ const sendChat = k => Bale.send(k, store, live).then(m => { const before = chats
 
 /* ---- the account ---- */
 
-/** [bot] vouches for the number, '' when accounts cannot be made here; [mine]: what this browser knows of its account; [sure]: "delete" was tapped once. */
-const account = { bot: '', mine: null, busy: false, sure: false, timer: 0 }
+/** [bot] vouches for the number and [sms]: codes go out by SMS; without both, accounts cannot be made here; [mine]: what this browser knows of its account; [sure]: "delete" was tapped once. */
+const ACCOUNT_TROUBLE = { full: 'امروز دیگه پیامک نمی‌ره. فردا دوباره امتحان کن.', sms: 'پیامک نرفت. یه کم دیگه دوباره بزن.', code: 'کد درست نیست. دوباره نگاهش کن.', closed: 'این حساب غیرفعال شده. اگه فکر می‌کنی اشتباهه، به kazieh.app@gmail.com ایمیل بزن.' }
+const account = { bot: '', sms: false, mine: null, busy: false, sure: false, timer: 0 }
 function drawAccount(say = '') {
   const m = account.mine
-  $('account-part').hidden = !store.lasting || !m && !account.bot
+  $('account-part').hidden = !store.lasting || !m && !account.bot && !account.sms
   $('account').innerHTML = (!m ? `<p>ساختن حساب اختیاریه و کازیه بدون اون هم کامل کار می‌کنه. فقط شماره‌ت، اسمت (اگه بنویسی) و زمان ثبت‌نام و ورودت پیش ما می‌مونه. کارت‌هات به حساب نمی‌رن.</p>
-      <form id="account-form"><input type="tel" id="account-phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره موبایلی که باهاش تو بله هستی"><small>شماره موبایلی که باهاش تو بله هستی. بات بله تأییدش می‌کنه و رمز لازم نیست.</small><input id="account-name" maxlength="40" autocomplete="name" placeholder="اسم (اختیاری)" aria-label="اسم، اختیاری"><button class="soft">ثبت‌نام یا ورود</button></form>`
+      <form id="account-form"><input type="tel" id="account-phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره موبایل"><small>${account.sms ? 'رمز لازم نیست. با پیامک برات کد میاد' + (account.bot ? '، یا بات بله شماره‌ت رو تأیید می‌کنه.' : '.') : 'شماره موبایلی که باهاش تو بله هستی. بات بله تأییدش می‌کنه و رمز لازم نیست.'}</small><input id="account-name" maxlength="40" autocomplete="name" placeholder="اسم (اختیاری)" aria-label="اسم، اختیاری">${account.sms ? '<button class="soft" value="sms">گرفتن کد با پیامک</button>' : ''}${account.bot ? `<button class="soft" value="bale">${account.sms ? 'ورود با بله' : 'ثبت‌نام یا ورود'}</button>` : ''}</form>`
+    : m.state === 'wait' && m.sms ? `<p>کد رو با پیامک به <bdi dir="ltr">${fa(prettyPhone(latinDigits(m.phone)))}</bdi> فرستادیم. تا ۵ دقیقه کار می‌کنه.</p><form id="account-sms"><input id="account-digits" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="کد ۵ رقمی" aria-label="کد پیامک"><button class="soft">ورود</button></form><small>نیومد؟ یکی دو دقیقه صبر کن، بعد برگرد و دوباره بگیر.</small><button class="text late" data-a="account-out">برگشت</button>`
     : m.state === 'wait' ? `<p>دو قدم مونده:</p><p>۱. بازوی کازیه رو تو بله باز کن و «شروع» رو بزن.<br>۲. اونجا دکمه‌ی «فرستادن شماره‌ی من» رو بزن.</p><a class="soft" href="${chats.bale.link(encodeURIComponent(m.bot), esc(m.code))}" target="_blank" rel="noopener noreferrer">باز کردن بازو تو بله</a><div class="line"><span class="words"><b><bdi dir="ltr" id="account-code">${esc(m.code)}</bdi></b><small>اگه بازو کد خواست، این رو برای <bdi dir="ltr">@${esc(m.bot)}</bdi> بفرست. تا نیم ساعت کار می‌کنه.</small></span>${copyB(m.code, 'کد')}</div><button class="text late" data-a="account-out">بی‌خیال</button>`
     : `<p>با شماره‌ی <bdi dir="ltr">${fa(prettyPhone(m.phone))}</bdi> وارد شدی.</p><form id="account-rename"><input id="account-name" maxlength="40" autocomplete="name" value="${esc(m.name)}" placeholder="اسم (اختیاری)" aria-label="اسم، اختیاری"><button class="soft">ذخیره‌ی اسم</button></form><button class="text" data-a="account-out">خروج از حساب</button>
       ${account.sure ? '<div class="warn"><p>شماره، اسم و زمان‌های ورودت همون موقع از سرور پاک می‌شن. کارت‌هات می‌مونن. یادآوری بله و تلگرام جداست و از «اعلانات» خاموش می‌شه.</p><button class="text late" data-a="account-delete">مطمئنم، حسابم رو پاک کن</button></div>' : '<button class="text late" data-a="account-delete">پاک کردن حساب</button>'}`)
@@ -3149,7 +3155,7 @@ function drawAccount(say = '') {
 async function checkAccount() {
   if (!store.lasting) return
   account.sure = false; account.mine = await Account.mine(store); drawAccount()
-  Account.door().then(bot => { if (bot !== null && bot !== account.bot) { account.bot = bot; if (account.mine || $('account-phone')?.value) $('account-part').hidden = false; else drawAccount() } })
+  Account.door().then(d => { if (d && (d.bot !== account.bot || d.sms !== account.sms)) { Object.assign(account, d); if (!account.mine && !$('account-phone')?.value) drawAccount() } })
   await lookAccount(); againAccount()
 }
 async function lookAccount() {
@@ -3159,7 +3165,7 @@ async function lookAccount() {
     const m = await Account.look(store, APPS.filter(k => chats[k].on).map(k => chats[k].mine.key))
     if (account.busy || JSON.stringify(m) === JSON.stringify(before)) return
     account.mine = m
-    drawAccount(m?.state === 'on' && before.state === 'wait' ? 'وارد شدی.' : m ? '' : before.state === 'wait' ? 'وارد نشدی. وقت کد گذشت، شماره‌ها یکی نبودن یا حساب غیرفعاله. جواب بازو تو بله رو ببین.' : 'از حساب بیرون اومدی. اگه خودت نخواستی، دوباره وارد شو.')
+    drawAccount(m?.state === 'on' && before.state === 'wait' ? 'وارد شدی.' : m ? '' : before.state === 'wait' ? 'وارد نشدی. وقت کد گذشت، شماره‌ها یکی نبودن یا حساب غیرفعاله.' + (before.sms ? '' : ' جواب بازو تو بله رو ببین.') : 'از حساب بیرون اومدی. اگه خودت نخواستی، دوباره وارد شو.')
   } catch { /* looked at again later */ }
 }
 function againAccount() {
@@ -3170,7 +3176,7 @@ function againAccount() {
 async function accountDo(work) {
   if (account.busy) return
   account.busy = true; $('account-say').textContent = 'یه لحظه…'
-  try { const say = await work(); account.mine = await Account.mine(store); account.sure = false; drawAccount(say) } catch (e) { $('account-say').textContent = CHAT_TROUBLE[e.message] ?? CHAT_TROUBLE.net }
+  try { const say = await work(); account.mine = await Account.mine(store); account.sure = false; drawAccount(say) } catch (e) { $('account-say').textContent = ACCOUNT_TROUBLE[e.message] ?? CHAT_TROUBLE[e.message] ?? CHAT_TROUBLE.net }
   account.busy = false; againAccount()
 }
 Object.assign(DO, {
@@ -3179,8 +3185,9 @@ Object.assign(DO, {
 })
 $('account').addEventListener('submit', e => {
   e.preventDefault()
-  const name = $('account-name').value, phone = $('account-phone')?.value
-  accountDo(async () => { if (e.target.id === 'account-rename') { await Account.rename(store, name); return 'ذخیره شد.' } await Account.start(store, phone, name); return '' })
+  const name = $('account-name')?.value, phone = $('account-phone')?.value, code = $('account-digits')?.value, by = e.submitter?.value || (account.sms ? 'sms' : 'bale')
+  if (e.target.id === 'account-sms') { accountDo(async () => ((await Account.confirm(store, code))?.state === 'on' ? 'وارد شدی.' : 'وقت کد گذشت یا زیاد اشتباه شد. از اول کد بگیر.')); return }
+  accountDo(async () => { if (e.target.id === 'account-rename') { await Account.rename(store, name); return 'ذخیره شد.' } await Account.start(store, by, phone, name); return '' })
 })
 
 const ring = () => { if (store.locked) return; Bell.look(live, store.sealed).catch(e => console.warn('No notification', e.message)); APPS.forEach(sendChat) }
