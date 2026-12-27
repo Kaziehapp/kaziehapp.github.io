@@ -1258,11 +1258,11 @@ function coming(views, now, sealed) {
   return out.sort((a, b) => a[0] - b[0]).slice(0, MOST)
 }
 
-/** The bots that can be used here: { bale, telegram }, each a name or ''. Null when there was no answer. */
+/** The bots that can be used here: { bale, telegram }, each a name or '', and [many]: whether several devices can be connected together. Null when there was no answer. */
 async function bots() {
   const none = { bale: '', telegram: '' }
   if (!document.querySelector('link[rel=manifest]')) return none
-  try { const r = await fetch('bale.php', { cache: 'no-store' }); if (!r.ok) return r.status === 404 || r.status === 405 ? none : null; const a = await r.json(); return { bale: a.ready ? String(a.bot) : '', telegram: String(a.telegram ?? '') } } catch (e) { return e instanceof SyntaxError ? none : null }
+  try { const r = await fetch('bale.php', { cache: 'no-store' }); if (!r.ok) return r.status === 404 || r.status === 405 ? none : null; const a = await r.json(); return { bale: a.ready ? String(a.bot) : '', telegram: String(a.telegram ?? ''), many: !!a.many } } catch (e) { return e instanceof SyntaxError ? none : null }
 }
 /** Throws an error named after what is wrong: phone, often, bale (the bot's service), or net. */
 async function call(body) {
@@ -2268,7 +2268,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.16.0'
+const VERSION = '0.16.1'
 
 return { CLIENT, VERSION }
 })()
@@ -3036,19 +3036,21 @@ const chats = {
 for (const c of Object.values(chats)) Object.assign(c, { bot: '', on: false, mine: null, busy: false })
 const APPS = Object.keys(chats), chatOn = () => APPS.some(k => chats[k].on)
 let chatTimer = 0
+/** Whether the host keeps several devices connected; an older bale.php there keeps only the last one. */
+let chatMany = false
 const CHAT_TROUBLE = { phone: 'شماره درست نیست. مثل ۰۹۱۲۰۰۰۰۰۰۰ بنویسش.', often: 'زیاد امتحان شده. یه ساعت دیگه دوباره بزن.', net: 'به سرور کازیه وصل نشدم. اینترنت رو چک کن و دوباره بزن.' }
 const chatNow = (k, m) => { const c = chats[k], was = JSON.stringify(c.mine); c.mine = m; c.on = m?.state === 'on'; return was !== JSON.stringify(m) }
 const showChat = k => { $(k + 's').hidden = !store.lasting || !chats[k].mine && !chats[k].bot; drawAlerts() }
 function drawChat(k, say = '') {
   const c = chats[k], m = c.mine
   showChat(k)
-  $(k).innerHTML = (!m ? `<p>یادآوری‌ها سر ساعت تو پیام‌رسان ${c.name} هم میان، حتی وقتی کازیه بسته‌ست.${c.note}</p><p>هر حساب ${c.name} فقط به یه دستگاه وصل می‌شه. اگه تو گوشی یا یه مرورگر دیگه روشنش کردی، از اونجا قطع می‌شه و از این به بعد همین مرورگر می‌فرستدش.</p><p>برای این کار، ساعت و متن یادآوری‌های ${fa(Bale.AHEAD)} روز آینده از این مرورگر ${c.way}. ${store.sealed ? 'چون قفل رمز روشنه، فقط ساعتش می‌ره و متن کارت نمی‌ره.' : 'این متن‌ها رمزشده نیستن. شماره‌های بانکی ازشون برداشته می‌شن.'}</p>
+  $(k).innerHTML = (!m ? `<p>یادآوری‌ها سر ساعت تو پیام‌رسان ${c.name} هم میان، حتی وقتی کازیه بسته‌ست.${c.note}</p><p>${chatMany ? 'اگه تو گوشی یا یه مرورگر دیگه روشنش کردی، اینجا هم یه بار روشنش کن. همه وصل می‌مونن و یادآوری یکسان دو بار نمیاد.' : `هر حساب ${c.name} فقط به یه دستگاه وصل می‌شه. اگه تو گوشی یا یه مرورگر دیگه روشنش کردی، از اونجا قطع می‌شه و از این به بعد همین مرورگر می‌فرستدش.`}</p><p>برای این کار، ساعت و متن یادآوری‌های ${fa(Bale.AHEAD)} روز آینده از این مرورگر ${c.way}. ${store.sealed ? 'چون قفل رمز روشنه، فقط ساعتش می‌ره و متن کارت نمی‌ره.' : 'این متن‌ها رمزشده نیستن. شماره‌های بانکی ازشون برداشته می‌شن.'}</p>
       <form class="chat-form" data-k="${k}"><input type="tel" id="${k}-phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره موبایلی که باهاش تو ${c.name} هستی"><small>شماره موبایلی که باهاش تو ${c.name} هستی.${k === 'telegram' ? ' اگه مال ایران نیست، با + و کد کشور بنویسش.' : ''}</small><button class="soft">روشن کردن</button></form>`
     : m.state === 'wait' ? `<p>دو قدم مونده:</p><p>۱. ${c.word === 'بات' ? 'بات' : 'بازوی'} کازیه رو تو ${c.name} باز کن و «${c.button}» رو بزن.<br>۲. اونجا دکمه‌ی «فرستادن شماره‌ی من» رو بزن.</p><a class="soft" href="${c.link(encodeURIComponent(m.bot), esc(m.code))}" target="_blank" rel="noopener noreferrer">باز کردن ${c.word} تو ${c.name}</a><div class="line"><span class="words"><b><bdi dir="ltr" id="${k}-code">${esc(m.code)}</bdi></b><small>اگه ${c.word} کد خواست، این رو برای <bdi dir="ltr">@${esc(m.bot)}</bdi> بفرست. تا نیم ساعت کار می‌کنه.${k === 'telegram' ? ' شاید تا یه دقیقه طول بکشه که جواب بده.' : ''}</small></span>${copyB(m.code, 'کد')}</div><button class="text late" data-a="chat-off" data-v="${k}">بی‌خیال</button>`
     : `<p>روشنه. یادآوری‌ها به حساب ${c.name} با شماره‌ای میان که آخرش <bdi dir="ltr">${fa(m.last4)}</bdi> هست.${store.sealed ? ' چون قفل رمز روشنه، متن کارت تو پیام نمیاد.' : ''}</p><p>تغییرهای تازه وقتی به ${c.name} می‌رسن که کازیه تو همین مرورگر باز بشه. اگه ${fa(Bale.AHEAD)} روز بازش نکنی، پیام‌ها تموم می‌شن.</p>${m.late ? '<p class="late">سرور کازیه الان پیام نمی‌فرسته. تا درست بشه، روی گوشی هم یادآوری داشته باش.</p>' : ''}<button class="soft" data-a="chat-try" data-v="${k}">یه پیام آزمایشی بفرست</button><button class="text late" data-a="chat-off" data-v="${k}">خاموش کردن</button>`)
     + `<p role="status" id="${k}-say">${say}</p>`
 }
-async function findBots() { const l = await Bale.bots(); if (l) for (const k of APPS) { chats[k].bot = l[k]; showChat(k) } }
+async function findBots() { const l = await Bale.bots(); if (!l) return; const other = chatMany !== !!l.many; chatMany = !!l.many; for (const k of APPS) { chats[k].bot = l[k]; if (other && !chats[k].mine && !$(k + '-phone')?.value) drawChat(k); else showChat(k) } }
 /** Looks how the connections stand when the settings open, and while one waits for the user's steps in the other app, again every few seconds. */
 async function checkChats() {
   if (!store.lasting) return
@@ -3067,7 +3069,7 @@ function againChats() {
 }
 function chatChanged(k, before) {
   const c = chats[k]
-  drawChat(k, c.on && before.state === 'wait' ? 'وصل شد.' : !c.mine ? (before.state === 'wait' ? 'وصل نشد. وقت کد گذشت یا شماره‌ها یکی نبودن. دوباره شماره رو بنویس.' : `خاموش شده: یا تو خود ${c.name} قطعش کردی، یا رو یه دستگاه دیگه روشنش کردی.`) : '')
+  drawChat(k, c.on && before.state === 'wait' ? 'وصل شد.' : !c.mine ? (before.state === 'wait' ? 'وصل نشد. وقت کد گذشت یا شماره‌ها یکی نبودن. دوباره شماره رو بنویس.' : `خاموش شده: یا تو خود ${c.name} قطعش کردی، یا ${chatMany ? 'خیلی وقته کازیه رو اینجا باز نکردی' : 'رو یه دستگاه دیگه روشنش کردی'}.`) : '')
   if (c.on) sendChat(k)
 }
 /** One tap at a time. */
