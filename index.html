@@ -44,7 +44,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-wi
 .dots{display:flex;gap:3px;height:7px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--i)}[aria-pressed=true] .dots i{background:#fff}#diary>.soft{width:100%;margin-top:8px}
 #panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.phead{display:flex;align-items:center;gap:4px;margin-bottom:10px}.phead small{flex:1;padding-inline-start:8px}
 #text{width:100%;border:0;border-radius:14px;background:var(--field);padding:12px 14px;resize:none;line-height:1.75;display:block}#parts{display:grid;gap:16px;margin-top:14px}.part{display:grid;gap:8px;justify-items:start}.part>*{width:100%}.part>.text{width:auto}
-.line{display:flex;align-items:center;gap:8px}div.line{min-height:48px}.line .words b{white-space:normal;overflow-wrap:anywhere;font-weight:400}.note{display:flex;gap:8px;color:var(--soft);font-size:14px}.note.with{align-items:center}.note.with span{flex:1}.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.examples .soft{background:var(--card)}.message .examples{justify-content:center}.message .examples .soft{margin:0}.half button{font-size:16px;min-height:40px}.pays{border-top:1px solid var(--line)}
+.line{display:flex;align-items:center;gap:8px}div.line{min-height:48px}.line .words b{white-space:normal;overflow-wrap:anywhere;font-weight:400}.note{display:flex;gap:8px;color:var(--soft);font-size:14px}.note.with{align-items:center}.note.with span{flex:1}.talk{display:flex;gap:8px;margin:2px 0 8px}.talk a{width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center}.talk svg{width:26px;height:26px}.talk .whatsapp{color:#25d366}.talk .telegram{color:#26a5e4}.ringer{display:grid;gap:10px;margin-top:10px}.chips .keep{background:var(--fill);color:#fff}.chips button:disabled{opacity:.5}.part .chips+.note,.part .chips+.warn,.part .note+.warn{margin-top:10px}.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.examples .soft{background:var(--card)}.message .examples{justify-content:center}.message .examples .soft{margin:0}.half button{font-size:16px;min-height:40px}.pays{border-top:1px solid var(--line)}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code,#save-password,#lock input[type=password],#bale input,#telegram input,#account input,#gate input{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(520px,calc(100vw - 32px));max-height:86vh}dialog::backdrop{background:#0007}dialog .dhead{margin-bottom:6px}dialog section{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px;justify-items:start}dialog section>ul{width:100%}#locked{display:flex;gap:8px;width:100%}
 #snack{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--page);border-radius:14px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 30px #0004;z-index:5}#snack button{font-weight:700;min-height:36px;color:var(--c19)}
@@ -657,6 +657,33 @@ function readRemind(s) {
   if (from === null || p.length < 7) return null
   return { from, to: parseDay(p[1]), days: p[2].split(',').filter(Boolean).map(d => (+d + 1) % 7), at: +p[3] * 60 + +p[4], since: +p[5], snooze: +p[6], ring: p[7] === '1' }
 }
+const writeRemind = r => [isoDay(r.from), r.to === null ? '' : isoDay(r.to), r.days.map(d => (d + 5) % 7 + 1).sort().join(','), div(r.at / 60), r.at % 60, r.since, r.snooze, r.ring ? 1 : 0].join('|')
+/** How long before an appointment to remind, in minutes, with the words for one with an hour and for one with only a day. */
+const AHEADS = [[0, 'سر وقت', 'همون روز، ۹ صبح'], [15, 'یه ربع قبل'], [60, 'یه ساعت قبل'], [1440, 'یه روز قبل', 'روز قبلش، ۹ صبح']]
+/** The minute an appointment is reminded of; without an hour it is nine in the morning, as for payments. */
+const minuteOf = due => due.day * 1440 + (due.start ?? 540)
+const momentOf = r => timeAt(r.from, r.at)
+/** A single reminder [ahead] minutes before the appointment. */
+const remindAhead = (due, ahead, now, ring = true) => { const m = minuteOf(due) - ahead; return { from: div(m / 1440), to: null, days: [], at: m % 1440, since: now, snooze: 0, ring } }
+/** Which of AHEADS a reminder is, or null. */
+function aheadOf(due, r) {
+  if (due.day === null || !r || r.days.length) return null
+  const n = minuteOf(due) - r.from * 1440 - r.at
+  return AHEADS.some(([a, , day]) => a === n && (due.start !== null || day)) ? n : null
+}
+/** An hour before, or at the hour itself when it is nearer than that; null for a day without an hour and for what has passed. */
+function firstRemind(due, now) {
+  if (due.day === null || due.start === null) return null
+  return [60, 0].map(a => remindAhead(due, a, now)).find(r => momentOf(r) > now) ?? null
+}
+/** The reminder [r] of an appointment that moves from [old] to [due]: it keeps its distance, and goes when the day goes. One that was set for a time of its own stays. */
+function movedRemind(old, due, r, now) {
+  const ahead = aheadOf(old, r)
+  if (ahead === null) return r
+  if (due.day === null) return null
+  const to = a => remindAhead(due, a, now, r.ring), kept = to(due.start === null && ahead % 1440 ? 0 : ahead)
+  return momentOf(kept) <= now && momentOf(to(0)) > now ? to(0) : kept
+}
 /** The first time to ring later than [after], or null when it is over. */
 function nextRemind(r, after) {
   const start = Math.max(after, r.since)
@@ -960,7 +987,7 @@ function blocks(entries) {
   return all
 }
 
-return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, nextRemind, nextPayRing, describeRemind, isPayText, kindIn, amountIn, toman, dayIn, hoursIn, meetingIn, otherHalf, partName, planIn, view, isPaid, isLate, nextRing, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
+return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, writeRemind, AHEADS, momentOf, remindAhead, aheadOf, firstRemind, movedRemind, nextRemind, nextPayRing, describeRemind, isPayText, kindIn, amountIn, toman, dayIn, hoursIn, meetingIn, otherHalf, partName, planIn, view, isPaid, isLate, nextRing, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
 })()
 /* ==== follow.js ==== */
 const follow_js = (() => {
@@ -1034,6 +1061,8 @@ const sign = (g, cls = '') => `<i class="sign ${g} ${cls}">${icon(SIGNS[g][1])}<
 const copyB = (text, what) => `<button class="ghost" data-a="copy" data-v="${esc(text)}" aria-label="کپی ${esc(what)}" title="کپی">${icon('copy')}</button>`
 const heading = v => v.title || (v.phones[0] ? prettyPhone(v.phones[0].dial) : v.accounts[0] ? `${accountWord[v.accounts[0].kind]} ${v.accounts[0].bank ?? ''}` : v.links[0] ? 'جا روی نقشه' : v.text)
 const payName = (p, i) => (p.monthly ? `${p.kind === 'Loan' ? 'قسط' : 'پرداخت'} ${persianDigits(i + 1)}${p.count ? ' از ' + persianDigits(p.count) : ''}` : P.PAY_KINDS[p.kind])
+/** Opens a chat with a mobile number that is not saved anywhere. As in the Android app only these two, because only they have a link for a bare number. */
+const chatRow = dial => { const n = /^09[0-9]{9}$/.test(dial) ? '98' + dial.slice(1) : /^\+[0-9]+$/.test(dial) ? dial.slice(1) : ''; return !n ? '' : `<div class="talk">${[['whatsapp', 'واتساپ', 'https://wa.me/'], ['telegram', 'تلگرام', 'https://t.me/+']].map(([id, name, to]) => `<a class="${id}" data-a="go" href="${to}${n}" target="_blank" rel="noopener noreferrer" aria-label="چت ${name}" title="چت ${name}">${icon('brand_' + id)}</a>`).join('')}</div>` }
 /** The next day of a card in words, with its hours. */
 const whenOf = (v, today, now) => {
   const d = P.nextDay(v, today, now) ?? v.dueNow
@@ -1047,13 +1076,13 @@ const entryTick = e => ((e.bell ? !e.v.pay && !e.v.remind.days.length : e.v.pay 
 /** The tick of what comes next. */
 const nextTick = v => (v.pay ? v.unpaid >= 0 : v.doneFor !== null && !v.done) ? tickB(v, Math.max(0, v.unpaid), false) : ''
 
-return { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB, entryTick, nextTick }
+return { esc, icon, SIGNS, sign, copyB, heading, payName, chatRow, whenOf, tickB, entryTick, nextTick }
 })()
 /* ==== phone.js ==== */
 const phone_js = (() => {
 const { ICONS } = icons_js
 const { persianDigits, prettyPhone, accountWord } = read_js
-const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB, entryTick, nextTick } = bits_js
+const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf, tickB, entryTick, nextTick, chatRow } = bits_js
 const P = plan_js
 /* The narrow layout, drawn like the Android app (Screens.kt, DiaryPage.kt). Only makes HTML; ui.js decides what is shown. */
 
@@ -1073,10 +1102,10 @@ const phoneRow = (dial, label, touch) => `<div class="reach"><span class="words"
   : `<button class="round" data-a="copy" data-v="${esc(dial)}" aria-label="کپی شماره" title="کپی">${icon('copy')}</button>`}</div>`
 const lead = (name, words, cls = '') => `<p class="lead ${cls}">${icon(name)}<span>${words}</span></p>`
 
-/** Everything in a card that can be called, opened or copied. */
-function reachRows(v, touch) {
+/** Everything in a card that can be called, opened or copied. [chat]: also the messengers, on an opened card. */
+function reachRows(v, touch, chat = false) {
   return [
-    ...v.phones.map(x => phoneRow(x.dial, v.labels[x.dial], touch)),
+    ...v.phones.map(x => phoneRow(x.dial, v.labels[x.dial], touch) + (chat ? chatRow(x.dial) : '')),
     ...v.accounts.map(a => `<button class="bar" data-a="copy" data-v="${esc(a.number)}" aria-label="کپی ${accountWord[a.kind]}">${icon('bank')}<span class="clip">${accountWord[a.kind]} ${esc(a.bank ?? '')}</span><bdi dir="ltr">•••• ${persianDigits(a.number.slice(-4))}</bdi>${icon('copy')}</button>${a.error ? '<small class="late">شماره‌ش درست نیست، یه بار چک کن</small>' : ''}`),
     ...v.links.map(l => `<a class="bar" data-a="go" href="${esc(l.target)}" target="_blank" rel="noopener noreferrer">${icon(l.isMap ? 'route' : 'globe')}<span class="clip">${l.isMap ? 'مسیریابی' : `${l.service ? esc(l.service.label) + ' ' : ''}<bdi>${esc(l.label)}</bdi>`}</span>${icon('open')}</a>`),
     ...(v.address !== null && !v.links.some(l => l.isMap) ? [`<div class="reach"><a class="bar" data-a="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener noreferrer">${icon('route')}<span class="clip">پیدا کردن روی نقشه</span></a><button class="round" data-a="copy" data-v="${esc(v.address)}" aria-label="کپی آدرس">${icon('copy')}</button></div>`] : []),
@@ -2310,7 +2339,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.16.2'
+const VERSION = '0.16.4'
 
 return { CLIENT, VERSION }
 })()
@@ -2338,7 +2367,7 @@ const TIPS = [
   ['کد اتصال', 'یه جای امن نگهش دار. بدون اون، کارت‌هایی که تو درایو هستن باز نمی‌شن.'],
   ['قفل با رمز', 'کارت‌ها رو تو همین مرورگر رمزشده نگه می‌داره. اگه رمزش یادت بره، هیچ‌کس نمی‌تونه بازشون کنه.'],
   ['چی به بقیه می‌رسه؟', 'فقط وقتی خودت اشتراک، لینک، نقشه، تماس یا پیامک رو بزنی، همون مورد به اپ یا سایتی که باز می‌شه می‌رسه. کازیه پیامک‌ها، تاریخچه‌ی تماس و مخاطبین گوشیت رو نمی‌خونه.'],
-  ['یادآوری', 'اگه نوتیف رو تو تنظیمات، بخش «اعلانات»، روشن کنی، تا وقتی کازیه تو مرورگر بازه، یادآوری همون‌جا هم میاد. وقتی کازیه بسته یا قفله نمیاد. اگه «یادآوری تو بله» یا «یادآوری تو تلگرام» رو روشن کنی، موقع بسته بودن کازیه هم همون‌جا پیام میاد. تا ۵ دستگاه می‌تونن با هم به یه حساب بله یا تلگرام وصل بمونن. برای این‌که مطمئن باشی از دستت نمی‌ره، روی گوشی هم داشته باشش.'],
+  ['یادآوری', 'قراری که ساعت داره، یه ساعت قبلش یادآوری می‌گیره. تو خود کارت می‌تونی وقتش رو عوض کنی یا برش داری. برای هر کارت دیگه‌ای هم می‌شه یادآوری گذاشت. اگه نوتیف رو تو تنظیمات، بخش «اعلانات»، روشن کنی، تا وقتی کازیه تو مرورگر بازه، یادآوری همون‌جا هم میاد. وقتی کازیه بسته یا قفله نمیاد. اگه «یادآوری تو بله» یا «یادآوری تو تلگرام» رو روشن کنی، موقع بسته بودن کازیه هم همون‌جا پیام میاد. تا ۵ دستگاه می‌تونن با هم به یه حساب بله یا تلگرام وصل بمونن. اگه گوشی و وب هر دو به گوگل‌درایو وصل باشن، یادآوری به گوشی هم می‌رسه، ولی ممکنه نیم ساعت یا بیشتر طول بکشه.'],
 ]
 
 return { EXAMPLES, TIPS }
@@ -2348,7 +2377,7 @@ const ui_js = (() => {
 const { ICONS } = icons_js
 const { latinDigits, persianDigits, prettyPhone, accountWord, fold, without } = read_js
 const { tie, follow, written, gone, newDay, ticks } = follow_js
-const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf: whenIs, entryTick, nextTick } = bits_js
+const { esc, icon, SIGNS, sign, copyB, heading, payName, whenOf: whenIs, entryTick, nextTick, chatRow } = bits_js
 const { Store } = store_js
 const { openBackup, writeBackup, WrongKey } = crypt_js
 const { samples } = samples_js
@@ -2377,12 +2406,14 @@ const at = { group: '', tag: '', open: null, day: today, month: P.monthStart(tod
   /** What the opened card held before its words were changed, for follow.js. */
   tie: null,
   /** The opened card that became an appointment by its words, and the one for which the user took that back. */
-  made: null, refused: null }
+  made: null, refused: null,
+  /** The form for a reminder of the user's own, while it is open: { week, from, to, days, at, pick }. */
+  ringer: null }
 /** Narrow windows and phones look like the Android app. */
 const NARROW = matchMedia('(max-width:760px),(pointer:coarse) and (max-height:500px)'), phone = () => NARROW.matches
 /** Stands for cards with a reminder in the filter; no real group name holds a line break. */
 const REMINDING = '\n'
-const store = new Store(() => { draw(); soon() }, async () => { await loadFolders(); await sync.open() }, anew => { flush(true); if (anew) startAnew() }, on => { document.body.classList.toggle('stuck', on); $('stuck').hidden = !on })
+const store = new Store(() => { draw(); soon(); ringSoon() }, async () => { await loadFolders(); await sync.open() }, anew => { flush(true); if (anew) startAnew() }, on => { document.body.classList.toggle('stuck', on); $('stuck').hidden = !on })
 const sync = new Sync({ store, drive: Drive, changed: () => draw(), before: () => flush(), lock: work => (navigator.locks ? navigator.locks.request('kazieh-sync', work) : work()) })
 /** Folders are the groups of the cards. One without cards is only known to this browser. */
 let empties = []
@@ -2559,7 +2590,7 @@ function takeOffer(id) {
   const v = P.view(store.get(id)), o = offer(v)
   if (!o) return
   const due = P.writeDue({ day: o.day, start: o.start ?? null, end: o.end ?? null, place: '' })
-  store.change(id, v.pay ? { due, pay: P.writePay({ ...v.pay, monthly: o.plan.monthly, count: o.plan.monthly ? o.plan.count : 0, remind: v.pay.remind ?? 1, since: Date.now() }) } : { due })
+  change(id, v.pay ? { due, pay: P.writePay({ ...v.pay, monthly: o.plan.monthly, count: o.plan.monthly ? o.plan.count : 0, remind: v.pay.remind ?? 1, since: Date.now() }) } : { due })
 }
 
 /** "۳ میلیون تومان، فردا، ۱۷:۰۰" for a change as follow.js gives it. */
@@ -2574,15 +2605,16 @@ function followed(v) {
 
 const hhmm = m => (m === null ? '' : `${String(Math.trunc(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
 function details(v) {
-  const o = offer(v), p = v.pay, out = [], twin = twinOf(v.id)
+  const o = offer(v), p = v.pay, p0 = p, out = [], twin = twinOf(v.id)
   if (twin) out.push(`<section class="part"><p class="note">این کارت رو دو جا هم‌زمان عوض کردی، برای همین هر دو نسخه موند. هر کدوم رو نمی‌خوای بنداز تو سطل زباله.</p><button class="soft wide" data-a="open" data-v="${esc(twin)}">دیدن اون یکی نسخه</button></section>`)
   if (at.made === v.id && v.due.day !== null) out.push(`<p class="note with" role="status">${icon('ok')}<span>رفت تو سررسید: ${planWords(v.due)}</span><button class="text" data-a="unmake">برگردون</button></p>`)
   const half = v.pay || v.due.day === null ? null : P.otherHalf(v.text, v.due)
   if (half) out.push(`<div class="chips half" role="group" aria-label="صبح یا شب">${[v.due, half].sort((a, b) => a.start - b.start).map(h => `<button data-a="half" data-v="${h.start}" aria-pressed="${h.start === v.due.start}">${P.partName(h.start)}</button>`).join('')}</div>`)
+  if (!p0 && v.due.day !== null) out.push(remindPart(v))
   if (o) out.push(`<button class="soft wide" data-a="offer">${icon('cal')}<span>بذار تو سررسید: ${esc(o.words)}</span></button>`)
   out.push(followed(v))
-  if (phone()) { const l = Phone.reachRows(v, TOUCH); if (l) out.push(`<div class="reaches">${l}</div>`) }
-  const reach = phone() ? [] : v.phones.map(x => line(esc(v.labels[x.dial] ?? ''), TOUCH ? `<a href="tel:${esc(x.dial)}"><bdi dir="ltr">${prettyPhone(x.dial)}</bdi></a>` : `<bdi dir="ltr">${prettyPhone(x.dial)}</bdi>`, copyB(x.dial, 'شماره')))
+  if (phone()) { const l = Phone.reachRows(v, TOUCH, true); if (l) out.push(`<div class="reaches">${l}</div>`) }
+  const reach = phone() ? [] : v.phones.map(x => line(esc(v.labels[x.dial] ?? ''), TOUCH ? `<a href="tel:${esc(x.dial)}"><bdi dir="ltr">${prettyPhone(x.dial)}</bdi></a>` : `<bdi dir="ltr">${prettyPhone(x.dial)}</bdi>`, copyB(x.dial, 'شماره')) + chatRow(x.dial))
     .concat(v.links.map(l => line(l.service ? esc(l.service.label) : l.isMap ? 'روی نقشه' : 'سایت', `<a href="${esc(l.target)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.label)}</bdi></a>`, copyB(l.target, 'لینک'))),
       v.address ? [line(`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener noreferrer">دیدن روی نقشه</a>`, esc(v.address), copyB(v.address, 'آدرس'))] : [])
   if (reach.length) out.push(part('تماس', reach.join('')))
@@ -2598,13 +2630,41 @@ function details(v) {
     <button class="soft wide" data-a="pick" aria-expanded="${at.pick}">${icon('cal')}<span>${d.day === null ? 'انتخاب روز' : (p?.monthly ? 'اولین بار: ' : '') + P.fullDate(d.day)}</span></button>
     ${at.pick ? `<div class="picker">${month(d.day, 'set-day')}${d.day !== null ? '<button class="text" data-a="no-day">برداشتن از سررسید</button>' : ''}</div>` : ''}
     ${d.day !== null && !p ? `<div class="fields"><label>از ساعت<input type="time" id="f-from" value="${hhmm(d.start)}"></label><label>تا ساعت<input type="time" id="f-to" value="${hhmm(d.end)}" ${d.start === null ? 'disabled' : ''}></label><label class="full">کجا<input id="f-place" value="${esc(d.place)}"></label></div>` : ''}
-    ${v.remind ? `<p class="note">${icon('bell')}${Bell.isOn() || chatOn() ? 'یادآوری' : 'رو گوشی یادآوری می‌کنه'}: ${P.describeRemind(v.remind, today)}</p>` : ''}
-    ${p ? pays(v) : ''}${v.doneFor !== null ? `<button class="soft wide" data-a="tick" data-v="${esc(v.id)}" aria-pressed="${v.done}">${icon('ok')}<span>${v.done ? 'انجام شده. برگردون' : 'انجام شد'}</span></button>` : ''}
+    ${p ? pays(v) + payRemind(v) : ''}${v.doneFor !== null ? `<button class="soft wide" data-a="tick" data-v="${esc(v.id)}" aria-pressed="${v.done}">${icon('ok')}<span>${v.done ? 'انجام شده. برگردون' : 'انجام شد'}</span></button>` : ''}
     <button class="text" data-a="${p ? 'not-pay' : 'is-pay'}">${p ? 'این کارت مالی نیست' : 'این یه پرداخته'}</button>`))
+  if (p ? v.remind : v.due.day === null) out.push(remindPart(v))
   out.push(part('پوشه', `<div class="chips">${folderNames().map(g => `<button data-a="in-group" data-v="${esc(g)}" aria-pressed="${v.groups.includes(g)}">${esc(g)}</button>`).join('')}<input id="f-group" maxlength="30" placeholder="پوشه‌ی تازه" aria-label="پوشه‌ی تازه"></div>`))
   out.push(pin)
   return out.join('')
 }
+/** Where reminders arrive now. The phone only gets them through Google Drive. */
+const ways = () => [...(Bell.isOn() ? ['نوتیف این مرورگر'] : []), ...APPS.filter(k => chats[k].on).map(k => chats[k].name)]
+function waysLine() {
+  const l = ways()
+  return l.length ? `<p class="note">خبرش میاد تو: ${l.join('، ')}</p>` : store.lasting && document.querySelector('link[rel=manifest]') ? `<div class="warn"><p>هنوز معلوم نکردی یادآوری کجا بیاد: نوتیف مرورگر، بله یا تلگرام.</p><button class="soft" data-a="alerts">${icon('bell')}روشن کردن اعلان‌ها</button></div>` : ''
+}
+/** The reminder of a card: a few taps for an appointment, and a form for any other time. */
+function remindPart(v) {
+  const r = v.remind, d = v.due, ahead = P.aheadOf(d, r), next = P.nextRing(v, now), own = r && ahead === null, chip = (a, x, words, on) => `<button data-a="${a}" data-v="${x}" aria-pressed="${on}">${words}</button>`
+  const quick = d.day === null ? [] : P.AHEADS.map(([a, timed, day]) => [a, d.start === null ? day : timed]).filter(([a, words]) => words && (a === ahead || P.momentOf(P.remindAhead(d, a, now)) > now))
+  // Nothing to remind of once the day has passed.
+  if (!r && !at.ringer && d.day !== null && !quick.length) return ''
+  const list = quick.map(([a, words]) => chip('remind', a, words, a === ahead)).join('') + chip('ringer', '', r || d.day !== null ? 'وقت دیگه…' : 'گذاشتن یادآوری', !!own) + (r || d.day !== null ? chip('remind', '', 'بدون یادآوری', !r) : '')
+  return part('یادآوری', `<div class="chips">${list}</div>${at.ringer ? ringer() : r ? `<p class="note">${icon('bell')}${next ? P.describeRemind(r, today) : v.done && !r.days.length ? 'انجام شده، پس دیگه خبر نمی‌ده.' : 'این یادآوری تموم شده.'}</p>${next ? waysLine() : ''}` : ''}`)
+}
+const ringerNow = () => { const f = at.ringer; return { from: f.from, to: f.week ? f.to : null, days: f.week ? f.days : [], at: f.at, since: Date.now(), snooze: 0, ring: P.view(store.get(at.open)).remind?.ring ?? true } }
+function ringer() {
+  const f = at.ringer, r = ringerNow(), next = f.at === null ? null : P.nextRemind(r, r.since), seg = (k, words) => `<button data-a="ringer-week" data-v="${k}" aria-pressed="${f.week === !!k}">${words}</button>`
+  const day = (k, words) => `<button class="soft wide" data-a="ringer-pick" data-v="${k}" aria-expanded="${f.pick === k}">${icon('cal')}<span>${words}</span></button>${f.pick === k ? `<div class="picker">${month(f[k], 'ringer-day')}${k === 'to' && f.to !== null ? '<button class="text" data-a="ringer-day" data-v="">بدون تاریخ پایان</button>' : ''}</div>` : ''}`
+  return `<div class="ringer"><div class="chips">${seg('', 'یک‌بار')}${seg(1, 'روزهای هفته')}</div>
+    ${f.week ? `<div class="chips"><button data-a="ringer-on" data-v="all" aria-pressed="${f.days.length === 7}">هر روز</button>${P.WEEK.map((n, i) => `<button data-a="ringer-on" data-v="${i}" aria-pressed="${f.days.includes(i)}">${n}</button>`).join('')}</div>` : ''}
+    ${day('from', (f.week ? 'از ' : '') + P.dateLabel(f.from, today))}${f.week ? day('to', f.to === null ? 'بدون تاریخ پایان' : 'تا ' + P.dateLabel(f.to, today)) : ''}
+    <div class="fields"><label>ساعت<input type="time" id="f-ring" value="${hhmm(f.at)}"></label></div>
+    <p class="${next || f.week && !f.days.length || f.at === null ? 'note' : 'late'}" role="status">${f.at === null ? 'ساعتش رو بذار.' : f.week && !f.days.length ? 'روزهای هفته رو انتخاب کن.' : next ? `اولین یادآوری: ${P.dateLabel(P.dayOf(next), today)} ساعت ${P.clock(f.at)}` : f.week ? 'تو این بازه هیچ یادآوری‌ای نمی‌افته.' : 'این ساعت گذشته. یه وقت دیگه انتخاب کن.'}</p>
+    <div class="chips"><button class="keep" data-a="ringer-save" ${next ? '' : 'disabled'}>ذخیره‌ی یادآوری</button><button data-a="ringer-close">بی‌خیال</button></div></div>`
+}
+/** A payment is reminded of at nine in the morning, some days ahead. */
+const payRemind = v => (v.due.day === null || v.unpaid < 0 ? '' : `<h3>یادآوری، ساعت ۹ صبح</h3><div class="chips">${[['', 'بدون یادآوری'], [0, 'همون روز'], [1, '۱ روز قبل'], [3, '۳ روز قبل']].map(([k, words]) => `<button data-a="pay-remind" data-v="${k}" aria-pressed="${v.given && (v.pay.remind ?? '') === k || !v.given && k === ''}">${words}</button>`).join('')}</div>${P.nextPayRing(v, now) ? waysLine() : ''}`)
 function pays(v) {
   if (v.due.day === null && v.pay.monthly) return ''
   const n = v.payDays.length, from = at.allPays || n < 6 ? 0 : Math.max(0, Math.min((v.unpaid < 0 ? n : v.unpaid) - 1, n - 4)), to = at.allPays || n < 6 ? n : from + 4
@@ -2804,12 +2864,33 @@ function saveNew() {
   if (at.aim !== null) card.due = P.writeDue({ day: at.aim, start: h.start, end: h.end, place: '' }); else if (plan) card.due = P.writeDue(plan)
   if (inFolder()) card.groups = [at.tag]
   $('box').value = ''; at.aim = null; keepDraft(); grow($('box'))
-  if (phone()) { if (!inFolder()) at.tag = ''; store.add(card); open(id); if (plan) { at.made = id; at.tie = tie(P.view(card), today); draw() } return }
+  if (phone()) { if (!inFolder()) at.tag = ''; add(card); open(id); if (plan) { at.made = id; at.tie = tie(P.view(card), today); draw() } return }
   const v = P.view(card), o = offer(v)
-  store.add(card).then(ok => { if (!ok) snack('این مرورگر چیزی نگه نمی‌داره. با بستن صفحه، این کارت از بین می‌ره.') })
-  if (plan) return snack(`رفت تو سررسید: ${planWords(plan)}`, 'برگردون', () => store.change(id, { due: undefined }))
+  add(card).then(ok => { if (!ok) snack('این مرورگر چیزی نگه نمی‌داره. با بستن صفحه، این کارت از بین می‌ره.') })
+  if (plan) return snack(madeWords(plan, id), 'برگردون', () => change(id, { due: undefined }))
   snack(`رفت تو ${inFolder() ? `پوشه‌ی «${at.tag}»` : `«${SIGNS[v.sign][0]}»`}`, o ? 'بذار تو سررسید: ' + o.words : 'باز کن', () => (o ? takeOffer(id) : open(id)))
 }
+/**
+ * Every change of a card's day or hour goes through here, so that its reminder goes along. A card that gets an hour is an appointment, and is reminded of an hour before by itself;
+ * whoever takes that off is not asked again.
+ */
+function change(id, c) {
+  const card = store.get(id), v = card && P.view(card)
+  const pays = v && !!P.view({ ...card, ...c }).pay
+  if (v && 'due' in c && !('remind' in c) && !pays) {
+    const due = P.readDue(c.due), t = Date.now()
+    const r = v.remind ? P.movedRemind(v.due, due, v.remind, t) : v.due.start === null ? P.firstRemind(due, t) : null
+    if (r !== v.remind) c = { ...c, remind: r ? P.writeRemind(r) : undefined }
+  } else if (pays && !v.pay && ('due' in c || c.pay) && P.aheadOf(v.due, v.remind) !== null) c = { ...c, remind: undefined } // A payment has reminders of its own.
+  return store.change(id, c)
+}
+/** The same for a card that is new. */
+function add(card) {
+  const r = card.due && !P.view(card).pay ? P.firstRemind(P.readDue(card.due), Date.now()) : null
+  return store.add(r ? { ...card, remind: P.writeRemind(r) } : card)
+}
+/** Where the news of an appointment that made itself will be, for the message. */
+const madeWords = (names, id) => { const r = store.get(id) && P.view(store.get(id)).remind; return `رفت تو سررسید: ${planWords(names)}${!r ? '' : ways().length || sync.about?.key ? `. یادآوری: ساعت ${P.clock(r.at)}` : '. اعلان‌ها خاموشن، پس خبری نمیاد'}` }
 /** The day a new card is written for. An hour in the words beats the hour that was tapped in the diary. Its hours and money are read from the words again with every change, until the user sets them. */
 function planned({ day, hour, pay, touched }, text) {
   if (day === null || touched) return {}
@@ -2824,11 +2905,11 @@ function write(day = null, hour = null, pay = false) {
   // A new card would be missing from a list that is narrowed down.
   if (at.page === 'list') { at.group = ''; if (!inFolder()) at.tag = ''; if (phone()) { $('box').value = ''; keepDraft() } }
   at.tie = at.made = at.refused = null; at.fresh = { id: crypto.randomUUID(), day, hour, pay, touched: false, folder: at.page === 'list' ? inFolder() : '' }
-  at.open = at.fresh.id; at.pick = at.allPays = at.more = at.edited = false
+  at.open = at.fresh.id; at.ringer = null; at.pick = at.allPays = at.more = at.edited = false
   // At once, because a phone shows its keyboard only within the tap.
   drawOpen(); $('panel').scrollTop = 0; $('text').focus()
 }
-const put = change => { if (at.fresh) at.fresh.touched = true; at.tie = at.made = null; store.change(at.open, change) }
+const put = c => { if (at.fresh) at.fresh.touched = true; at.tie = at.made = null; change(at.open, c) }
 let typing = 0
 /** Makes an appointment of the opened card when its new words name one. An old card is not planned because somebody opens it, only when somebody writes. */
 function plan(card, old, leaving) {
@@ -2837,30 +2918,30 @@ function plan(card, old, leaving) {
   const due = P.writeDue(names), id = card.id
   at.made = id; at.tie = tie(P.view({ ...card, due }), today)
   // Whoever leaves in the middle of a word is told in passing.
-  if (leaving) snack(`رفت تو سررسید: ${planWords(names)}`, 'برگردون', () => store.change(id, { due: undefined }))
+  if (leaving) queueMicrotask(() => snack(madeWords(names, id), 'برگردون', () => change(id, { due: undefined })))
   return { due }
 }
 /** Saves what is typed in an opened card. A card that was emptied goes to the trash with its last words. */
 function flush(leaving = false) {
   clearTimeout(typing); typing = 0
   const t = $('text'), card = store.get(t.dataset.id), fresh = at.fresh?.id === t.dataset.id ? at.fresh : null
-  if (!card && fresh) { if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; const made = { id: fresh.id, text: t.value, at: Date.now(), ...(fresh.folder ? { groups: [fresh.folder] } : {}), ...planned(fresh, t.value) }; store.add({ ...made, ...plan(made, '', leaving) }) } return }
+  if (!card && fresh) { if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; const made = { id: fresh.id, text: t.value, at: Date.now(), ...(fresh.folder ? { groups: [fresh.folder] } : {}), ...planned(fresh, t.value) }; add({ ...made, ...plan(made, '', leaving) }) } return }
   if (!card || card.deleted || t.value === t.dataset.base) return
   if (t.value.trim()) {
     const old = t.dataset.base
     at.edited = true; t.dataset.base = t.value
     if (at.tie?.id !== card.id) at.tie = tie(P.view(card))
     const mine = fresh ? planned(fresh, t.value) : {}, v = P.view({ ...card, text: t.value })
-    let change = mine.due ? mine : written(follow(at.tie, v, today).change, v)
+    let c = mine.due ? mine : written(follow(at.tie, v, today).change, v)
     // Words that turn out to be about money are offered a plan of their own.
-    if (at.made === card.id && v.pay) { change = { due: undefined }; at.made = null }
-    else if (at.made === card.id) at.tie = tie(P.view({ ...card, text: t.value, ...change }), today)
-    else if (!mine.due) change = { ...change, ...plan({ ...card, text: t.value }, old, leaving) }
-    store.change(card.id, { text: t.value, ...change })
+    if (at.made === card.id && v.pay) { c = { due: undefined }; at.made = null }
+    else if (at.made === card.id) at.tie = tie(P.view({ ...card, text: t.value, ...c }), today)
+    else if (!mine.due) c = { ...c, ...plan({ ...card, text: t.value }, old, leaving) }
+    change(card.id, { text: t.value, ...c })
   }
   else if (leaving) trash(card.id)
 }
-function open(id) { flush(true); at.fresh = at.tie = at.made = at.refused = null; at.open = id; at.pick = at.allPays = at.more = at.edited = false; const d = store.get(id) && P.view(store.get(id)).due.day; at.month = P.monthStart(d ?? at.day); draw(); queueMicrotask(() => $('panel').scrollTo?.(0, 0)) }
+function open(id) { flush(true); at.fresh = at.tie = at.made = at.refused = at.ringer = null; at.open = id; at.pick = at.allPays = at.more = at.edited = false; const d = store.get(id) && P.view(store.get(id)).due.day; at.month = P.monthStart(d ?? at.day); draw(); queueMicrotask(() => $('panel').scrollTo?.(0, 0)) }
 function close() {
   const told = at.made
   flush(true)
@@ -2933,6 +3014,19 @@ const DO = {
   },
   pin() { const v = opened(); store.change(at.open, { pin: v.pin ? undefined : Date.now() }) },
   trash: () => trash(at.open), offer() { if (at.fresh) at.fresh.touched = true; takeOffer(at.open); at.tie = null }, pick() { at.pick = !at.pick; at.month = P.monthStart(opened().due.day ?? today) },
+  remind(k) { const v = opened(); at.ringer = null; store.change(at.open, { remind: k === '' ? undefined : P.writeRemind(P.remindAhead(v.due, +k, Date.now(), v.remind?.ring ?? true)) }) },
+  'pay-remind'(k) { setPay({ remind: k === '' ? null : +k, snooze: 0 }) },
+  ringer() {
+    if (at.ringer) { at.ringer = null; return }
+    const { remind: r, due: d } = opened(), t = new Date(Date.now() + 36e5), ahead = d.day !== null && d.day >= today
+    at.ringer = r ? { week: r.days.length > 0, from: r.days.length ? r.from : Math.max(r.from, today), to: r.to, days: r.days, at: r.at, pick: '' }
+      : { week: false, from: ahead ? d.day : P.dayOf(+t), to: null, days: [], at: ahead && d.start !== null ? Math.max(0, d.start - 60) : t.getHours() * 60, pick: '' }
+  },
+  'ringer-close'() { at.ringer = null }, 'ringer-week'(k) { at.ringer.week = !!k; at.ringer.pick = '' },
+  'ringer-on'(k) { const f = at.ringer; f.days = k === 'all' ? (f.days.length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6]) : f.days.includes(+k) ? f.days.filter(d => d !== +k) : [...f.days, +k] },
+  'ringer-pick'(k) { const f = at.ringer; f.pick = f.pick === k ? '' : k; at.month = P.monthStart(f[k] ?? today) },
+  'ringer-day'(d) { const f = at.ringer; f[f.pick] = d === '' ? null : +d; f.pick = '' },
+  'ringer-save'() { const r = ringerNow(); if (!P.nextRemind(r, r.since)) return; at.ringer = null; store.change(at.open, { remind: P.writeRemind(r) }) },
   'set-day'(d) { at.pick = false; setPlan(+d) }, 'no-day'() { at.pick = false; setPlan(null) },
   'take-words'() {
     const v = opened(), { offer } = follow(at.tie, v, today)
@@ -3059,11 +3153,11 @@ function drawAlerts() {
   $('alerts-row').querySelector('small').textContent = on.length ? 'روشن: ' + on.join('، ') : 'همه خاموشن'
 }
 function drawBell(say = '') {
-  $('bells').hidden = !Bell.able() || !store.lasting; drawAlerts()
+  $('bells').hidden = !Bell.able() || !store.lasting; drawAlerts(); draw()
   const where = TOUCH ? 'تا وقتی کازیه جلوت بازه' : 'تا وقتی کازیه تو مرورگر بازه، حتی تو یه تب دیگه'
   $('bell').innerHTML = (Bell.refused() ? '<p>این مرورگر اجازه‌ی نوتیف کازیه رو بسته. از تنظیمات سایت (آیکون کنار آدرس صفحه) یا تنظیمات خود دستگاه، Notifications رو باز کن و صفحه رو تازه کن.</p>'
     : Bell.isOn() ? `<p>روشنه. ${where}، یادآوری‌ها سر ساعت نوتیف می‌شن.${store.sealed ? ' چون قفل رمز روشنه، متن کارت تو نوتیف نمیاد و وقتی کازیه قفله هم نوتیفی نمیاد.' : ''}</p><button class="soft" data-a="bell-try">یه نوتیف آزمایشی بفرست</button><button class="text late" data-a="bell-off">خاموش کردن</button>`
-    : `<p>${where}، یادآوری‌ها سر ساعت با نوتیف میان. وقتی کازیه بسته باشه نوتیفی نمیاد، پس زنگ اصلی همون گوشیه.</p><button class="soft" data-a="bell-on">روشن کردن نوتیف</button>`) + `<p role="status">${say}</p>`
+    : `<p>${where}، یادآوری‌ها سر ساعت با نوتیف میان. وقتی کازیه بسته باشه نوتیفی نمیاد. برای اون وقت‌ها بله یا تلگرام رو روشن کن.</p><button class="soft" data-a="bell-on">روشن کردن نوتیف</button>`) + `<p role="status">${say}</p>`
 }
 Object.assign(DO, {
   'bell-on': () => { Bell.turnOn().then(ok => drawBell(ok ? 'نوتیف روشن شد.' : Bell.refused() ? '' : 'اجازه داده نشد.'), () => drawBell('این مرورگر نوتیف رو قبول نکرد.')) },
@@ -3083,7 +3177,7 @@ let chatTimer = 0
 /** Whether the host keeps several devices connected; an older bale.php there keeps only the last one. */
 let chatMany = false
 const CHAT_TROUBLE = { phone: 'شماره درست نیست. مثل ۰۹۱۲۰۰۰۰۰۰۰ بنویسش.', often: 'زیاد امتحان شده. یه ساعت دیگه دوباره بزن.', net: 'به سرور کازیه وصل نشدم. اینترنت رو چک کن و دوباره بزن.' }
-const chatNow = (k, m) => { const c = chats[k], was = JSON.stringify(c.mine); c.mine = m; c.on = m?.state === 'on'; return was !== JSON.stringify(m) }
+const chatNow = (k, m) => { const c = chats[k], was = JSON.stringify(c.mine), on = c.on; c.mine = m; c.on = m?.state === 'on'; if (on !== c.on) draw(); return was !== JSON.stringify(m) }
 const showChat = k => { $(k + 's').hidden = !store.lasting || !chats[k].mine && !chats[k].bot; drawAlerts() }
 function drawChat(k, say = '') {
   const c = chats[k], m = c.mine
@@ -3109,7 +3203,7 @@ async function lookChat(k) {
 function againChats() {
   clearTimeout(chatTimer)
   const l = APPS.filter(k => chats[k].mine?.state === 'wait')
-  if (l.length && $('settings').open) chatTimer = setTimeout(async () => { await Promise.all(l.map(lookChat)); againChats() }, 3000)
+  if (l.length && ($('settings').open || $('alerts').open)) chatTimer = setTimeout(async () => { await Promise.all(l.map(lookChat)); againChats() }, 3000)
 }
 function chatChanged(k, before) {
   const c = chats[k]
@@ -3129,7 +3223,7 @@ Object.assign(DO, {
   'chat-off': k => { chatDo(k, async () => { await Bale.stop(k, store); chatNow(k, null); return 'خاموش شد و یادآوری‌ها از سرور پاک شدن.' }) },
 })
 for (const k of APPS) $(k).addEventListener('submit', e => { e.preventDefault(); const phone = $(k + '-phone').value; chatDo(k, async () => { chatNow(k, await Bale.start(k, store, phone)); return '' }) })
-const sendChat = k => Bale.send(k, store, live).then(m => { const before = chats[k].mine; if (chatNow(k, m) && before && $('settings').open) chatChanged(k, before) }).catch(e => console.warn('Bot', e.message))
+const sendChat = k => Bale.send(k, store, live).then(m => { const before = chats[k].mine; if (chatNow(k, m) && before && ($('settings').open || $('alerts').open)) chatChanged(k, before) }).catch(e => console.warn('Bot', e.message))
 
 /* ---- the account ---- */
 
@@ -3184,6 +3278,9 @@ $('account').addEventListener('submit', e => {
 })
 
 const ring = () => { if (store.locked) return; Bell.look(live, store.sealed).catch(e => console.warn('No notification', e.message)); APPS.forEach(sendChat) }
+/** A new reminder is handed over at once, so that it is safe when the page is closed right after. */
+let ringTimer = 0
+function ringSoon() { clearTimeout(ringTimer); ringTimer = setTimeout(ring, 1500) }
 /** A tap on a notification. */
 navigator.serviceWorker?.addEventListener('message', e => { const id = e.data?.open; if (id && store.get(id) && !store.get(id).deleted) { $('alerts').close(); $('settings').close(); $('ask').close(); open(id); draw() } })
 
@@ -3356,6 +3453,7 @@ $('parts').addEventListener('change', e => {
     case 'f-monthly': return setPlan(d.day, { monthly: el.checked, count: el.checked ? opened().pay.count || 12 : 0 })
     case 'f-count': return setPay({ count: Math.min(600, num(el.value)) })
     case 'f-from': return setDue({ start: time, end: time !== null && d.end > time ? d.end : null })
+    case 'f-ring': at.ringer.at = time; return draw()
     case 'f-to': if (time !== null && time <= d.start) { snack('ساعت پایان باید بعد از شروع باشه.'); el.value = hhmm(d.end); return } return setDue({ end: time })
     case 'f-place': return setDue({ place: el.value.trim() })
     case 'f-group': { const g = el.value.trim().replace(/\s+/g, ' '); if (!g) return; el.value = ''; const v = opened(), known = knownFolder(g) ?? g; if (!v.groups.includes(known)) store.change(at.open, { groups: [...v.groups, known] }) }
@@ -3370,7 +3468,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.target.matches('input,textarea,select')) { e.preventDefault(); $('box').focus() }
 })
 addEventListener('pagehide', () => flush())
-document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); if (sync.phase === 'on') look() } else { draw(); if (Date.now() - looked > 20_000) look() } })
+document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); ring(); if (sync.phase === 'on') look() } else { draw(); if (Date.now() - looked > 20_000) look() } })
 setInterval(() => { if (P.dayOf(Date.now()) !== today) draw() }, 60_000)
 setInterval(() => { if (!document.hidden && Date.now() - looked >= sync.pause) look() }, 10_000)
 
