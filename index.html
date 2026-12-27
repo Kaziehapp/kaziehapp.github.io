@@ -92,6 +92,10 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 #links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#sync .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:10px 0}.facts bdi{overflow-wrap:anywhere;justify-self:start}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
 #lock,#bell,#bale,#telegram,#lock-form,.chat-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
+#tags button{display:flex;align-items:center;gap:6px;max-width:100%}#tags svg{width:18px;height:18px;flex:none}#tags small{color:inherit;opacity:.75}#tags .new{background:none;color:var(--pen)}
+.fhead{flex:1;min-width:0;display:flex;align-items:center;gap:2px}.fhead h2{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}.fhead h2 .clip{min-width:0}.fhead h2 small{flex:none;font-weight:400}
+.phone #tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px -16px 8px;padding:0 16px}.phone #tags::-webkit-scrollbar{display:none}.phone #tags button{flex:none;max-width:70%}.phone #title .fhead{margin-inline-start:-10px}
+#folder-name,#fill-find{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px;margin:8px 0}.fill{display:grid;max-height:45vh;overflow:auto}.fill label{display:flex;align-items:center;gap:10px;min-height:46px;min-width:0}.fill label[hidden]{display:none}.fill input{width:20px;height:20px;flex:none}
 </style></head><body>
 <script>/* Safari before 15.4 cannot read the program below and would show an empty page. Plain old JavaScript on purpose. */
 if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding:30vh 24px 0;text-align:center">این مرورگر برای کازیه قدیمیه. اگه آیفون داری، از Settings، بخش General، Software Update، گوشی رو به iOS 15.4 یا تازه‌تر برسون و دوباره بازش کن.</p>'}</script>
@@ -172,6 +176,7 @@ const ICONS = {
   "contact": "M12 11a4 4 0 1 0 0 -8a4 4 0 0 0 0 8M4 21c0 -4 3.5 -6 8 -6s8 2 8 6",
   "copy": "M9 9h11v11h-11zM5 15h-1v-11h11v1",
   "day": "M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v11.5a2.5 2.5 0 0 1 -2.5 2.5h-12a2.5 2.5 0 0 1 -2.5 -2.5V7a2.5 2.5 0 0 1 2.5 -2.5zM4 8.7h16M8.5 2.5v3M15.5 2.5v3",
+  "folder": "M3 7a2 2 0 0 1 2 -2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z",
   "file": "M6 3h8l4 4v14H6zM14 3v4h4",
   "filter": "M4 6h16M7 12h10M10 18h4",
   "find": "M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4",
@@ -1053,7 +1058,7 @@ function phoneCard(v, today, now, touch, twin) {
     p ? `<div class="reach"><span class="words">${p.amount ? `<b class="sum">${P.toman(p.amount)}</b>` : ''}<small class="${P.isLate(v, today) ? 'late' : ''}">${payName(p, i)}، ${v.allPaid ? 'پرداخت شد' : when || 'بدون روز'}</small></span>${v.unpaid >= 0 ? tickB(v, i, false) : ''}</div>` : v.due.day !== null ? `<div class="reach">${lead('cal', P.dateLabel(v.due.day, today) + (v.span ? '، ساعت ' + v.span : '') + (v.done ? '، انجام شد' : ''), 'date words')}${tickB(v, 0, v.done)}</div>` : '',
     v.due.place ? lead('pin', esc(v.due.place)) : '',
     P.nextRing(v, now) ? lead('bell', P.describeRemind(v.remind, today), 'ring') : '',
-    v.groups.length ? lead('group', v.groups.map(esc).join('، ')) : '', twin ? lead('copy', 'دو نسخه داره', 'late') : '',
+    v.groups.length ? lead('folder', v.groups.map(esc).join('، ')) : '', twin ? lead('copy', 'دو نسخه داره', 'late') : '',
     v.unnamed ? lead('plus', 'افزودن توضیح', 'ring') : '',
   ].join('')
   const name = v.title || (v.accounts.length ? 'حساب بی‌نام' : v.address !== null || v.links.length ? 'جای بی‌نام' : 'شماره‌ی بی‌نام')
@@ -1392,7 +1397,7 @@ const { makeKey, makeLock, openLock, seal, unseal } = crypt_js
  */
 
 /** What is sealed in "about" beside the cards. */
-const SECRET = ['sync', 'token', 'state']
+const SECRET = ['sync', 'token', 'state', 'folders']
 const done = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
 /** Alike apart from the sync's key, which cannot be read out. */
 const same = (a, b) => { const flat = v => { if (!v || typeof v !== 'object') return JSON.stringify(v); const { key, ...rest } = v; return JSON.stringify([!!key, rest]) }; return flat(a) === flat(b) }
@@ -2231,7 +2236,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.15.3'
+const VERSION = '0.15.4'
 
 return { CLIENT, VERSION }
 })()
@@ -2245,6 +2250,7 @@ const TIPS = [
   ['روز و ساعت', 'همون‌طور که حرف می‌زنی بنویس: «فردا ساعت ۵»، «۱۰ دی»، «آخر ماه»، «پنجشنبه هفته بعد».'],
   ['عوض کردن متن', 'اگه مبلغ، روز یا ساعت رو تو متن عوض کنی، پرداخت و سررسید هم عوض می‌شن. اگه دستی واردشون کرده باشی یا پرداختی رو تیک زده باشی، اول می‌پرسه.'],
   ['میان‌بر تو گوشی', 'کارت رو به راست بکشی، دکمه‌ی حذف میاد و به چپ بکشی، دکمه‌ی اشتراک. تو ماهِ سررسید هم دو بار پشت‌هم روی یه روز بزنی، کارتش باز می‌شه.'],
+  ['پوشه', 'کارت‌های مربوط به هم رو بریز تو یه پوشه. یه کارت می‌تونه تو چند تا پوشه باشه. اگه پوشه رو حذف کنی، کارت‌هاش می‌مونن. پوشه‌ی خالی فقط تو همین مرورگر دیده می‌شه.'],
   ['سطل زباله', 'هرچی حذف کنی ۳۰ روز اونجا می‌مونه و می‌تونی برش گردونی.'],
   ['چی ننویسی؟', 'رمز کارت بانکی، CVV2 و تاریخ انقضا رو تو کازیه ننویس.'],
   ['کارت‌ها کجان؟', 'کارت‌ها تو همین مرورگر می‌مونن، مگه این‌که خودت بک‌آپ بگیری یا به گوگل‌درایو وصل بشی. فقط اگه «یادآوری تو بله» یا «یادآوری تو تلگرام» رو روشن کنی، ساعت و متن یادآوری‌ها به سرور کازیه هم می‌ره.'],
@@ -2296,8 +2302,17 @@ const at = { group: '', tag: '', open: null, day: today, month: P.monthStart(tod
 const NARROW = matchMedia('(max-width:760px),(pointer:coarse) and (max-height:500px)'), phone = () => NARROW.matches
 /** Stands for cards with a reminder in the filter; no real group name holds a line break. */
 const REMINDING = '\n'
-const store = new Store(() => { draw(); soon() }, () => sync.open(), anew => { flush(true); if (anew) startAnew() }, on => { document.body.classList.toggle('stuck', on); $('stuck').hidden = !on })
+const store = new Store(() => { draw(); soon() }, async () => { await loadFolders(); await sync.open() }, anew => { flush(true); if (anew) startAnew() }, on => { document.body.classList.toggle('stuck', on); $('stuck').hidden = !on })
 const sync = new Sync({ store, drive: Drive, changed: () => draw(), before: () => flush(), lock: work => (navigator.locks ? navigator.locks.request('kazieh-sync', work) : work()) })
+/** Folders are the groups of the cards. One without cards is only known to this browser. */
+let empties = []
+const inFolder = () => (at.tag && at.tag !== REMINDING ? at.tag : '')
+const folderNames = (all = live()) => [...new Set([...all.flatMap(v => v.groups), ...empties])].sort((a, b) => a.localeCompare(b, 'fa'))
+const knownFolder = name => folderNames().find(x => fold(x) === fold(name))
+async function loadFolders() { let l; try { l = await store.about('folders') } catch { /* sealed or opened by an older page */ } empties = Array.isArray(l) ? l.filter(x => typeof x === 'string') : [] }
+function setEmpties(l) { empties = [...new Set(l)]; store.setAbout('folders', empties).then(() => store.tell()) }
+/** A folder stays when its last card goes. */
+const keepFolders = names => { if (names.some(g => !empties.includes(g))) setEmpties([...empties, ...names]) }
 const views = () => [...store.cards.values()].map(P.view)
 const live = () => views().filter(v => v.deleted === null)
 
@@ -2336,20 +2351,22 @@ function shown() {
   if (group === 'Near') l = l.filter(v => P.isNear(v, today, now)); else if (group) l = l.filter(v => P.isIn(v, group, today, now))
   else if (!q.trim() && !at.tag) l = l.filter(v => P.isPlain(v, today, now))
   if (!group && !q.trim() && !at.tag) return [...pinned(all), ...l.filter(v => !v.pin).sort((a, b) => b.at - a.at)]
+  if (!group && !q.trim() && inFolder()) return l.sort((a, b) => b.pin - a.pin || b.at - a.at)
   return l.sort(['Money', 'Dates', 'Near'].includes(group) ? P.soonest(today, now) : (a, b) => b.at - a.at)
 }
 
 function drawList() {
+  if (inFolder() && !folderNames().includes(at.tag)) at.tag = ''
   const all = live(), l = shown(), q = at.aim === null && $('box').value.trim()
   at.row = Math.max(0, Math.min(at.row, l.length - 1))
   const split = !q && !at.group && !at.tag, latest = split && l[0]?.pin ? 'سنجاق‌شده‌ها' : 'کارت‌های تازه'
+  $('box').placeholder = phone() ? (inFolder() ? 'جستجو تو این پوشه' : 'جستجو تو کازیه') : inFolder() ? 'تو این پوشه بنویس یا بگرد' : 'بنویس یا بگرد'
   if (phone()) return drawPhoneList(all, l, q, latest)
   $('groups').innerHTML = Object.entries(SIGNS).map(([g, [name, ic]]) => `<button data-a="group" data-v="${g}" class="${g}" aria-pressed="${at.group === g}">${icon(ic)}${name}<small>${fa(all.filter(v => P.isIn(v, g, today, now)).length)}</small></button>`).join('')
-  const tags = [...new Set(all.flatMap(v => v.groups))].sort((a, b) => a.localeCompare(b, 'fa'))
-  $('tags').innerHTML = tags.map(t => `<button data-a="tag" data-v="${esc(t)}" aria-pressed="${at.tag === t}">${esc(t)}</button>`).join('')
+  $('tags').innerHTML = folderRow(all)
   const name = SIGNS[at.group]?.[0] ?? EXTRA[at.group]
-  $('title').innerHTML = `<h2>${q ? `${fa(l.length)} کارت پیدا شد` : name ?? (at.tag ? `گروه ${esc(at.tag)}` : latest)}</h2>${at.group || at.tag ? '<button class="text" data-a="all">همه‌ی کارت‌ها</button>' : ''}`
-  const none = q ? 'کارتی با این نوشته نداری.' : at.group ? EMPTY[at.group] : at.tag ? 'کارت تازه‌ای تو این گروه نیست.' : all.length ? 'همه‌ی کارت‌هات تاریخ دارن. تو نزدیک‌ها و سررسید می‌بینیشون.' : 'هنوز چیزی ننوشتی. شماره یا یادداشت، هرچی به ذهنت رسید بالا بنویس.'
+  $('title').innerHTML = inFolder() ? folderHead(l, q) : `<h2>${q ? `${fa(l.length)} کارت پیدا شد` : name ?? latest}</h2>${at.group ? '<button class="text" data-a="all">همه‌ی کارت‌ها</button>' : ''}`
+  const none = q ? 'کارتی با این نوشته نداری.' : at.group ? EMPTY[at.group] : at.tag ? 'این پوشه خالیه. هرچی بالا بنویسی می‌ره توش.' : all.length ? 'همه‌ی کارت‌هات تاریخ دارن. تو نزدیک‌ها و سررسید می‌بینیشون.' : 'هنوز چیزی ننوشتی. شماره یا یادداشت، هرچی به ذهنت رسید بالا بنویس.'
   $('list').innerHTML = rows(l, row, split) || `<li class="none">${none}</li>`
   const done = all.filter(v => P.isOver(v, today, now)).length
   $('foot').innerHTML = (l.length > at.limit ? `<button class="text" data-a="more">${fa(l.length - at.limit)} کارت دیگه</button>` : '') + (done && !at.group && !q ? `<button class="text" data-a="group" data-v="Done">${icon('ok')}انجام‌شده‌ها (${fa(done)})</button>` : '')
@@ -2358,21 +2375,21 @@ function drawList() {
 
 /** As on the first page of the Android app: whoever searches or filters gets one plain list, else the groups, what is near and the latest cards. */
 function drawPhoneList(all, l, q, latest) {
-  const tags = [...new Set(all.flatMap(v => v.groups))].sort((a, b) => a.localeCompare(b, 'fa')), over = all.filter(v => P.isOver(v, today, now)).length, free = !q && !at.tag, name = SIGNS[at.group]?.[0] ?? EXTRA[at.group]
-  if (all.some(v => v.remind)) tags.unshift(REMINDING)
-  const word = t => (t === REMINDING ? 'یادآوری‌دار' : esc(t))
-  $('clear').hidden = !q; $('filter').hidden = !tags.length; $('filter').classList.toggle('on', !!at.tag); $('filter').setAttribute('aria-expanded', at.menu)
+  const tags = all.some(v => v.remind) ? [REMINDING] : [], over = all.filter(v => P.isOver(v, today, now)).length, free = !q && !at.tag, name = SIGNS[at.group]?.[0] ?? EXTRA[at.group]
+  const word = () => 'یادآوری‌دار'
+  $('clear').hidden = !q; $('filter').hidden = !tags.length; $('filter').classList.toggle('on', at.tag === REMINDING); $('filter').setAttribute('aria-expanded', at.menu)
   $('menu').hidden = !at.menu
   $('menu').innerHTML = ['', ...tags].map(t => `<button data-a="tag" data-v="${esc(t)}" aria-pressed="${at.tag === t}">${t ? word(t) : 'همه‌ی کارت‌ها'}${at.tag === t ? icon('ok') : ''}</button>`).join('')
-  $('tags').innerHTML = at.tag ? `<button data-a="tag" data-v="">${icon('close')}${word(at.tag)}</button>` : ''
+  $('tags').innerHTML = free && !at.group ? folderRow(all) : at.tag === REMINDING ? `<button data-a="tag" data-v="">${icon('close')}${word(at.tag)}</button>` : ''
   $('groups').hidden = !free || !all.length
   $('groups').innerHTML = Object.entries(SIGNS).map(([g, [n, ic]]) => `<button data-a="group" data-v="${g}" class="${g}" aria-pressed="${at.group === g}" aria-label="${n}، ${fa(all.filter(v => P.isIn(v, g, today, now)).length)}">${icon(ic)}${n}</button>`).join('')
   $('strip').innerHTML = free && !at.group ? Phone.nearStrip(all.filter(v => P.isNear(v, today, now)).sort(P.soonest(today, now)), today, now) : ''
-  $('title').innerHTML = free && (l.length || name) ? `<h2>${name ? `${name} (${fa(l.length)})` : latest}</h2>` : ''
+  $('title').innerHTML = inFolder() ? folderHead(l, q) : free && (l.length || name) ? `<h2>${name ? `${name} (${fa(l.length)})` : latest}</h2>` : ''
   const message = (b, t, more = '') => `<li class="message"><b>${b}</b><p>${t}</p>${more}</li>`
   $('list').innerHTML = rows(l, v => Phone.phoneCard(v, today, now, TOUCH, twinOf(v.id)), free && !at.group)
     || (q ? message('چیزی پیدا نشد', 'یه کلمه‌ی دیگه، چند رقم از شماره، یا «هفته پیش» رو امتحان کن.', `<button class="soft" data-a="save">${icon('plus')}<span class="clip">ذخیره‌ی «${esc(q)}»</span></button>`)
       : !all.length ? message('هنوز چیزی ننوشتی', 'شماره یا یادداشت، هرچی به ذهنت رسید با دکمه‌ی آبی پایین بنویس.', sync.phase === 'off' && store.lasting ? '<button class="soft" data-a="settings">آوردن کارت‌ها از گوگل‌درایو</button>' : '')
+      : inFolder() ? message('این پوشه خالیه', 'با دکمه‌ی آبی پایین بنویس تا بره توش، یا کارت‌هایی رو که داری بیار اینجا.')
       : name ? '<li class="none">فعلاً چیزی اینجا نیست.</li>' : '')
   $('foot').innerHTML = (l.length > at.limit ? `<button class="text" data-a="more">${fa(l.length - at.limit)} کارت دیگه</button>` : '') + (over && free && at.group !== 'Done' ? `<button class="soft" data-a="group" data-v="Done">${icon('ok')}انجام‌شده‌ها: ${fa(over)}</button>` : '')
   $('save').hidden = $('aim').hidden = true; $('hint').innerHTML = ''
@@ -2389,6 +2406,11 @@ function drawPhone() {
   if (diary) $('planner').innerHTML = Phone.diaryPage(all, at.day, at.view, today, now)
   else $('planner').innerHTML = ''
 }
+
+/** The folders with the number of their cards, and a button for a new one. */
+const folderRow = all => { const names = folderNames(all); return !all.length && !names.length ? '' : names.map(t => `<button data-a="tag" data-v="${esc(t)}" aria-pressed="${at.tag === t}">${icon('folder')}<span class="clip">${esc(t)}</span><small>${fa(all.filter(v => v.groups.includes(t)).length)}</small></button>`).join('') + `<button class="new" data-a="new-folder">${icon('plus')}پوشه‌ی تازه</button>` }
+/** The top of an opened folder. */
+const folderHead = (l, q) => `<div class="fhead"><button class="ghost" data-a="all" aria-label="برگشت به همه‌ی کارت‌ها" title="همه‌ی کارت‌ها">${icon('back')}</button><h2><span class="clip">${esc(at.tag)}</span> <small>${fa(l.length)} کارت${q ? ' پیدا شد' : ''}</small></h2><button class="ghost" data-a="fill-folder" aria-label="آوردن کارت به این پوشه" title="آوردن کارت به این پوشه">${icon('plus')}</button><button class="ghost" data-a="rename-folder" aria-label="عوض کردن اسم پوشه" title="عوض کردن اسم">${icon('pen')}</button><button class="ghost" data-a="drop-folder" aria-label="حذف پوشه" title="حذف پوشه">${icon('bin')}</button></div>`
 
 function drawHint(l) {
   const text = $('box').value.trim(), save = $('save')
@@ -2491,7 +2513,7 @@ function details(v) {
     ${v.remind ? `<p class="note">${icon('bell')}${Bell.isOn() || chatOn() ? 'یادآوری' : 'رو گوشی یادآوری می‌کنه'}: ${P.describeRemind(v.remind, today)}</p>` : ''}
     ${p ? pays(v) : ''}${v.doneFor !== null ? `<button class="soft wide" data-a="tick" data-v="${esc(v.id)}" aria-pressed="${v.done}">${icon('ok')}<span>${v.done ? 'انجام شده. برگردون' : 'انجام شد'}</span></button>` : ''}
     <button class="text" data-a="${p ? 'not-pay' : 'is-pay'}">${p ? 'این کارت مالی نیست' : 'این یه پرداخته'}</button>`))
-  out.push(part('گروه', `<div class="chips">${[...new Set([...live().flatMap(x => x.groups), ...v.groups])].sort((a, b) => a.localeCompare(b, 'fa')).map(g => `<button data-a="in-group" data-v="${esc(g)}" aria-pressed="${v.groups.includes(g)}">${esc(g)}</button>`).join('')}<input id="f-group" maxlength="30" placeholder="گروه تازه" aria-label="گروه تازه"></div>`))
+  out.push(part('پوشه', `<div class="chips">${folderNames().map(g => `<button data-a="in-group" data-v="${esc(g)}" aria-pressed="${v.groups.includes(g)}">${esc(g)}</button>`).join('')}<input id="f-group" maxlength="30" placeholder="پوشه‌ی تازه" aria-label="پوشه‌ی تازه"></div>`))
   out.push(pin)
   return out.join('')
 }
@@ -2531,7 +2553,7 @@ function drawOpen() {
     if (t.dataset.id !== fresh.id) { t.value = t.dataset.base = ''; t.dataset.id = fresh.id; grow(t) }
     t.placeholder = fresh.pay ? 'مثلاً قسط وام یا بدهی به علی' : 'شماره، لینک، یادداشت…'
     $('p-sign').innerHTML = ''
-    $('parts').innerHTML = fresh.day === null ? '' : `<p class="note">می‌ره تو سررسید: ${P.dateLabel(fresh.day, today)}${fresh.hour === null ? '' : `، ساعت ${P.clock(fresh.hour * 60)}`}</p>`
+    $('parts').innerHTML = fresh.day === null ? (fresh.folder ? `<p class="note">می‌ره تو پوشه‌ی «${esc(fresh.folder)}»</p>` : '') : `<p class="note">می‌ره تو سررسید: ${P.dateLabel(fresh.day, today)}${fresh.hour === null ? '' : `، ساعت ${P.clock(fresh.hour * 60)}`}</p>`
     return
   }
   const v = P.view(fillText(card))
@@ -2690,12 +2712,12 @@ function saveNew() {
   const id = crypto.randomUUID(), card = { id, text, at: Date.now() }
   const h = P.hoursIn(fold(text))
   if (at.aim !== null) card.due = P.writeDue({ day: at.aim, start: h.start, end: h.end, place: '' })
-  if (at.tag) card.groups = [at.tag]
+  if (inFolder()) card.groups = [at.tag]
   $('box').value = ''; at.aim = null; keepDraft(); grow($('box'))
-  if (phone()) { at.tag = ''; store.add(card); return open(id) }
+  if (phone()) { if (!inFolder()) at.tag = ''; store.add(card); return open(id) }
   const v = P.view(card), o = offer(v)
   store.add(card).then(ok => { if (!ok) snack('این مرورگر چیزی نگه نمی‌داره. با بستن صفحه، این کارت از بین می‌ره.') })
-  snack(`رفت تو «${SIGNS[v.sign][0]}»`, o ? 'بذار تو سررسید: ' + o.words : 'باز کن', () => (o ? takeOffer(id) : open(id)))
+  snack(`رفت تو ${inFolder() ? `پوشه‌ی «${at.tag}»` : `«${SIGNS[v.sign][0]}»`}`, o ? 'بذار تو سررسید: ' + o.words : 'باز کن', () => (o ? takeOffer(id) : open(id)))
 }
 /** The day a new card is written for. An hour in the words beats the hour that was tapped in the diary. Its hours and money are read from the words again with every change, until the user sets them. */
 function planned({ day, hour, pay, touched }, text) {
@@ -2709,8 +2731,8 @@ const payFrom = text => ({ kind: P.kindIn(text, P.view({ id: 'new', text, at: no
 function write(day = null, hour = null, pay = false) {
   flush(true)
   // A new card would be missing from a list that is narrowed down.
-  if (at.page === 'list') { at.group = at.tag = ''; if (phone()) { $('box').value = ''; keepDraft() } }
-  at.tie = null; at.fresh = { id: crypto.randomUUID(), day, hour, pay, touched: false }
+  if (at.page === 'list') { at.group = ''; if (!inFolder()) at.tag = ''; if (phone()) { $('box').value = ''; keepDraft() } }
+  at.tie = null; at.fresh = { id: crypto.randomUUID(), day, hour, pay, touched: false, folder: at.page === 'list' ? inFolder() : '' }
   at.open = at.fresh.id; at.pick = at.allPays = at.more = at.edited = false
   // At once, because a phone shows its keyboard only within the tap.
   drawOpen(); $('panel').scrollTop = 0; $('text').focus()
@@ -2721,7 +2743,7 @@ let typing = 0
 function flush(leaving = false) {
   clearTimeout(typing); typing = 0
   const t = $('text'), card = store.get(t.dataset.id), fresh = at.fresh?.id === t.dataset.id ? at.fresh : null
-  if (!card && fresh) { if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; store.add({ id: fresh.id, text: t.value, at: Date.now(), ...planned(fresh, t.value) }) } return }
+  if (!card && fresh) { if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; store.add({ id: fresh.id, text: t.value, at: Date.now(), ...(fresh.folder ? { groups: [fresh.folder] } : {}), ...planned(fresh, t.value) }) } return }
   if (!card || card.deleted || t.value === t.dataset.base) return
   if (t.value.trim()) {
     at.edited = true; t.dataset.base = t.value
@@ -2736,10 +2758,11 @@ function close() {
   flush(true)
   // A new card that belongs to a day is not among the latest ones, so say where it went.
   const made = at.fresh && store.get(at.fresh.id), v = made && !made.deleted && P.view(made)
-  if (v && at.page === 'list' && !P.isPlain(v, today, now)) snack(`رفت تو «${SIGNS[v.pay ? 'Money' : 'Dates'][0]}» و سررسید`)
+  if (v && at.page === 'list' && !inFolder() && !P.isPlain(v, today, now)) snack(`رفت تو «${SIGNS[v.pay ? 'Money' : 'Dates'][0]}» و سررسید`)
   at.fresh = null; at.open = null; at.month = P.monthStart(at.day); draw()
 }
 function trash(id) {
+  keepFolders(store.get(id)?.groups ?? [])
   if (at.open === id) { $('text').dataset.id = ''; at.open = at.fresh = null; at.month = P.monthStart(at.day) }
   store.change(id, { deleted: Date.now() }); snack('رفت تو سطل زباله', 'برگردون', () => store.change(id, { deleted: undefined }))
 }
@@ -2771,7 +2794,7 @@ const setPay = change => { const p = opened().pay; put({ pay: P.writePay({ ...p,
 
 const DO = {
   open: id => open(id), close, copy, save: saveNew, all() { at.group = ''; at.tag = ''; at.limit = MORE }, more() { at.limit += 500 },
-  group(g) { at.group = at.group === g ? '' : g; at.limit = MORE }, tag(t) { at.tag = at.tag === t ? '' : t; at.limit = MORE; at.menu = false },
+  group(g) { at.tag = ''; at.group = at.group === g ? '' : g; at.limit = MORE }, tag(t) { at.group = ''; at.tag = at.tag === t ? '' : t; at.limit = MORE; at.menu = false },
   menu() { at.menu = !at.menu }, clear() { $('box').value = ''; keepDraft(); $('box').focus() }, go() {}, fields() { at.more = true },
   pen() { write(at.page === 'diary' ? at.day : null) }, write(d, el) { write(+d, el.dataset.h ? +el.dataset.h : null) }, 'write-pay'(d) { write(+d, null, true) },
   turn() { const y = scrollY; at.page = at.page === 'list' ? 'diary' : 'list'; requestAnimationFrame(() => (at.page === 'list' ? scrollTo(0, at.top ?? 0) : at.view === 'Day' ? toHour() : scrollTo(0, 0))); if (at.page === 'diary') at.top = y },
@@ -2810,7 +2833,7 @@ const DO = {
   unfollow() { const v = opened(), t = at.tie, back = written(gone(t, v), v); put(back); at.tie = { ...t, amount: false, day: false, hours: false } }, 'all-pays'() { at.allPays = true },
   'is-pay'() { put({ pay: P.writePay(payFrom(opened().card.text)) }) },
   'not-pay'() { put({ pay: '-' }) },
-  'in-group'(g) { const v = opened(); store.change(at.open, { groups: v.groups.includes(g) ? v.groups.filter(x => x !== g) : [...v.groups, g] }) },
+  'in-group'(g) { const v = opened(); if (v.groups.includes(g)) keepFolders([g]); store.change(at.open, { groups: v.groups.includes(g) ? v.groups.filter(x => x !== g) : [...v.groups, g] }) },
   state() { if (sync.phase === 'renew') signIn(); else DO.settings() }, 'sign-in': () => { signIn() }, 'sync-now': () => { look() }, 'show-code'() { link.code = true },
   sure(k) {
     if (link.sure !== k) { link.sure = k; return }
@@ -3098,6 +3121,44 @@ for (const end of ['pointerup', 'pointercancel']) $('list').addEventListener(end
   face.dataset.still = 1; setTimeout(() => { delete face.dataset.still }, 50)
 })
 $('list').addEventListener('click', e => { const f = e.target.closest('.face'); if (f && (f.dataset.still || f.classList.contains('pulled'))) { e.stopPropagation(); e.preventDefault(); if (!f.dataset.still) letGo() } })
+/** Asks for the name of a folder. Enter is the same as the first answer. */
+function askName(title, now, words, work) {
+  ask(title, `<input id="folder-name" maxlength="30" value="${esc(now)}" placeholder="مثلاً خونه یا کار" aria-label="اسم پوشه" autocomplete="off">`, [[words, () => { const g = $('folder-name').value.trim().replace(/\s+/g, ' '); if (g) work(g) }], ['بی‌خیال']])
+  const i = $('folder-name'); i.focus(); i.select()
+  i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('ask').querySelector('.answers button').click() } }
+}
+/** Puts [to] in the place of the folder [from] in every card, also in the trash. Without [to] the cards only leave the folder. Gives the way back. */
+function moveFolder(from, to) {
+  const had = views().filter(v => v.groups.includes(from)).map(v => [v.id, v.groups]), before = empties
+  for (const [id, groups] of had) store.change(id, { groups: [...new Set(groups.flatMap(g => (g === from ? (to ? [to] : []) : [g])))] })
+  setEmpties(empties.flatMap(g => (g === from ? (to ? [to] : []) : [g])))
+  return () => { for (const [id, groups] of had) if (store.get(id)) store.change(id, { groups: [...new Set([...(store.get(id).groups ?? []), ...groups])] }); setEmpties([...before, from]) }
+}
+Object.assign(DO, {
+  'new-folder'() { askName('پوشه‌ی تازه', '', 'بساز', g => { const known = knownFolder(g) ?? g; keepFolders([known]); at.group = ''; at.tag = known }) },
+  'rename-folder'() {
+    const from = at.tag
+    askName('اسم پوشه', from, 'عوض کن', g => {
+      const other = knownFolder(g), join = other && other !== from
+      if (g === from) return
+      const work = () => { moveFolder(from, join ? other : g); if (at.tag === from) at.tag = join ? other : g }
+      if (!join) return work()
+      ask(`پوشه‌ی «${esc(other)}» رو داری`, '<p>کارت‌های این دو تا پوشه یکی بشن؟</p>', [['یکی کن', work], ['نه']])
+    })
+  },
+  'drop-folder'() {
+    const from = at.tag, n = live().filter(v => v.groups.includes(from)).length
+    ask(`پوشه‌ی «${esc(from)}» حذف بشه؟`, `<p>${n ? `${fa(n)} کارتش پاک نمی‌شه، فقط از این پوشه بیرون میاد.` : 'این پوشه خالیه.'}</p>`, [['حذف پوشه', () => { const back = moveFolder(from, ''); at.tag = ''; snack('پوشه حذف شد', 'برگردون', back) }], ['بی‌خیال']])
+  },
+  /** Brings several cards in at once. */
+  'fill-folder'() {
+    const to = at.tag, l = live().filter(v => !v.groups.includes(to)).sort((a, b) => b.at - a.at)
+    if (!l.length) return snack('همه‌ی کارت‌هات تو این پوشه‌ان.')
+    ask(`کدوم‌ها برن تو «${esc(to)}»؟`, `<input id="fill-find" placeholder="جستجو" aria-label="جستجو تو کارت‌ها" autocomplete="off"><div class="fill">${l.map(v => `<label data-v="${esc(v.id)}"><input type="checkbox" value="${esc(v.id)}">${sign(v.sign, 'small')}<span class="clip">${esc(heading(v))}</span></label>`).join('')}</div>`,
+      [['بذار تو پوشه', () => { const ids = [...$('ask').querySelectorAll('.fill input:checked')].map(i => i.value).filter(id => store.get(id)); for (const id of ids) store.change(id, { groups: [...new Set([...(store.get(id).groups ?? []), to])] }); if (ids.length) snack(`${fa(ids.length)} کارت رفت تو «${to}»`) }], ['بی‌خیال']])
+    $('fill-find').oninput = () => { const q = $('fill-find').value, fit = new Set(l.filter(v => P.matches(q, v, today)).map(v => v.id)); for (const x of $('ask').querySelectorAll('.fill label')) x.hidden = !fit.has(x.dataset.v) }
+  },
+})
 Object.assign(DO, { drop: id => trash(id), send(id) { letGo(); share(id) } })
 
 function fit() {
@@ -3133,7 +3194,7 @@ $('parts').addEventListener('change', e => {
     case 'f-from': return setDue({ start: time, end: time !== null && d.end > time ? d.end : null })
     case 'f-to': if (time !== null && time <= d.start) { snack('ساعت پایان باید بعد از شروع باشه.'); el.value = hhmm(d.end); return } return setDue({ end: time })
     case 'f-place': return setDue({ place: el.value.trim() })
-    case 'f-group': { const g = el.value.trim().replace(/\s+/g, ' '); if (!g) return; el.value = ''; const v = opened(), known = live().flatMap(x => x.groups).find(x => fold(x) === fold(g)) ?? g; if (!v.groups.includes(known)) store.change(at.open, { groups: [...v.groups, known] }) }
+    case 'f-group': { const g = el.value.trim().replace(/\s+/g, ' '); if (!g) return; el.value = ''; const v = opened(), known = knownFolder(g) ?? g; if (!v.groups.includes(known)) store.change(at.open, { groups: [...v.groups, known] }) }
   }
 })
 $('parts').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur() })
@@ -3155,6 +3216,7 @@ async function start() {
   let back = null, trouble = null
   try { back = Google.cameBack() } catch (e) { trouble = e }
   if (store.locked) await askPassword()
+  await loadFolders()
   await sync.open()
   store.clearOld()
   if (document.documentElement.dataset.samples && !store.cards.size && !(await store.about('started'))) await store.bringIn(samples(today, now))
