@@ -45,7 +45,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:20px 28px;max-wi
 #panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.phead{display:flex;align-items:center;gap:4px;margin-bottom:10px}.phead small{flex:1;padding-inline-start:8px}
 #text{width:100%;border:0;border-radius:14px;background:var(--field);padding:12px 14px;resize:none;line-height:1.75;display:block}#parts{display:grid;gap:16px;margin-top:14px}.part{display:grid;gap:8px;justify-items:start}.part>*{width:100%}.part>.text{width:auto}
 .line{display:flex;align-items:center;gap:8px}div.line{min-height:48px}.line .words b{white-space:normal;overflow-wrap:anywhere;font-weight:400}.note{display:flex;gap:8px;color:var(--soft);font-size:14px}.note.with{align-items:center}.note.with span{flex:1}.pays{border-top:1px solid var(--line)}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code,#save-password,#lock input[type=password],#gate input{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields label{font-size:13.5px;color:var(--soft);display:grid;gap:2px}.fields .full{grid-column:1/-1}.fields input:not([type=checkbox]),.fields select,.chips input,#password,#code,#save-password,#lock input[type=password],#bale input,#gate input{border:0;background:var(--field);color:var(--ink);border-radius:12px;height:44px;padding:0 12px;width:100%;font-size:16px}.fields .check{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}.chips input{width:120px;height:36px;border-radius:99px}input:disabled{opacity:.5}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(520px,calc(100vw - 32px));max-height:86vh}dialog::backdrop{background:#0007}dialog .dhead{margin-bottom:6px}dialog section{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px;justify-items:start}dialog section>ul{width:100%}#locked{display:flex;gap:8px;width:100%}
 #snack{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--page);border-radius:14px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 30px #0004;z-index:5}#snack button{font-weight:700;min-height:36px;color:var(--c19)}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr);padding-inline:14px}header{padding-inline:14px}#side{grid-row:3}.opened #panel{position:fixed;inset:0;max-height:none;border-radius:0;z-index:4}#groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -91,7 +91,7 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .month .red[aria-pressed=true]{color:#fff!important}
 #links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:16px;color:var(--pen);margin:0}#sync .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:10px 0}.facts bdi{overflow-wrap:anywhere;justify-self:start}#version{width:100%;text-align:center;color:var(--soft);font-size:13px}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
-#lock,#bell,#lock-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
+#lock,#bell,#bale,#lock-form,#bale-form{display:grid;gap:8px;justify-items:start;width:100%}#lock .check{display:flex;align-items:center;gap:8px;min-height:44px}#lock .check input{flex:none}.warn{border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:right;font-size:14.5px}.warn b{color:var(--red)}
 </style></head><body>
 <script>/* Safari before 15.4 cannot read the program below and would show an empty page. Plain old JavaScript on purpose. */
 if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding:30vh 24px 0;text-align:center">این مرورگر برای کازیه قدیمیه. اگه آیفون داری، از Settings، بخش General، Software Update، گوشی رو به iOS 15.4 یا تازه‌تر برسون و دوباره بازش کن.</p>'}</script>
@@ -111,6 +111,7 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <section><h3>همگام‌سازی با گوگل‌درایو</h3><div id="sync"></div></section>
 <section id="install" hidden><h3>نصب کازیه</h3><div id="install-how"></div></section>
 <section id="bells"><h3>نوتیف یادآوری‌ها</h3><div id="bell"></div></section>
+<section id="bales" hidden><h3>یادآوری تو بله</h3><div id="bale"></div></section>
 <section id="lock-part"><h3>قفل با رمز</h3><div id="lock"></div></section>
 <section id="backups"><h3>بک‌آپ</h3><p>همه‌ی کارت‌ها تو یه فایل، که هم اینجا باز می‌شه هم تو اپ اندروید.</p><input type="password" id="save-password" placeholder="رمز فایل (اختیاری)" aria-label="رمز فایل بک‌آپ، اختیاری" autocomplete="new-password"><small>بدون رمز، هرکی فایل رو داشته باشه می‌تونه بخوندش. اگه رمز بذاری و یادت بره، فایل دیگه باز نمی‌شه.</small><button class="soft" data-a="save-backup">گرفتن فایل بک‌آپ</button><p id="save-say" role="status"></p><p>فایل بک‌آپ گوشی یا همین‌جا رو باز کن تا کارت‌هاش بیاد. چیزی که داری عوض نمی‌شه.</p><button class="soft" data-a="backup">باز کردن فایل بک‌آپ</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section>
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
@@ -1128,7 +1129,7 @@ const { persianDigits, without } = read_js
 const { heading, payName } = bits_js
 const P = plan_js
 /*
- * Reminders as notifications of the browser, only while a page of Kazieh is open. A closed page would need a server.
+ * Reminders as notifications of the browser, only while a page of Kazieh is open. For a closed page there is bale.js.
  * What rings and when is the same as in the Android app (Remind.kt, Pay.kt).
  */
 
@@ -1159,10 +1160,10 @@ function due(views, last, now) {
   return out
 }
 /** What the notification says. Never a bank number, and with a password on the browser nothing of the card: the system keeps notifications outside of the lock. */
-function words([v, at, pay], sealed, today) {
+function words([v, at, pay, i = v.unpaid], sealed, today) {
   const d = new Date(at), time = 'ساعت ' + P.clock(d.getHours() * 60 + d.getMinutes())
   if (sealed) return { title: 'یه یادآوری داری', body: time }
-  const i = v.unpaid, plan = pay ? [payName(v.pay, i), v.pay.amount ? P.toman(v.pay.amount) : '', v.payDays[i] !== undefined ? P.dateLabel(v.payDays[i], today) : ''] : [time, v.due.day !== null ? P.dateLabel(v.due.day, today) + (v.span ? '، ' + v.span : '') : '', v.due.place]
+  const plan = pay ? [payName(v.pay, i), v.pay.amount ? P.toman(v.pay.amount) : '', v.payDays[i] !== undefined ? P.dateLabel(v.payDays[i], today) : ''] : [time, v.due.day !== null ? P.dateLabel(v.due.day, today) + (v.span ? '، ' + v.span : '') : '', v.due.place]
   const clean = s => without(s, v.accounts).replace(/(?:[0-9۰-۹٠-٩][ -]?){12,}/g, '••••').trim()
   return { title: clean(heading(v)) || 'یادآوری', body: persianDigits(clean(plan.filter(Boolean).join('، '))) }
 }
@@ -1184,6 +1185,82 @@ async function look(views, sealed) {
 }
 
 return { able, refused, isOn, turnOn, turnOff, due, words, show, look }
+})()
+/* ==== bale.js ==== */
+const bale_js = (() => {
+const { words } = bell_js
+const P = plan_js
+/*
+ * Reminders through Kazieh's bot in Bale, also while Kazieh is closed. Off until the user turns it on.
+ * This is the only thing of the cards that leaves the browser unsealed: the hour and the words of the coming reminders go to
+ * bale.php beside this page (desktop/bale), which hands them to Bale on time. Without that file nothing of this is shown.
+ */
+
+/** How far ahead reminders are handed over. A browser that stays closed longer sends nothing more. */
+const AHEAD = 60
+const MOST = 300, DAY = 864e5
+
+/** Every reminder until [AHEAD] days from now: [[seconds, words]], the soonest first. The words are those of the browser's notification on that day. */
+function coming(views, now, sealed) {
+  const end = now + AHEAD * DAY, out = []
+  for (const v of views) {
+    if (v.deleted !== null) continue
+    // The server's clock may be a little behind; what it has sent already it leaves out by itself.
+    for (const pay of [false, true]) for (let t = now - 600_000, n = 0; n < MOST; n++) {
+      t = (pay ? P.nextPayRing : P.nextRing)(v, t)
+      if (!t || t > end) break
+      const i = pay ? v.payDays.findIndex((d, i) => !P.isPaid(v, i) && P.timeAt(d - v.pay.remind, 540) === t) : -1
+      const { title, body } = words([v, t, pay, i < 0 ? v.unpaid : i], sealed, P.dayOf(t))
+      out.push([Math.floor(t / 1000), [title, body].filter(Boolean).join('\n').slice(0, 500)])
+    }
+  }
+  return out.sort((a, b) => a[0] - b[0]).slice(0, MOST)
+}
+
+/** Whether the bot can be used here: its name, '' when it cannot, null when there was no answer. */
+async function bot() {
+  if (!document.querySelector('link[rel=manifest]')) return ''
+  try { const r = await fetch('bale.php', { cache: 'no-store' }); if (!r.ok) return r.status === 404 || r.status === 405 ? '' : null; const a = await r.json(); return a.ready ? String(a.bot) : '' } catch (e) { return e instanceof SyntaxError ? '' : null }
+}
+/** Throws an error named after what is wrong: phone, often, bale, or net. */
+async function call(body) {
+  let r, a
+  try { r = await fetch('bale.php', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout?.(20_000) }); a = await r.json() } catch { throw new Error('net') }
+  if (!r.ok || a.error) throw new Error(['phone', 'often', 'bale'].includes(a.error) ? a.error : 'net')
+  return a
+}
+
+let last = '', lastAt = 0, failed = 0
+/** What this browser knows: { key, code, bot, state: 'wait' or 'on', last4 }, or null. */
+async function mine(store) { const m = await store.about('bale'); return typeof m?.key === 'string' ? m : null }
+async function keep(store, m, a) {
+  if (a.state === 'off') { await store.setAbout('bale', undefined); return null }
+  const next = { ...m, state: a.state, last4: a.last4, late: !!a.late }
+  if (a.state === 'on') delete next.code
+  if (JSON.stringify(next) !== JSON.stringify(m)) await store.setAbout('bale', next)
+  return next
+}
+async function start(store, phone) {
+  const a = await call({ do: 'start', phone }), m = { key: a.key, code: a.code, bot: a.bot, state: 'wait' }
+  last = ''
+  if (!await store.setAbout('bale', m)) throw new Error('net')
+  return m
+}
+/** Asks how the connection stands. */
+async function look(store) { const m = await mine(store); return m && keep(store, m, await call({ do: 'state', key: m.key })) }
+async function tryIt(store) { const m = await mine(store); return m && keep(store, m, await call({ do: 'try', key: m.key })) }
+/** Throws when the server did not hear it: it would go on sending. */
+async function stop(store) { const m = await mine(store); if (m) await call({ do: 'stop', key: m.key }); await store.setAbout('bale', undefined); last = '' }
+/** Hands over the reminders when they are not what the server has. */
+async function send(store, views) {
+  const now = Date.now(), m = await mine(store)
+  if (m?.state !== 'on' || store.locked) return m
+  const rings = coming(views(), now, store.sealed), text = m.key + JSON.stringify(rings.filter(r => r[0] * 1000 > now))
+  if (text === last && now - lastAt < DAY / 2 || now - failed < 60_000) return m
+  try { const a = await call({ do: 'put', key: m.key, rings }); last = text; lastAt = now; return keep(store, m, a) } catch (e) { failed = now; throw e }
+}
+
+return { AHEAD, coming, bot, mine, start, look, tryIt, stop, send }
 })()
 /* ==== crypt.js ==== */
 const crypt_js = (() => {
@@ -2148,7 +2225,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.15.1'
+const VERSION = '0.15.2'
 
 return { CLIENT, VERSION }
 })()
@@ -2164,7 +2241,7 @@ const TIPS = [
   ['میان‌بر تو گوشی', 'کارت رو به راست بکشی، دکمه‌ی حذف میاد و به چپ بکشی، دکمه‌ی اشتراک. تو ماهِ سررسید هم دو بار پشت‌هم روی یه روز بزنی، کارتش باز می‌شه.'],
   ['سطل زباله', 'هرچی حذف کنی ۳۰ روز اونجا می‌مونه و می‌تونی برش گردونی.'],
   ['چی ننویسی؟', 'رمز کارت بانکی، CVV2 و تاریخ انقضا رو تو کازیه ننویس.'],
-  ['کارت‌ها کجان؟', 'کازیه سرور نداره. کارت‌ها فقط تو همین مرورگر می‌مونن، مگه این‌که خودت بک‌آپ بگیری یا به گوگل‌درایو وصل بشی.'],
+  ['کارت‌ها کجان؟', 'کارت‌ها تو همین مرورگر می‌مونن، مگه این‌که خودت بک‌آپ بگیری یا به گوگل‌درایو وصل بشی. فقط اگه «یادآوری تو بله» رو روشن کنی، ساعت و متن یادآوری‌ها به سرور کازیه هم می‌ره.'],
   ['حواست به پاک شدن باشه', 'اگه داده‌های مرورگر رو پاک کنی یا کازیه‌ی نصب‌شده رو حذف کنی، کارت‌ها هم پاک می‌شن. پس قبلش بک‌آپ بگیر.'],
   ['روی آیفون نصبش کن', 'اگه کازیه فقط تو سافاری باز باشه و چند روز بهش سر نزنی، ممکنه سافاری کارت‌ها رو پاک کنه. کارت‌های سافاری و کازیه‌ی نصب‌شده هم از هم جدان.'],
   ['فایل بک‌آپ', 'جایی می‌ره که خودت انتخاب کنی. براش رمز بذار، مخصوصاً اگه شماره‌ی بانکی داری. اگه رمزش یادت بره، دیگه باز نمی‌شه.'],
@@ -2172,7 +2249,7 @@ const TIPS = [
   ['کد اتصال', 'یه جای امن نگهش دار. بدون اون، کارت‌هایی که تو درایو هستن باز نمی‌شن.'],
   ['قفل با رمز', 'کارت‌ها رو تو همین مرورگر رمزشده نگه می‌داره. اگه رمزش یادت بره، هیچ‌کس نمی‌تونه بازشون کنه.'],
   ['چی به بقیه می‌رسه؟', 'فقط وقتی خودت اشتراک، لینک، نقشه، تماس یا پیامک رو بزنی، همون مورد به اپ یا سایتی که باز می‌شه می‌رسه. کازیه پیامک‌ها، تاریخچه‌ی تماس و مخاطبین گوشیت رو نمی‌خونه.'],
-  ['یادآوری', 'اگه نوتیف رو تو تنظیمات روشن کنی، تا وقتی کازیه تو مرورگر بازه، یادآوری همون‌جا هم میاد. وقتی کازیه بسته یا قفله نمیاد. برای این‌که مطمئن باشی از دستت نمی‌ره، روی گوشی هم داشته باشش.'],
+  ['یادآوری', 'اگه نوتیف رو تو تنظیمات روشن کنی، تا وقتی کازیه تو مرورگر بازه، یادآوری همون‌جا هم میاد. وقتی کازیه بسته یا قفله نمیاد. اگه «یادآوری تو بله» رو روشن کنی، موقع بسته بودن کازیه هم تو بله پیام میاد. برای این‌که مطمئن باشی از دستت نمی‌ره، روی گوشی هم داشته باشش.'],
 ]
 
 return { TIPS }
@@ -2192,6 +2269,7 @@ const { TIPS } = words_js
 const P = plan_js
 const Phone = phone_js
 const Bell = bell_js
+const Bale = bale_js
 const Drive = drive_js
 const Google = signin_js
 
@@ -2404,7 +2482,7 @@ function details(v) {
     <button class="soft wide" data-a="pick" aria-expanded="${at.pick}">${icon('cal')}<span>${d.day === null ? 'انتخاب روز' : (p?.monthly ? 'اولین بار: ' : '') + P.fullDate(d.day)}</span></button>
     ${at.pick ? `<div class="picker">${month(d.day, 'set-day')}${d.day !== null ? '<button class="text" data-a="no-day">برداشتن از سررسید</button>' : ''}</div>` : ''}
     ${d.day !== null && !p ? `<div class="fields"><label>از ساعت<input type="time" id="f-from" value="${hhmm(d.start)}"></label><label>تا ساعت<input type="time" id="f-to" value="${hhmm(d.end)}" ${d.start === null ? 'disabled' : ''}></label><label class="full">کجا<input id="f-place" value="${esc(d.place)}"></label></div>` : ''}
-    ${v.remind ? `<p class="note">${icon('bell')}${Bell.isOn() ? 'یادآوری' : 'رو گوشی یادآوری می‌کنه'}: ${P.describeRemind(v.remind, today)}</p>` : ''}
+    ${v.remind ? `<p class="note">${icon('bell')}${Bell.isOn() || bale.on ? 'یادآوری' : 'رو گوشی یادآوری می‌کنه'}: ${P.describeRemind(v.remind, today)}</p>` : ''}
     ${p ? pays(v) : ''}${v.doneFor !== null ? `<button class="soft wide" data-a="tick" data-v="${esc(v.id)}" aria-pressed="${v.done}">${icon('ok')}<span>${v.done ? 'انجام شده. برگردون' : 'انجام شد'}</span></button>` : ''}
     <button class="text" data-a="${p ? 'not-pay' : 'is-pay'}">${p ? 'این کارت مالی نیست' : 'این یه پرداخته'}</button>`))
   out.push(part('گروه', `<div class="chips">${[...new Set([...live().flatMap(x => x.groups), ...v.groups])].sort((a, b) => a.localeCompare(b, 'fa')).map(g => `<button data-a="in-group" data-v="${esc(g)}" aria-pressed="${v.groups.includes(g)}">${esc(g)}</button>`).join('')}<input id="f-group" maxlength="30" placeholder="گروه تازه" aria-label="گروه تازه"></div>`))
@@ -2735,13 +2813,13 @@ const DO = {
     else { link.busy = true; sync.startOver().then(() => { link.code = true }, () => { link.codeSay = TROUBLE.net }).then(() => { link.busy = false; store.tell(); draw() }) }
   },
   async install() { const i = installer; installer = null; await i?.prompt(); drawInstall() },
-  settings() { drawLock(); drawBell(); link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
+  settings() { drawLock(); drawBell(); checkBale(); link.sure = ''; at.bin = false; drawLook(); drawInstall(); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
   restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
   backup: () => $('file').click(), 'save-backup': () => { saveBackup() }, lock: k => drawLock(k), 'lock-now': lockNow,
   tips() { ask('نکات', `<div class="read">${TIPS.map(([n, t]) => `<h3>${n}</h3><p>${t}</p>`).join('')}</div>`, [['بستن']]) },
   forgot() { $('gate-more').hidden = !$('gate-more').hidden },
-  async forget(_, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'مطمئنم، همه رو پاک کن'; return } await store.forget(); startAnew() },  'open-locked': () => bringBackup($('password').value),
+  async forget(_, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'مطمئنم، همه رو پاک کن'; return } await Bale.stop(store).catch(() => {}); await store.forget(); startAnew() },  'open-locked': () => bringBackup($('password').value),
   snack() { $('snack').hidden = true; snackDo?.() },
 }
 function drawTrash() {
@@ -2846,7 +2924,51 @@ Object.assign(DO, {
   'bell-off'() { Bell.turnOff(); drawBell('خاموش شد.') },
   'bell-try': () => { Bell.show('try', { title: 'کازیه', body: 'نوتیف‌ها کار می‌کنن.' }).then(() => drawBell('فرستادم. اگه ندیدیش، نوتیف مرورگر تو تنظیمات خود دستگاه بسته‌ست.'), () => drawBell('نشد. صفحه رو تازه کن و دوباره بزن.')) },
 })
-const ring = () => { if (!store.locked) Bell.look(live, store.sealed).catch(e => console.warn('No notification', e.message)) }
+/* ---- reminders through Bale ---- */
+
+/** [bot]: its name, '' when there is none here, null when that is not known. [on]: connected. */
+const bale = { bot: '', on: false, mine: null, busy: false, timer: 0 }
+const BALE_TROUBLE = { phone: 'شماره درست نیست. مثل ۰۹۱۲۰۰۰۰۰۰۰ بنویسش.', often: 'زیاد امتحان شده. یه ساعت دیگه دوباره بزن.', bale: 'بله جواب نداد. یه کم دیگه دوباره بزن.', net: 'به سرور کازیه وصل نشدم. اینترنت رو چک کن و دوباره بزن.' }
+const baleNow = m => { const was = JSON.stringify(bale.mine); bale.mine = m; bale.on = m?.state === 'on'; return was !== JSON.stringify(m) }
+function drawBale(say = '') {
+  const m = bale.mine
+  $('bales').hidden = !store.lasting || !m && !bale.bot
+  $('bale').innerHTML = (!m ? `<p>یادآوری‌ها سر ساعت تو پیام‌رسان بله هم میان، حتی وقتی کازیه بسته‌ست.</p><p>برای این کار، ساعت و متن یادآوری‌های ${fa(Bale.AHEAD)} روز آینده از این مرورگر به سرور کازیه و بعد به بله می‌ره. ${store.sealed ? 'چون قفل رمز روشنه، فقط ساعتش می‌ره و متن کارت نمی‌ره.' : 'این متن‌ها رمزشده نیستن. شماره‌های بانکی ازشون برداشته می‌شن.'}</p>
+      <form id="bale-form"><input type="tel" id="bale-phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" aria-label="شماره موبایلی که باهاش تو بله هستی"><small>شماره موبایلی که باهاش تو بله هستی.</small><button class="soft">روشن کردن</button></form>`
+    : m.state === 'wait' ? `<p>دو قدم مونده:</p><p>۱. بازوی کازیه رو تو بله باز کن و «شروع» رو بزن.<br>۲. اونجا دکمه‌ی «فرستادن شماره‌ی من» رو بزن.</p><a class="soft" href="https://ble.ir/${encodeURIComponent(m.bot)}?start=${esc(m.code)}" target="_blank" rel="noopener noreferrer">باز کردن بازو تو بله</a><div class="line"><span class="words"><b><bdi dir="ltr" id="bale-code">${esc(m.code)}</bdi></b><small>اگه بازو کد خواست، این رو براش بفرست. تا نیم ساعت کار می‌کنه.</small></span>${copyB(m.code, 'کد')}</div><button class="text late" data-a="bale-off">بی‌خیال</button>`
+    : `<p>روشنه. یادآوری‌ها به حساب بله‌ی شماره‌ای میان که آخرش <bdi dir="ltr">${fa(m.last4)}</bdi> هست.${store.sealed ? ' چون قفل رمز روشنه، متن کارت تو پیام نمیاد.' : ''}</p><p>تغییرهای تازه وقتی به بله می‌رسن که کازیه تو همین مرورگر باز بشه. اگه ${fa(Bale.AHEAD)} روز بازش نکنی، پیام‌ها تموم می‌شن.</p>${m.late ? '<p class="late">سرور کازیه الان پیام نمی‌فرسته. تا درست بشه، روی گوشی هم یادآوری داشته باش.</p>' : ''}<button class="soft" data-a="bale-try">یه پیام آزمایشی بفرست</button><button class="text late" data-a="bale-off">خاموش کردن</button>`)
+    + `<p role="status" id="bale-say">${say}</p>`
+}
+/** Looks how the connection stands, and while it waits for the user's steps in Bale, again every few seconds. */
+async function checkBale() {
+  clearTimeout(bale.timer)
+  if (!store.lasting) return
+  baleNow(await Bale.mine(store)); drawBale()
+  const before = bale.mine
+  if (before) { try { if (baleNow(await Bale.look(store))) baleChanged(before) } catch { /* looked at again later */ } } else { bale.bot = await Bale.bot(); if (!bale.mine) $('bales').hidden = !bale.bot }
+  if (bale.mine?.state === 'wait' && $('settings').open) bale.timer = setTimeout(checkBale, 3000)
+}
+function baleChanged(before) {
+  drawBale(bale.on && before.state === 'wait' ? 'وصل شد.' : !bale.mine ? (before.state === 'wait' ? 'وصل نشد. وقت کد گذشت یا شماره‌ها یکی نبودن. دوباره شماره رو بنویس.' : 'خاموش شده: یا تو خود بله قطعش کردی، یا تو یه مرورگر دیگه روشنش کردی.') : '')
+  if (!bale.mine && !bale.bot) Bale.bot().then(b => { bale.bot = b; $('bales').hidden = !b })
+  if (bale.on) sendBale()
+}
+/** One tap at a time. */
+async function baleDo(work) {
+  if (bale.busy) return
+  bale.busy = true; $('bale-say').textContent = 'یه لحظه…'
+  try { drawBale(await work()) } catch (e) { $('bale-say').textContent = BALE_TROUBLE[e.message] ?? BALE_TROUBLE.net }
+  bale.busy = false
+  if (bale.mine?.state === 'wait') { clearTimeout(bale.timer); bale.timer = setTimeout(checkBale, 3000) }
+}
+Object.assign(DO, {
+  'bale-try': () => { baleDo(async () => { baleNow(await Bale.tryIt(store)); return bale.mine ? 'فرستادم. بله رو ببین.' : 'دیگه وصل نیست.' }) },
+  'bale-off': () => { baleDo(async () => { await Bale.stop(store); baleNow(null); bale.bot ||= await Bale.bot(); return 'خاموش شد و یادآوری‌ها از سرور پاک شدن.' }) },
+})
+$('bale').addEventListener('submit', e => { e.preventDefault(); const phone = $('bale-phone').value; baleDo(async () => { baleNow(await Bale.start(store, phone)); return '' }) })
+const sendBale = () => Bale.send(store, live).then(m => { const before = bale.mine; if (baleNow(m) && before && $('settings').open) baleChanged(before) }).catch(e => console.warn('Bale', e.message))
+
+const ring = () => { if (store.locked) return; Bell.look(live, store.sealed).catch(e => console.warn('No notification', e.message)); sendBale() }
 /** A tap on a notification. */
 navigator.serviceWorker?.addEventListener('message', e => { const id = e.data?.open; if (id && store.get(id) && !store.get(id).deleted) { $('settings').close(); $('ask').close(); open(id); draw() } })
 
