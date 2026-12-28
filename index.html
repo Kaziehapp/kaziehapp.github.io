@@ -807,7 +807,7 @@ function describeRemind(r, today) {
 /* ---- what words say about money and time ---- */
 
 const PAY_WORD = /(?:^|[^\p{L}])(?:پرداخت(?!\s*(?:شد|کردم|کردیم))|بدهی|بدهکار|قسط|اقساط)(?=ی?(?:$|[^\p{L}]))/u
-const AMOUNT = /((?:[0-9]+(?:\.[0-9]+)?\s*(?:میلیارد|میلیون|هزار)\s*(?:و\s*)?)*)([0-9]+)?\s*(تومان|تومن|ریال)?/g
+const AMOUNT = /((?:[0-9]+(?:\.[0-9]+)?\s*(?:میلیارد|میلیون|هزار)\s*(?:و\s*)?)*)([0-9]+(?:\.[0-9]+)?)?\s*(تومان|تومن|ریال)?/g
 const UNIT = { میلیارد: 1e9, میلیون: 1e6, هزار: 1e3 }
 
 /** These say less by themselves: "اجاره ماشین ۰۹۱۲…" is a contact, and so is "کارت علی برای واریز ۶۰۳۷…". */
@@ -822,11 +822,26 @@ function isPayText(text, bank, day) {
   return p.monthly || p.first !== null && !MEETING.test(f) && hoursIn(f).start === null
 }
 const kindIn = (text, linked) => { const f = fold(text); return f.includes('قسط') || f.includes('اقساط') ? 'Loan' : f.includes('بده') ? 'Debt' : linked || /انلاین|اینترنتی/.test(f) ? 'Online' : 'Other' }
+const WORDS = { نیم: .5, یک: 1, یه: 1, دو: 2, سه: 3, چهار: 4, پنج: 5, شش: 6, شیش: 6, هفت: 7, هشت: 8, نه: 9, ده: 10, یازده: 11, دوازده: 12, سیزده: 13, چهارده: 14, پانزده: 15, پونزده: 15, شانزده: 16, شونزده: 16, هفده: 17, هیفده: 17, هجده: 18, هیجده: 18, نوزده: 19, بیست: 20, سی: 30, چهل: 40, پنجاه: 50, شصت: 60, هفتاد: 70, هشتاد: 80, نود: 90, صد: 100, دویست: 200, سیصد: 300, چهارصد: 400, پانصد: 500, پونصد: 500, ششصد: 600, شیشصد: 600, هفتصد: 700, هشتصد: 800, نهصد: 900 }
+// Longer words first, so that "سی" is not found in "سیصد".
+const WORD = `(?:${Object.keys(WORDS).sort((a, b) => b.length - a.length).join('|')})`, BIG = '(?:میلیارد|میلیون|هزار)'
+const IN_WORDS = new RegExp(`(^|[^\\p{L}0-9.])((?:[0-9]+(?:\\.[0-9]+)?|${WORD})(?: و ${WORD})*)(?= ?${BIG}(?!\\p{L}))`, 'gu'), AND_WORDS = new RegExp(`(${BIG} و )(${WORD}(?: و ${WORD})*)(?= ?(?:تومان|تومن|ریال))`, 'gu')
+const inDigits = s => String(s.split(' و ').reduce((n, w) => n + (WORDS[w] ?? +w), 0))
+/** Amounts in one way of writing: "۱٫۵", "۱/۵" and "یک و نیم" before "میلیون" all become 1.5, and 1.500.000 loses its dots. The samples in compare/amounts.json are shared with the Android app. */
+function plainMoney(text) {
+  return latinDigits(text).replace(/ي/g, 'ی').replace(/[\u200B-\u200F]/g, ' ').replace(/[ \t\u00A0]+/g, ' ')
+    .replace(/([0-9])[,٬،](?=[0-9]{3}(?![0-9]))/g, '$1').replace(/([0-9])٫(?=[0-9])/g, '$1.')
+    .replace(new RegExp(`(^|[^0-9./,،])([0-9]{1,4})[/,،]([0-9]{1,2})(?= ?${BIG})`, 'g'), '$1$2.$3')
+    .replace(/(^|[^0-9.])([0-9]{1,3}(?:\.[0-9]{3})+)(?= ?(?:تومان|تومن|ریال))/g, (_, a, n) => a + n.replaceAll('.', ''))
+    .replace(new RegExp(`([0-9]+|${WORD}) (میلیارد|میلیون) و نیم(?!\\p{L})(?! ?${BIG})`, 'gu'), '$1 و نیم $2')
+    .replace(IN_WORDS, (_, a, n) => a + inDigits(n)).replace(AND_WORDS, (_, a, n) => a + inDigits(n))
+}
 /** The first amount of money in the text, in toman, or 0. */
 function amountIn(text) {
-  const x = latinDigits(text).replaceAll('ي', 'ی').replace(/([0-9])[,٬،](?=[0-9]{3})/g, '$1')
+  const x = plainMoney(text)
   for (const [, words, rest = '', unit = ''] of x.matchAll(AMOUNT)) {
-    if (!words && (!rest || !unit)) continue
+    // "۱٫۵ تومان" may mean anything.
+    if (!words && (!rest || !unit) || rest.includes('.')) continue
     let sum = [...words.matchAll(/([0-9.]+)\s*(میلیارد|میلیون|هزار)/g)].reduce((s, m) => s + (+m[1] || 0) * UNIT[m[2]], 0)
     const open = words.trimEnd().endsWith('و')
     if (rest && (unit || open)) sum += +rest * (open && /میلیون\s*و\s*$/.test(words) && rest.length < 4 ? 1000 : 1)
@@ -834,6 +849,15 @@ function amountIn(text) {
     if (toman < 1e13) return Math.round(toman)
   }
   return 0
+}
+/** What was typed for an amount, in toman: 0 for nothing, null when it cannot be understood. */
+function typedAmount(s) {
+  const t = plainMoney(s).trim(), n = t.replace(/[,٬،']/g, '').replace(/^[0-9]{1,3}(?: [0-9]{3})+$/, a => a.replaceAll(' ', '')).replace(/^([0-9]{1,3})((?:\.[0-9]{3})+)$/, (_, a, b) => a + b.replaceAll('.', ''))
+  if (!t) return 0
+  if (/^[0-9]+$/.test(n)) return +n < 1e13 ? +n : null
+  // Only numbers and the words of money. A sign, a letter or a second number that is left over means something else.
+  if (!/^[0-9]/.test(t) || t.replace(/میلیارد|میلیون|هزار|تومان|تومن|ریال|و|[0-9. ]/g, '')) return null
+  return amountIn(t) || amountIn(t + ' تومان') || null
 }
 const toman = n => persianDigits(String(n).replace(/\B(?=(\d{3})+$)/g, '٬')) + ' تومان'
 
@@ -867,9 +891,38 @@ function dated(y, m, d, today) {
   return day !== null && day >= today - 183 ? day : at(now + 1)
 }
 
-/** The day that folded words name, or null. A date that has passed is given as it is. */
+const freeIn = f => m => !PLACE.test(f.slice(0, m.index + /^[^\p{L}0-9]?/u.exec(m[0])[0].length)), monthNo = s => MONTHS.findIndex(m => fold(m) === s) + 1
+const BEFORE = re(`(?:^|[^\\p{L}])(?:(یک|دو|سه|چهار|پنج)? ?(شنبه)|جمعه)[ ،,:]*(?:(?:مورخ|تاریخ|روز) ?)?$`), AFTER = re(`^ ?\\(?(?:(یک|دو|سه|چهار|پنج)? ?(شنبه)|جمعه)(?![\\p{L}])`)
+const weekdayOf = m => (m[2] ? ['یک', 'دو', 'سه', 'چهار', 'پنج'].indexOf(m[1]) + 1 : 6)
+/**
+ * What is wrong with a date in folded words, or null: { month, length, year } for a day that the month does not have, and { day, said } for
+ * a date that falls on another weekday than the one written beside it. Nothing is wrong when the words hold another date that is right.
+ */
+function wrongDate(f, today) {
+  const free = freeIn(f), now = jalali(today).year
+  const all = [...[...f.matchAll(FULL)].map(m => [m, +m[1], +m[3], +m[4]]), ...[...f.matchAll(NAMED)].filter(free).map(m => [m, +m[4] || 0, monthNo(m[3]), nth(m[1], m[2])])].sort((a, b) => a[0].index - b[0].index)
+  let wrong = null
+  for (const [m, y, month, d] of all) {
+    if (month < 1 || month > 12 || d < 1) continue
+    const day = dated(y, month, d, today)
+    if (day === null) { if (d > 28 && (!y || y >= now)) wrong ??= { month, length: lengthOf(y || now, month), year: y || now }; continue }
+    if (day < today) continue
+    const start = m.index + /^[^\p{L}0-9]?/u.exec(m[0])[0].length, w = BEFORE.exec(f.slice(0, start)) ?? AFTER.exec(f.slice(m.index + m[0].length))
+    if (!w || weekdayOf(w) === weekday(day)) return null
+    wrong ??= { day, said: weekdayOf(w) }
+  }
+  return wrong
+}
+/** The days that may have been meant: the last one of the month, or the date itself and the nearest such weekday. */
+function meant(wrong, today) {
+  const near = wrong.said === undefined ? null : wrong.day + [0, 1, -1, 2, -2, 3, -3].find(n => weekday(wrong.day + n) === wrong.said)
+  return (near === null ? [persianMonth(wrong.year, wrong.month) + wrong.length - 1] : [wrong.day, near]).filter(d => d >= today)
+}
+/** The day that folded words name, or null, also for a date that cannot be right (wrongDate): no other day is made of it. A date that has passed is given as it is. */
 function dayIn(f, today) {
-  const free = m => !PLACE.test(f.slice(0, m.index + /^[^\p{L}0-9]?/u.exec(m[0])[0].length)), nameOf = s => MONTHS.findIndex(m => fold(m) === s) + 1
+  if (wrongDate(f, today)) return null
+  if (wrongDate(f, today)) return null
+  const free = freeIn(f), nameOf = monthNo
   const dates = [
     ...[...f.matchAll(FULL)].map(m => [m.index, dated(+m[1], +m[3], +m[4], today)]),
     ...[...f.matchAll(NAMED)].filter(free).map(m => [m.index, dated(+m[4], nameOf(m[3]), nth(m[1], m[2]), today)]),
@@ -959,6 +1012,8 @@ function planIn(text, kind, today) {
   const times = TIMES.exec(f), years = /([0-9]{1,2})\s*سال/.exec(f)
   return { first, monthly: !!dom || kind === 'Loan', count: Math.min(600, Math.max(1, times ? +times[1] : years ? years[1] * 12 : 12)) }
 }
+/** Whether folded words speak of an appointment. */
+const isMeeting = f => MEETING.test(f)
 const MEETING = /(?:^|[^\p{L}])(?:جلسه|قرار|نوبت|ملاقات|دیدار|مهمونی|مهمانی)(?=ی?(?:$|[^\p{L}]))/u
 
 /* ---- a card with all that is known about it ---- */
@@ -990,6 +1045,17 @@ function view(card) {
   return v
 }
 const isPaid = (v, i) => !!v.pay && i in v.pay.paid
+/** How much payment [i] is, or was when it was ticked. */
+const amountOf = (v, i) => (isPaid(v, i) && v.card.sums?.[i]) || v.pay.amount
+/**
+ * What the ticked payments of [card] were, when [pay] takes the place of its own: { sums } to be written with it, or {}. Only monthly payments need it:
+ * a single one is as much as the card says. A tick from before this was kept gets the amount that the card had until now.
+ */
+function sumsFor(card, pay) {
+  const was = readPay(card.pay), is = readPay(pay), have = card.sums ?? {}, sums = {}
+  if (is?.monthly) for (const [n, at] of Object.entries(is.paid)) { const s = was?.paid[n] === at ? have[n] || was.amount : is.amount; if (s) sums[n] = s }
+  return JSON.stringify(sums) === JSON.stringify(have) ? {} : { sums }
+}
 const isLate = (v, today) => !!v.pay && !v.allPaid && v.dueNow !== null && v.dueNow < today
 /** The next time a card's own reminder rings. A weekly one goes on after the day is done. */
 const nextRing = (v, after) => (v.remind && !(v.done && !v.remind.days.length) ? nextRemind(v.remind, after) : null)
@@ -1081,7 +1147,7 @@ function blocks(entries) {
   return all
 }
 
-return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, writeRemind, AHEADS, WISH, momentOf, remindAhead, aheadOf, firstRemind, movedRemind, nextRemind, nextPayRing, describeRemind, isPayText, kindIn, amountIn, toman, dayIn, hoursIn, meetingIn, otherHalf, partName, planIn, view, isPaid, isLate, nextRing, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
+return { dayNo, parseDay, isoDay, dayOf, timeAt, weekday, jalali, persianMonth, monthStart, monthAfter, monthly, lunar, MONTHS, WEEK, holiday, clock, dateLabel, fullDate, readDue, writeDue, PAY_KINDS, readPay, writePay, readRemind, writeRemind, AHEADS, WISH, momentOf, remindAhead, aheadOf, firstRemind, movedRemind, nextRemind, nextPayRing, describeRemind, isPayText, kindIn, amountIn, typedAmount, toman, wrongDate, meant, dayIn, hoursIn, meetingIn, otherHalf, partName, planIn, isMeeting, view, isPaid, amountOf, sumsFor, isLate, nextRing, nextDay, isOver, isNear, isPlain, isIn, soonest, diary, matches, LUNAR_MONTHS, WESTERN_MONTHS, western, lunarSpan, westernSpan, holidaysKnown, isRed, agoLabel, blocks }
 })()
 /* ==== follow.js ==== */
 const follow_js = (() => {
@@ -1095,7 +1161,7 @@ const wordsOf = (text, v, day) => ({ amount: P.amountIn(text), day: v.pay ? P.pl
 function tie(v, wrote = P.dayOf(v.at)) {
   const w = wordsOf(v.text, v, wrote), { day, start, end } = v.due
   return {
-    id: v.id, wrote, words: w, was: { amount: v.pay?.amount ?? 0, day, start, end },
+    id: v.id, wrote, text: v.text, words: w, was: { amount: v.pay?.amount ?? 0, day, start, end },
     amount: v.given && v.pay.amount === w.amount, day: day !== null && day === w.day, hours: day !== null && !v.pay && start === w.start && end === w.end,
   }
 }
@@ -1236,7 +1302,7 @@ function nearStrip(near, today, now) {
 /** One line of the diary; it opens its card. */
 function entryRow(e, time = true) {
   const v = e.v, pay = !e.bell && v.pay
-  const more = [pay?.monthly ? payName(pay, e.index) : '', pay?.amount ? P.toman(pay.amount) : '', !e.bell && v.due.end !== null ? 'تا ' + P.clock(v.due.end) : '', e.bell ? '' : v.due.place].filter(Boolean).map(esc).join('، ')
+  const more = [pay?.monthly ? payName(pay, e.index) : '', pay && P.amountOf(e.v, e.index) ? P.toman(P.amountOf(e.v, e.index)) : '', !e.bell && v.due.end !== null ? 'تا ' + P.clock(v.due.end) : '', e.bell ? '' : v.due.place].filter(Boolean).map(esc).join('، ')
   return `<div class="entry ${e.paid ? 'paid' : ''}"><button class="${v.sign}" data-a="open" data-v="${esc(v.id)}">${icon(e.bell ? 'bell' : SIGNS[v.sign][1])}<span class="words"><b>${esc(heading(v))}</b>${more ? `<small>${more}</small>` : ''}</span>${time && e.start !== null ? `<small>${P.clock(e.start)}</small>` : ''}</button>${entryTick(e)}</div>`
 }
 const RINGS = `<div class="rings" aria-hidden="true">${'<i></i>'.repeat(6)}<b></b>${'<i></i>'.repeat(6)}</div>`
@@ -1252,7 +1318,7 @@ function cell(d, day, today, entries) {
 }
 function monthPage(all, day, today) {
   const start = P.monthStart(day), end = P.monthAfter(start) - 1, days = Array.from({ length: end - start + 1 }, (_, i) => start + i), on = P.diary(all, start, end), j = P.jalali(start), name = P.MONTHS[j.month - 1]
-  const pays = days.flatMap(d => (on.get(d) ?? []).filter(e => !e.bell && e.v.pay).map(e => [d, e])), sum = l => l.reduce((s, [, e]) => s + e.v.pay.amount, 0), total = sum(pays), done = sum(pays.filter(([, e]) => e.paid)), off = days.filter(P.holiday)
+  const pays = days.flatMap(d => (on.get(d) ?? []).filter(e => !e.bell && e.v.pay).map(e => [d, e])), sum = l => l.reduce((s, [, e]) => s + P.amountOf(e.v, e.index), 0), total = sum(pays), done = sum(pays.filter(([, e]) => e.paid)), off = days.filter(P.holiday)
   const grouped = n => P.toman(n).replace(' تومان', '')
   return paper(`${turn(`<i class="red">${name}</i> ${persianDigits(j.year)}`, `${P.lunarSpan(start, end)}<br>${P.westernSpan(start, end)}`)}
     <div class="weekdays" aria-hidden="true">${P.WEEK.map(w => `<span>${w}</span>`).join('')}</div><div class="cells">${'<span></span>'.repeat(P.weekday(start))}${days.map(d => cell(d, day, today, on.get(d) ?? [])).join('')}</div>
@@ -1651,6 +1717,9 @@ const done = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.
 const same = (a, b) => { const flat = v => { if (!v || typeof v !== 'object') return JSON.stringify(v); const { key, ...rest } = v; return JSON.stringify([!!key, rest]) }; return flat(a) === flat(b) }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
+/** What was paid, as { sums: { "0": 2000000 } }, or nothing. */
+const sumsOf = c => { const l = c.sums && typeof c.sums === 'object' ? Object.entries(c.sums).filter(([n, v]) => /^\d{1,3}$/.test(n) && Number.isSafeInteger(v) && v > 0) : []; return l.length ? { sums: Object.fromEntries(l) } : {} }
+
 class Store {
   cards = new Map()
   /** False when this browser keeps nothing, for instance in a private window. */
@@ -1839,14 +1908,14 @@ class Store {
   /** As on Android: adds the cards that are missing or in the trash and leaves the others alone. */
   async bringIn(cards) {
     const now = Date.now(), fresh = cards.filter(c => c && typeof c.id === 'string' && typeof c.text === 'string' && c.text.trim() && (this.get(c.id)?.deleted ?? 1))
-      .map(c => ({ id: c.id, text: c.text, at: Number(c.at) || now, ...(Array.isArray(c.groups) && c.groups.length ? { groups: c.groups.map(String) } : {}), ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => typeof c[k] === 'string' && c[k]).map(k => [k, c[k]])), ...Object.fromEntries(['done', 'pin'].filter(k => Number.isSafeInteger(c[k]) && c[k] > 0).map(k => [k, c[k]])), ...(clean(c.list).length ? { list: clean(c.list) } : {}) }))
+      .map(c => ({ id: c.id, text: c.text, at: Number(c.at) || now, ...(Array.isArray(c.groups) && c.groups.length ? { groups: c.groups.map(String) } : {}), ...Object.fromEntries(['remind', 'due', 'pay'].filter(k => typeof c[k] === 'string' && c[k]).map(k => [k, c[k]])), ...Object.fromEntries(['done', 'pin'].filter(k => Number.isSafeInteger(c[k]) && c[k] > 0).map(k => [k, c[k]])), ...(clean(c.list).length ? { list: clean(c.list) } : {}), ...sumsOf(c) }))
     await this.#write(fresh)
     return fresh.length
   }
   /** The cards as they stand in a backup file of the Android app. The trash is left out, as there. */
   forBackup() {
     return [...this.cards.values()].filter(c => !c.deleted).sort((a, b) => a.at - b.at)
-      .map(c => ({ id: c.id, text: c.text, at: c.at, groups: c.groups ?? [], ...Object.fromEntries(['remind', 'due', 'pay', 'done', 'pin'].filter(k => c[k]).map(k => [k, c[k]])), ...(c.list?.length ? { list: c.list } : {}) }))
+      .map(c => ({ id: c.id, text: c.text, at: c.at, groups: c.groups ?? [], ...Object.fromEntries(['remind', 'due', 'pay', 'done', 'pin'].filter(k => c[k]).map(k => [k, c[k]])), ...(c.list?.length ? { list: c.list } : {}), ...sumsOf(c) }))
   }
   async about(key) {
     if (!this.#db) return undefined
@@ -2111,7 +2180,9 @@ const settled = {
 const LATER = ['done', 'pin']
 /** An item of the checklist: "li.<id>" holds its words, '' once it is removed, and "on.<id>" when it was ticked, or 0. The same rule for older versions counts here. */
 const isWords = name => name.startsWith('li.'), isTick = name => name.startsWith('on.')
-const says = (name, v) => (LATER.includes(name) || isTick(name) ? typeof v === 'number' : !isWords(name) || typeof v === 'string')
+/** "sum.<n>": how much the ticked payment n was, 0 when it is not known. It keeps what was paid when the amount of the card changes. */
+const isSum = name => name.startsWith('sum.')
+const says = (name, v) => (LATER.includes(name) || isTick(name) || isSum(name) ? typeof v === 'number' : !isWords(name) || typeof v === 'string')
 const known = item => (Object.entries(item.f).every(([n, [v]]) => says(n, v)) ? item : { ...item, f: Object.fromEntries(Object.entries(item.f).filter(([n, [v]]) => says(n, v))) })
 const allKnown = state => Object.fromEntries(Object.entries(state).map(([id, item]) => [id, known(item)]))
 /** A payment that is ticked on one device and unticked on the other is unpaid: better one reminder too many than a missed payment. */
@@ -2119,7 +2190,7 @@ const settlePaid = (a, b) => (a === null || b === null ? null : Math.min(a, b))
 const isPaid = name => name.startsWith('paid.')
 /** An item whose words were changed on two devices keeps both, without a second card. In every order of devices it comes out the same. */
 const bothWords = (a, b) => [...new Set([...a.split(' / '), ...b.split(' / ')])].filter(Boolean).sort().join(' / ')
-const blank = name => (isPaid(name) ? null : isWords(name) ? '' : isTick(name) ? 0 : EMPTY[name])
+const blank = name => (isPaid(name) ? null : isWords(name) ? '' : isTick(name) || isSum(name) ? 0 : EMPTY[name])
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const covers = (a, b) => Object.keys(b).every(d => (a[d] ?? 0) >= b[d])
@@ -2181,6 +2252,7 @@ function fieldsOf(card) {
     due: evenDue(card.due), pay, deleted: card.deleted ?? null, gone: false, done: card.done || 0, pin: card.pin || 0,
   }
   for (const [n, at] of paidOf(card.pay)) out['paid.' + n] = at
+  for (const [n, sum] of Object.entries(card.sums ?? {})) out['sum.' + n] = sum
   for (const x of card.list ?? []) { out['li.' + x.id] = x.text; out['on.' + x.id] = x.done || 0 }
   return out
 }
@@ -2196,6 +2268,8 @@ function cardOf(id, item, old, now) {
   const list = Object.keys(item.f).filter(n => isWords(n) && item.f[n][0]).sort().map(n => { const id = n.slice(3), on = get('on.' + id); return on ? { id, text: item.f[n][0], done: on } : { id, text: item.f[n][0] } })
   // An empty list says that its items were removed; without a list nothing is known of them.
   if (Object.keys(item.f).some(isWords)) card.list = list
+  // The same goes for what was paid. It counts only beside a tick.
+  if (Object.keys(item.f).some(isSum)) card.sums = Object.fromEntries(Object.keys(item.f).filter(n => isSum(n) && item.f[n][0] && get('paid.' + n.slice(4)) !== null).map(n => [n.slice(4), item.f[n][0]]))
   // A reminder or payment that came from elsewhere starts counting now, so it does not ring for the past.
   const local = (shared, mine, places) => {
     if (!shared || shared === '-') return shared
@@ -2239,7 +2313,7 @@ function absorb(before, cards, device) {
     const now = fieldsOf(card), changes = {}
     for (const name of new Set([...Object.keys(now), ...Object.keys(item.f)])) {
       // A card that an older version wrote has no list, also when that version had taken the items into its state. That does not remove them.
-      if (!card.list && (isWords(name) || isTick(name))) continue
+      if (!card.list && (isWords(name) || isTick(name)) || !card.sums && isSum(name)) continue
       const had = name === 'deleted' ? deletedAt(was) : name === 'gone' ? isGone(was) : valueOf(item, name)
       const value = name in now ? now[name] : blank(name)
       if (!same(had, value)) changes[name] = value
@@ -2271,7 +2345,7 @@ function mergeItem(id, a, b) {
     const xy = covers(x[1], y[1]), yx = covers(y[1], x[1])
     if (same(x[0], y[0])) { f[name] = [x[0], join(x[1], y[1])]; continue }
     if (xy !== yx) { f[name] = xy ? x : y; continue }
-    const clock = join(x[1], y[1]), settle = isPaid(name) ? settlePaid : isWords(name) ? bothWords : isTick(name) ? Math.min : settled[name]
+    const clock = join(x[1], y[1]), settle = isPaid(name) ? settlePaid : isWords(name) ? bothWords : isTick(name) || isSum(name) ? Math.min : settled[name]
     if (settle) { f[name] = [settle(x[0], y[0]), clock]; continue }
     // An empty value holds nothing worth a second card.
     const [win, lose] = !x[0] ? [y, x] : !y[0] ? [x, y] : JSON.stringify(x[0]) > JSON.stringify(y[0]) ? [x, y] : [y, x]
@@ -2321,8 +2395,8 @@ const { newCode, readCode, makeKey, lockState, openState, peek, WrongKey } = cry
  */
 
 const NEW_FILE = 60_000 // Drive's list can lag behind a file that was just made.
-const KNOWN = ['id', 'text', 'at', 'groups', 'remind', 'due', 'pay', 'deleted', 'done', 'pin', 'list']
-const flat = card => JSON.stringify(KNOWN.map(k => (k === 'groups' ? [...(card.groups ?? [])].sort() : k === 'list' ? (card.list ?? []).map(x => [x.id, x.text, x.done || 0]).sort((a, b) => (a[0] < b[0] ? -1 : 1)) : card[k] ?? null)))
+const KNOWN = ['id', 'text', 'at', 'groups', 'remind', 'due', 'pay', 'deleted', 'done', 'pin', 'list', 'sums']
+const flat = card => JSON.stringify(KNOWN.map(k => (k === 'groups' ? [...(card.groups ?? [])].sort() : k === 'sums' ? Object.entries(card.sums ?? {}).sort((a, b) => a[0] - b[0]) : k === 'list' ? (card.list ?? []).map(x => [x.id, x.text, x.done || 0]).sort((a, b) => (a[0] < b[0] ? -1 : 1)) : card[k] ?? null)))
 async function mark(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('') }
 
 /** The cards to write and the state that belongs to them. Runs at once, without waiting for anything. */
@@ -2450,8 +2524,8 @@ class Sync {
     const { device, key, salt } = this.about, t = this.token.token, box = { key, salt }
     const files = await this.#drive.list(t), seen = {}, states = []
     let problem = ''
-    // Read by a version that did not know checklists, the files have to be read once more.
-    const had = this.about.lists ? this.about.seen : {}
+    // Read by a version that did not know checklists (1) or what was paid (2), the files have to be read once more.
+    const had = this.about.lists === 2 ? this.about.seen : {}
     for (const f of files.filter(f => f.device !== device)) {
       seen[f.id] = f.version
       if (had[f.id] === f.version) continue
@@ -2467,7 +2541,7 @@ class Sync {
     let state
     const ok = await this.#store.exchange((cards, old) => {
       const out = join(cards, old ?? {}, device, states, Date.now())
-      state = out.state; this.about = { ...this.about, seen, lists: 1 }
+      state = out.state; this.about = { ...this.about, seen, lists: 2 }
       return { ...out, about: this.about }
     })
     if (!ok) throw new Error('not kept')
@@ -2495,7 +2569,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.16.12'
+const VERSION = '0.16.13'
 /** Codes by SMS for the account. Built, but put aside by the owner on 2026-12-27: SMS.ir wants the app in a store first. With true, the privacy page has to name SMS.ir again. */
 const SMS = false
 
@@ -2597,7 +2671,9 @@ function fieldsOf(card) {
   return Object.fromEntries(Object.entries(f).filter(([n, [v]]) => !OWN.includes(n) && v !== null && v !== '').map(([n, [v]]) => [n, v]))
 }
 /** The same for a card that may come from an app that does not know checklists: no list at all does not mean that the items are gone. */
-const fieldsBeside = (card, base) => (card.list ? fieldsOf(card) : { ...Object.fromEntries(Object.entries(base).filter(([n]) => /^(li|on)\./.test(n))), ...fieldsOf(card) })
+const fieldsBeside = (card, base) => withTicks({ ...Object.fromEntries(Object.entries(base).filter(([n]) => !card.list && /^(li|on)\./.test(n) || !card.sums && n.startsWith('sum.'))), ...fieldsOf(card) })
+/** What was paid ("sum.0") counts only beside its tick ("paid.0"). */
+const withTicks = f => Object.fromEntries(Object.entries(f).filter(([n, v]) => !n.startsWith('sum.') || v && f['paid.' + n.slice(4)] !== undefined))
 /** The card again, with what [old] has for this person alone. */
 function cardFrom(id, at, fields, old, now = Date.now()) {
   const f = Object.fromEntries(Object.entries({ text: '', ...fields }).map(([n, v]) => [n, [v, { [X]: 1 }]]))
@@ -2636,17 +2712,19 @@ function join(base, mine, theirs, old = {}) {
   const out = {}
   for (const n of new Set([...Object.keys(base), ...Object.keys(mine), ...Object.keys(theirs)])) {
     const b = base[n], m = mine[n], t = theirs[n]
+    // An app that does not know what was paid leaves it out. That does not take it away.
+    if (n.startsWith('sum.')) { out[n] = t === undefined || same(t, b) && m !== undefined ? m : m === undefined || same(m, b) ? t : Math.min(m, t); continue }
     const v = same(m, t) || same(m, b) ? t : same(t, b) ? m : old[n]?.includes(mark(m)) ? t : settle(n, b, m, t)
     if (v !== undefined) out[n] = v
   }
-  return out
+  return withTicks(out)
 }
 const KINDS = n => (n.startsWith('on.') || n.startsWith('paid.') || n === 'done' ? 'tick' : n.startsWith('li.') ? 'list' : n === 'text' ? 'text' : n === 'remind' ? 'remind' : 'plan')
 /** The next version of a paper: [f] in the place of what it was, with who did what. Parts that this version does not know are kept for a later one. */
 function nextDoc(doc, f, seat, now = Date.now(), via = false) {
   const was = doc?.f ?? {}, changed = [...new Set([...Object.keys(was), ...Object.keys(f)])].filter(n => !same(was[n], f[n])), old = { ...doc?.old }
-  for (const n of changed) if (doc && !/^(paid|on)\./.test(n)) old[n] = [...(old[n] ?? []).filter(h => h !== mark(f[n])), mark(was[n])].slice(-30)
-  const kinds = [...new Set(changed.map(KINDS))]
+  for (const n of changed) if (doc && !/^(paid|on|sum)\./.test(n)) old[n] = [...(old[n] ?? []).filter(h => h !== mark(f[n])), mark(was[n])].slice(-30)
+  const kinds = [...new Set(changed.filter(n => !n.startsWith('sum.')).map(KINDS))]
   return { ...doc, v: 1, f, old, by: doc?.by ?? seat, last: { seat, at: now, what: !doc ? 'new' : kinds.length === 1 ? kinds[0] : 'more', ...(via ? { via } : {}) } }
 }
 
@@ -2998,7 +3076,7 @@ function lines(a, b) {
 }
 /** [[what was done, the words before, the words after]] from the fields [a] to [b]; words that do not apply are ''. */
 function changes(a, b) {
-  const out = [], names = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(n => JSON.stringify(a[n]) !== JSON.stringify(b[n]))
+  const out = [], names = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(n => JSON.stringify(a[n]) !== JSON.stringify(b[n]) && !n.startsWith('sum.'))
   if (names.includes('text')) {
     const [gone, come] = lines(a.text ?? '', b.text ?? '')
     if (gone.length === come.length) gone.forEach((l, i) => out.push(['عوض کرد', l, come[i]])); else { for (const l of gone) out.push(['پاک کرد', l, '']); for (const l of come) out.push(['نوشت', '', l]) }
@@ -3018,6 +3096,8 @@ function changes(a, b) {
     if (names.includes('remind')) one('یادآوری گذاشت', v.remind ? P.describeRemind(v.remind, t) : '', w.remind ? P.describeRemind(w.remind, t) : '')
     if (out.length === n) out.push([names.includes('pay') ? 'مشخصات پرداخت رو عوض کرد' : 'تنظیم وقتش رو عوض کرد', '', ''])
   }
+  // Only a sum that was there and is another now: an older version leaves them all out, which changes nothing.
+  for (const n of Object.keys(b)) if (n.startsWith('sum.') && a[n] && b[n] && a[n] !== b[n]) out.push(['مبلغ قسط پرداخت‌شده رو عوض کرد', P.toman(a[n]), P.toman(b[n])])
   if (names.includes('done')) out.push([b.done ? 'زد «انجام شد»' : '«انجام شد» رو برداشت', '', ''])
   for (const n of names.filter(n => n.startsWith('paid.'))) out.push([b[n] ? 'پرداخت رو تیک زد' : 'تیک پرداخت رو برداشت', '', ''])
   return out.length ? out : [['یه بخش دیگه‌ش رو عوض کرد', '', '']]
@@ -3475,7 +3555,9 @@ const shared = shareUI({
   /** A folder that arrives never falls together with one of the user's own. */
   freeFolder(name) { let n = name.slice(0, 30), i = 2; while (knownFolder(n)) n = `${name.slice(0, 26)} ${fa(i++)}`; keepFolders([n]); return n },
 })
-store.change = shared.guard(store.change.bind(store))
+const guarded = shared.guard(store.change.bind(store))
+/** What was paid stays as it was paid, however the amount of the card changes. */
+store.change = (id, c) => guarded(id, 'pay' in c && !('sums' in c) && store.get(id) ? { ...c, ...P.sumsFor(store.get(id), c.pay) } : c)
 /** Folders are the groups of the cards. One without cards is only known to this browser. */
 let empties = []
 const inFolder = () => (at.tag && at.tag !== REMINDING ? at.tag : '')
@@ -3520,6 +3602,10 @@ const rows = (l, draw, split) => l.slice(0, at.limit).map((v, i) => (split && i 
 /** Sentences for the empty page. A tap saves one, to show what becomes of it. */
 const examples = () => `<div class="examples">${EXAMPLES.map(t => `<button class="soft" data-a="example" data-v="${t}">«${t}»</button>`).join('')}</div>`
 
+/** What a search that finds nothing on its page or in its folder finds in all the other cards. It is only shown: Enter and saving go on as before. */
+const restOf = (l, q) => (!l.length && q && at.aim === null && (at.group || at.tag) ? live().filter(v => P.matches(q, v, today)).sort((a, b) => b.at - a.at).slice(0, at.limit) : [])
+const placeName = () => (inFolder() ? `پوشه‌ی «${esc(at.tag)}»` : at.tag ? 'یادآوری‌دارها' : `«${SIGNS[at.group]?.[0] ?? EXTRA[at.group]}»`)
+const elsewhereLine = l => `<li class="sub"><h2>تو ${placeName()} نبود، ولی ${fa(l.length)} کارت تو بقیه‌ی کازیه هست</h2></li>`
 function shown() {
   const q = $('box').value, all = live()
   // On the phone a search or a filter looks through everything.
@@ -3542,9 +3628,11 @@ function drawList() {
   $('groups').innerHTML = groupsShown().map(([g, [name, ic]]) => `<button data-a="group" data-v="${g}" class="${g}" aria-pressed="${at.group === g}">${icon(ic)}${name}<small>${fa(all.filter(v => P.isIn(v, g, today, now)).length)}</small></button>`).join('')
   $('tags').innerHTML = folderRow(all)
   const name = SIGNS[at.group]?.[0] ?? EXTRA[at.group]
-  $('title').innerHTML = inFolder() ? folderHead(l, q) : `<h2>${q ? `${fa(l.length)} کارت پیدا شد` : name ?? latest}</h2>${at.group ? '<button class="text" data-a="all">همه‌ی کارت‌ها</button>' : ''}`
+  $('title').innerHTML = inFolder() ? folderHead(l, q) : `<h2>${q ? `${fa(l.length)} کارت${name ? ` تو «${name}»` : ''} پیدا شد` : name ?? latest}</h2>${at.group ? '<button class="text" data-a="all">همه‌ی کارت‌ها</button>' : ''}`
   const none = q ? 'کارتی با این نوشته نداری.' : at.group ? EMPTY[at.group] : at.tag ? 'این پوشه خالیه. «کارت تازه» رو بزن و بنویس تا بره توش.' : all.length ? 'همه‌ی کارت‌هات تاریخ دارن. تو نزدیک‌ها و سررسید می‌بینیشون.' : 'هنوز چیزی ننوشتی. شماره یا یادداشت، هرچی به ذهنت رسید بالا بنویس.'
+  const rest = restOf(l, q)
   $('list').innerHTML = rows(l, row, split) || `<li class="none">${none}${!all.length && !$('box').value.trim() && at.aim === null && !at.group && !at.tag ? examples() : ''}</li>`
+  if (rest.length) $('list').innerHTML += elsewhereLine(rest) + rows(rest, row)
   const done = all.filter(v => P.isOver(v, today, now)).length
   $('foot').innerHTML = (l.length > at.limit ? `<button class="text" data-a="more">${fa(l.length - at.limit)} کارت دیگه</button>` : '') + (done && !at.group && !q ? `<button class="text" data-a="group" data-v="Done">${icon('ok')}انجام‌شده‌ها (${fa(done)})</button>` : '')
   drawHint(l)
@@ -3563,11 +3651,13 @@ function drawPhoneList(all, l, q, latest) {
   $('strip').innerHTML = free && !at.group && !hides('near') ? Phone.nearStrip(all.filter(v => P.isNear(v, today, now)).sort(P.soonest(today, now)), today, now) : ''
   $('title').innerHTML = inFolder() ? folderHead(l, q) : free && (l.length || name) ? `<h2>${name ? `${name} (${fa(l.length)})` : latest}</h2>` : ''
   const message = (b, t, more = '') => `<li class="message"><b>${b}</b><p>${t}</p>${more}</li>`
+  const card = v => Phone.phoneCard(v, today, now, TOUCH, twinOf(v.id), shared.mark(v)), rest = restOf(l, q)
   $('list').innerHTML = rows(l, v => Phone.phoneCard(v, today, now, TOUCH, twinOf(v.id), shared.mark(v)), free && !at.group)
     || (q ? message('چیزی پیدا نشد', 'یه کلمه‌ی دیگه، چند رقم از شماره، یا «هفته پیش» رو امتحان کن.', `<button class="soft" data-a="save">${icon('plus')}<span class="clip">ذخیره‌ی «${esc(q)}»</span></button>`)
       : !all.length && !inFolder() ? message('هنوز چیزی ننوشتی', 'شماره یا یادداشت، هرچی به ذهنت رسید با دکمه‌ی آبی پایین بنویس. یا یکی از این‌ها رو بزن تا ببینی چی می‌شه:', examples() + (sync.phase === 'off' && store.lasting ? '<button class="soft" data-a="settings">آوردن کارت‌ها از گوگل‌درایو</button>' : ''))
       : inFolder() ? message('این پوشه خالیه', '«کارت تازه» رو بزن و بنویس تا بره توش، یا کارت‌هایی رو که داری بیار اینجا.')
       : name ? '<li class="none">فعلاً چیزی اینجا نیست.</li>' : '')
+  if (rest.length) $('list').innerHTML += elsewhereLine(rest) + rows(rest, card)
   $('foot').innerHTML = (l.length > at.limit ? `<button class="text" data-a="more">${fa(l.length - at.limit)} کارت دیگه</button>` : '') + (over && free && at.group !== 'Done' ? `<button class="soft" data-a="group" data-v="Done">${icon('ok')}انجام‌شده‌ها: ${fa(over)}</button>` : '')
   $('save').hidden = $('aim').hidden = true; $('hint').innerHTML = ''
 }
@@ -3614,7 +3704,7 @@ function month(chosen, action, entries) {
 }
 const entry = e => {
   const v = e.v, tick = entryTick(e)
-  const info = [e.bell ? 'یادآوری ' + P.clock(e.start) : v.span, v.pay?.monthly ? payName(v.pay, e.index) : '', v.pay?.amount ? P.toman(v.pay.amount) : '', v.due.place].filter(Boolean).map(esc).join('، ')
+  const info = [e.bell ? 'یادآوری ' + P.clock(e.start) : v.span, v.pay?.monthly ? payName(v.pay, e.index) : '', v.pay && P.amountOf(v, e.index) ? P.toman(P.amountOf(v, e.index)) : '', v.due.place].filter(Boolean).map(esc).join('، ')
   return `<li class="${e.paid ? 'paid' : ''}"><button class="open" data-a="open" data-v="${esc(v.id)}">${sign(v.sign, 'small')}<span class="words"><b>${esc(heading(v))}</b>${info ? `<small>${info}</small>` : ''}</span></button>${tick}</li>`
 }
 function drawSide() {
@@ -3659,6 +3749,18 @@ function takeOffer(id) {
   change(id, v.pay ? { due, pay: P.writePay({ ...v.pay, monthly: o.plan.monthly, count: o.plan.monthly ? o.plan.count : 0, remind: v.pay.remind ?? 1, since: Date.now() }) } : { due })
 }
 
+/** A date in the words that cannot be right, when the card is meant for a day. Nothing is guessed: the user picks the day. */
+function wrongDay(v) {
+  const f = fold(v.text), w = P.wrongDate(f, today)
+  if (!w || !v.pay && !P.isMeeting(f) && P.hoursIn(f).start === null) return null
+  // On a card that has its day already, only for words that were just written.
+  if (v.due.day !== null && !(at.tie?.id === v.id && !P.wrongDate(fold(at.tie.text), today) && !P.meant(w, today).includes(v.due.day))) return null
+  const days = P.meant(w, today)
+  if (!days.length && w.said === undefined) return null
+  return { ...w, days, words: w.said === undefined ? `${P.MONTHS[w.month - 1]} ${fa(w.year)} فقط ${fa(w.length)} روز داره.` : `${P.fullDate(w.day).split(' ').slice(1).join(' ')} ${P.WEEK[P.weekday(w.day)]}‌ست، نه ${P.WEEK[w.said]}.` }
+}
+const wrongPart = w => (w ? `<div class="warn" role="status" id="wrong-day"><p>${w.words} منظورت کدوم روزه؟</p><div class="chips">${w.days.map(d => `<button data-a="mean" data-v="${d}">${P.dateLabel(d, today)}</button>`).join('')}<button data-a="mean" data-v="">یه روز دیگه</button></div></div>` : '')
+
 /** "۳ میلیون تومان، فردا، ۱۷:۰۰" for a change as follow.js gives it. */
 const inWords = c => [c.amount !== undefined ? (c.amount ? P.toman(c.amount) : 'بدون مبلغ') : '', c.day !== undefined ? P.dateLabel(c.day, today) : '', c.start !== undefined ? (c.start === null ? 'بدون ساعت' : 'ساعت ' + P.clock(c.start) + (c.end !== null ? ' تا ' + P.clock(c.end) : '')) : ''].filter(Boolean).join('، ')
 /** What went along with the words, with a way back, and what the words say but was set by hand. */
@@ -3678,6 +3780,7 @@ function details(v) {
   if (half) out.push(`<div class="chips half" role="group" aria-label="صبح یا شب">${[v.due, half].sort((a, b) => a.start - b.start).map(h => `<button data-a="half" data-v="${h.start}" aria-pressed="${h.start === v.due.start}">${P.partName(h.start)}</button>`).join('')}</div>`)
   if (v.list.length || at.listing === v.id) out.push(listPart(v))
   if (!p0 && v.due.day !== null) out.push(remindPart(v))
+  out.push(wrongPart(wrongDay(v)))
   if (o) out.push(`<button class="soft wide" data-a="offer">${icon('cal')}<span>بذار تو سررسید: ${esc(o.words)}</span></button>`)
   out.push(followed(v))
   if (phone()) { const l = Phone.reachRows(v, TOUCH, true); if (l) out.push(`<div class="reaches">${l}</div>`) }
@@ -3765,7 +3868,7 @@ function pays(v) {
   if (v.due.day === null && v.pay.monthly) return ''
   const n = v.payDays.length, from = at.allPays || n < 6 ? 0 : Math.max(0, Math.min((v.unpaid < 0 ? n : v.unpaid) - 1, n - 4)), to = at.allPays || n < 6 ? n : from + 4
   const paid = Object.keys(v.pay.paid).length
-  return `<ul class="lines pays">${v.payDays.slice(from, to).map((d, k) => { const i = from + k, on = P.isPaid(v, i); return `<li class="${on ? 'paid' : ''}"><span class="words"><b>${payName(v.pay, i)}</b>${d !== null ? `<small class="${!on && d < today ? 'late' : ''}">${P.dateLabel(d, today)}${!on && d < today ? '، عقب افتاده' : ''}</small>` : ''}</span><button class="tick" role="checkbox" aria-checked="${on}" data-a="tick" data-v="${esc(v.id)}" data-i="${i}" aria-label="${payName(v.pay, i)} پرداخت شد">${icon('ok')}</button></li>` }).join('')}</ul>
+  return `<ul class="lines pays">${v.payDays.slice(from, to).map((d, k) => { const i = from + k, on = P.isPaid(v, i); return `<li class="${on ? 'paid' : ''}"><span class="words"><b>${payName(v.pay, i)}</b>${d !== null ? `<small class="${!on && d < today ? 'late' : ''}">${P.dateLabel(d, today)}${!on && d < today ? '، عقب افتاده' : ''}${on && P.amountOf(v, i) !== v.pay.amount ? '، ' + P.toman(P.amountOf(v, i)) : ''}</small>` : ''}</span><button class="tick" role="checkbox" aria-checked="${on}" data-a="tick" data-v="${esc(v.id)}" data-i="${i}" aria-label="${payName(v.pay, i)} پرداخت شد">${icon('ok')}</button></li>` }).join('')}</ul>
     ${v.pay.count && v.pay.monthly ? `<p class="note">${fa(paid)} از ${fa(n)} پرداخت شده</p>` : ''}${n >= 6 && !at.allPays ? `<button class="text" data-a="all-pays">دیدن همه</button>` : ''}`
 }
 
@@ -3813,7 +3916,7 @@ function drawOpen() {
   $('parts').innerHTML = details(v) + shared.part(v)
   for (const t of $('parts').querySelectorAll('[data-li]')) grow(t)
   if (at.next && $('f-li')) { at.next = false; $('f-li').focus() }
-  else if (el && $(el.id)) { $(el.id).focus(); if (['text', 'textarea'].includes($(el.id).type)) { $(el.id).value = el.v; $(el.id).setSelectionRange(el.at, el.at); if ($(el.id).dataset.li !== undefined) grow($(el.id)) } }
+  else if (el && $(el.id)) { $(el.id).focus(); if (['text', 'textarea'].includes($(el.id).type)) { if ($(el.id).value !== el.v) $(el.id).dataset.typed = 1; $(el.id).value = el.v; $(el.id).setSelectionRange(el.at, el.at); if ($(el.id).dataset.li !== undefined) grow($(el.id)) } }
 }
 
 let drawing = false
@@ -3974,6 +4077,8 @@ function saveNew() {
   const v = P.view(card), o = offer(v)
   add(card).then(ok => { if (!ok) snack('این مرورگر چیزی نگه نمی‌داره. با بستن صفحه، این کارت از بین می‌ره.') })
   if (plan) return snack(madeWords(plan, id), 'برگردون', () => change(id, { due: undefined }))
+  const wrong = at.aim === null && !card.due && wrongDay(v)
+  if (wrong) return snack(`${wrong.words} پس تو سررسید نرفت.`, 'انتخاب روز', () => open(id))
   snack(`رفت تو ${inFolder() ? `پوشه‌ی «${at.tag}»` : `«${SIGNS[v.sign][0]}»`}`, o ? 'بذار تو سررسید: ' + o.words : 'باز کن', () => (o ? takeOffer(id) : open(id)))
 }
 /**
@@ -4031,7 +4136,9 @@ function plan(card, old, leaving) {
 /** Saves what is typed in an opened card. A card that was emptied goes to the trash with its last words. */
 function flush(leaving = false) {
   clearTimeout(typing); typing = 0
-  if (leaving && document.activeElement?.dataset.li !== undefined) keepItem(document.activeElement)
+  const item = document.activeElement
+  // Not a line that is empty for a moment, nor a new one that is still being written.
+  if (item?.dataset.li !== undefined && (leaving || item.dataset.li && item.value.trim())) keepItem(item)
   const t = $('text'), card = store.get(t.dataset.id), fresh = at.fresh?.id === t.dataset.id ? at.fresh : null
   if (!card && fresh) { if (t.value.trim()) { at.edited = true; t.dataset.base = t.value; const made = { id: fresh.id, text: t.value, at: Date.now(), ...(fresh.folder ? { groups: [fresh.folder] } : {}), ...planned(fresh, t.value) }; add({ ...made, ...plan(made, '', leaving) }) } return }
   if (!card || card.deleted || t.value === t.dataset.base) return
@@ -4073,12 +4180,16 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); ok = true } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove() }
   snack(ok ? (wrong ? 'کپی شد، ولی یک رقمش اشتباه به نظر میاد' : 'کپی شد') : 'کپی نشد. خودت انتخابش کن و کپی بزن.')
 }
-const num = s => +latinDigits(s).replace(/[^0-9]/g, '') || 0
+/** After a new amount: says that what was paid stayed, and can change it too, for whoever only puts a mistake right. */
+function tellKept(id) {
+  const v = P.view(store.get(id)), l = Object.keys(v.pay?.paid ?? {}).filter(i => P.amountOf(v, i) !== v.pay.amount)
+  if (l.length) snack(`${fa(l.length)} قسط پرداخت‌شده با مبلغ قبلیش موند.`, 'اونا هم عوض بشه', () => { const w = P.view(store.get(id)); store.change(id, { sums: Object.fromEntries(Object.keys(w.pay.paid).map(i => [i, w.pay.amount])) }) })
+}
 const opened = () => P.view(store.get(at.open))
 const setDue = change => put({ ...('start' in change ? { done: undefined } : {}), due: P.writeDue({ ...opened().due, ...change }) })
 /** Moves the first day. Ticks that belong to other months go, and can come back. */
 function setPlan(day, change = {}) {
-  const v = opened(), due = P.writeDue({ ...v.due, day }), id = v.id, old = { due: v.card.due, pay: v.card.pay }
+  const v = opened(), due = P.writeDue({ ...v.due, day }), id = v.id, old = { due: v.card.due, pay: v.card.pay, sums: v.card.sums ?? {} }
   if (!v.given) return put(day === v.due.day ? {} : { due: day === null ? undefined : due })
   const paid = ticks(v, day, change.monthly), lost = Object.keys(v.pay.paid).length - Object.keys(paid).length
   put({ due: day === null ? undefined : due, pay: P.writePay({ ...v.pay, since: Date.now(), ...change, paid }) })
@@ -4170,10 +4281,17 @@ const DO = {
   'ringer-pick'(k) { const f = at.ringer; f.pick = f.pick === k ? '' : k; at.month = P.monthStart(f[k] ?? today) },
   'ringer-day'(d) { const f = at.ringer; f[f.pick] = d === '' ? null : +d; f.pick = '' },
   'ringer-save'() { const r = ringerNow(); if (!P.nextRemind(r, r.since)) return; at.ringer = null; store.change(at.open, { remind: P.writeRemind(r) }) },
+  /** The day that was meant, with the hours of the words. */
+  mean(d) {
+    if (d === '') { at.more = at.pick = true; at.month = P.monthStart(wrongDay(opened())?.days[0] ?? today); return }
+    const v = opened(), h = P.hoursIn(fold(v.text)), p = v.pay && P.planIn(v.text, v.pay.kind, today)
+    if (v.given) setPlan(+d); else put(v.pay ? { due: P.writeDue({ day: +d, start: null }), pay: P.writePay({ ...v.pay, monthly: p.monthly, count: p.monthly ? p.count : 0, remind: v.pay.remind ?? 1, since: Date.now() }) } : { due: P.writeDue({ ...v.due, day: +d, ...(h.start === null ? {} : h) }) })
+  },
   'set-day'(d) { at.pick = false; setPlan(+d) }, 'no-day'() { at.pick = false; setPlan(null) },
   'take-words'() {
     const v = opened(), { offer } = follow(at.tie, v, today)
     if (v.given && 'day' in offer) setPlan(offer.day, 'amount' in offer ? { amount: offer.amount } : {}); else put(written(offer, v))
+    if ('amount' in offer) tellKept(at.open)
   },
   unmake() { const id = at.open; put({ due: undefined }); at.refused = id }, half(m) { const v = opened(); setDue(+m === v.due.start ? {} : P.otherHalf(v.text, v.due)) },
   example(text) { $('box').value = text; saveNew() },
@@ -4687,14 +4805,23 @@ $('box').addEventListener('keydown', e => {
 })
 $('text').addEventListener('input', () => { grow($('text')); clearTimeout(typing); typing = setTimeout(flush, store.sealed ? 120 : 400) })
 $('text').addEventListener('blur', () => flush())
+// A field that was drawn again while somebody wrote in it does not tell by itself that it changed.
+$('parts').addEventListener('focusout', e => { const el = e.target; if (el.dataset.li !== undefined) keepItem(el); else if (el.dataset.typed) { delete el.dataset.typed; el.dispatchEvent(new Event('change', { bubbles: true })) } })
 $('parts').addEventListener('change', e => {
+  delete e.target.dataset.typed
   if (e.target.dataset.li !== undefined) return keepItem(e.target)
   const el = e.target, time = el.value ? el.value.split(':').reduce((h, m) => h * 60 + +m, 0) : null, d = opened().due
   switch (el.id) {
     case 'f-kind': return el.value === 'Loan' ? setPlan(d.day, { kind: el.value, monthly: true, count: opened().pay.count || 12 }) : setPay({ kind: el.value })
-    case 'f-amount': return setPay({ amount: num(el.value) })
+    case 'f-amount': {
+      const n = P.typedAmount(el.value), p = opened().pay
+      if (n === null) { el.value = p.amount ? fa(p.amount) : ''; return snack('این مبلغ رو نفهمیدم. مثلاً بنویس ۱۵۰۰۰۰۰ یا ۱٫۵ میلیون.') }
+      el.value = n ? fa(n) : ''
+      if (n === p.amount) return
+      setPay({ amount: n }); return tellKept(at.open)
+    }
     case 'f-monthly': return setPlan(d.day, { monthly: el.checked, count: el.checked ? opened().pay.count || 12 : 0 })
-    case 'f-count': return setPay({ count: Math.min(600, num(el.value)) })
+    case 'f-count': { const s = latinDigits(el.value).trim(); if (!/^[0-9]*$/.test(s)) { const n = opened().pay.count; el.value = n ? fa(n) : ''; return snack('تعدادش رو با یه عدد بنویس، مثلاً ۱۲.') } return setPay({ count: Math.min(600, +s) }) }
     case 'f-from': return setDue({ start: time, end: time !== null && d.end > time ? d.end : null })
     case 'f-ring': at.ringer.at = time; return draw()
     case 'f-to': if (time !== null && time <= d.start) { snack('ساعت پایان باید بعد از شروع باشه.'); el.value = hhmm(d.end); return } return setDue({ end: time })
@@ -4702,7 +4829,7 @@ $('parts').addEventListener('change', e => {
     case 'f-group': { const g = el.value.trim().replace(/\s+/g, ' '); if (!g) return; el.value = ''; const v = opened(), known = knownFolder(g) ?? g; if (!v.groups.includes(known)) store.change(at.open, { groups: [...v.groups, known] }) }
   }
 })
-$('parts').addEventListener('input', e => { const el = e.target; if (el.dataset.li === undefined) return; if (el.value.includes('\n')) { at.next = true; keepItem(el); draw() } else grow(el) })
+$('parts').addEventListener('input', e => { const el = e.target; if (el.dataset.li === undefined) return; if (el.value.includes('\n')) { at.next = true; keepItem(el); draw() } else { grow(el); clearTimeout(typing); typing = setTimeout(flush, store.sealed ? 120 : 400) } })
 $('parts').addEventListener('keydown', e => {
   const el = e.target
   if (el.dataset.li === undefined || e.isComposing) return
@@ -4718,8 +4845,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && at.open && !$('settings').open && !$('ask').open) { close(); if (!phone()) $('box').focus() }
   if (e.key === '/' && !e.target.matches('input,textarea,select')) { e.preventDefault(); $('box').focus() }
 })
-addEventListener('pagehide', () => flush())
-document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); ring(); if (sync.phase === 'on') look() } else { draw(); if (Date.now() - looked > 20_000) look() } })
+/** The page may not come back: also a new line of a checklist is kept. */
+const goAway = () => { const f = document.activeElement; if (f?.dataset?.li !== undefined && f.value.trim()) keepItem(f); flush() }
+addEventListener('pagehide', goAway)
+document.addEventListener('visibilitychange', () => { if (document.hidden) { goAway(); ring(); if (sync.phase === 'on') look() } else { draw(); if (Date.now() - looked > 20_000) look() } })
 setInterval(() => { if (P.dayOf(Date.now()) !== today) draw() }, 60_000)
 setInterval(() => { if (!document.hidden && Date.now() - looked >= sync.pause) look() }, 10_000)
 
