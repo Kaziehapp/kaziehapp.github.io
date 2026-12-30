@@ -89,7 +89,7 @@ body:not(.phone) .p,.phone .w,.phone header,.phone #side{display:none!important}
 .allday{padding:4px 0 10px}.allday h2{font-size:calc(15px*var(--size,1))}.hours{position:relative}.hours>button{display:flex;justify-content:space-between;width:100%;height:var(--hour);border-top:1px solid var(--rule);color:var(--soft);font-size:calc(14px*var(--size,1));padding:2px 0 0 12px}.hours>button svg{color:var(--pen);align-self:center;width:22px;height:22px}.hours>.now{border-top:2px solid var(--red);color:var(--red);font-weight:700}.blocks{position:absolute;inset:2px 56px 0 46px;pointer-events:none}.blocks button{position:absolute;pointer-events:auto;display:flex;gap:8px;background:var(--b);color:var(--i);border-radius:12px;padding:1px 10px;overflow:hidden}.blocks svg{width:17px;height:17px;margin-top:4px}.blocks .words{align-content:start}.blocks b{font-weight:400;font-size:calc(14px*var(--size,1));line-height:20px}.blocks small{color:inherit;font-size:calc(12px*var(--size,1));line-height:17px;overflow:hidden;text-overflow:ellipsis}
 #context{position:fixed;z-index:6;min-width:200px;max-width:min(280px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:var(--card);border-radius:14px;padding:6px;box-shadow:0 10px 34px #0005;display:grid}#context button{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:9px;text-align:start;min-width:0}#context button:hover,#context button:focus-visible{background:var(--soft-bg,#8882);outline:0}#context button svg{flex:none}#context button.late svg{color:inherit}#context hr{border:0;border-top:1px solid #8884;margin:5px 8px}#ask{padding:20px}#ask p{white-space:pre-line;max-height:40vh;overflow:auto}.answers{display:flex;flex-wrap:wrap;justify-content:end;gap:8px;margin-top:14px}
 .phone :is(#settings,#mine,#alerts,#drive,#shares,#safety,#saves,#login){width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:var(--page);padding:0 16px calc(24px + env(safe-area-inset-bottom))}.phone :is(#settings,#mine,#alerts,#drive,#shares,#safety,#saves,#login)[open]{display:flex;flex-direction:column;gap:12px}.phone :is(#settings,#mine,#alerts,#drive,#shares,#safety,#saves,#login) .dhead{position:sticky;top:0;z-index:1;background:var(--page);justify-content:start;margin:0 -10px;padding:calc(4px + env(safe-area-inset-top)) 0 4px;order:-2;flex:none}.phone :is(#settings,#mine,#alerts,#drive,#shares,#safety,#saves,#login) h2{font-size:calc(19px*var(--size,1))}.phone :is(#settings,#mine,#alerts,#drive,#shares,#safety,#saves,#login) section{border:0;border-radius:18px;background:var(--card);padding:14px;flex:none}.phone :is(#settings,#mine,#alerts,#drive,#shares,#safety,#saves,#login) h3{color:var(--pen);font-size:calc(15px*var(--size,1))}
-#bin-row,.go{display:flex;align-items:center;gap:12px;width:100%}.go{text-align:start}.go>svg{margin-inline-start:auto;transform:scaleX(-1);color:var(--soft)}:is(#mine,#alerts,#drive,#shares,#safety,#saves) .dhead{justify-content:start;margin-inline-start:-10px}#bin-row .sign,.go .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
+#empty-bin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}#empty-bin svg{color:inherit}.go{display:flex;align-items:center;gap:12px;width:100%}.go{text-align:start}.go>svg{margin-inline-start:auto;transform:scaleX(-1);color:var(--soft)}:is(#mine,#alerts,#drive,#shares,#safety,#saves,#deleted) .dhead{justify-content:start;margin-inline-start:-10px}.go .sign{--b:var(--field);--i:var(--pen);width:44px;height:44px}
 .month .red[aria-pressed=true]{color:#fff!important}
 #links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-top:8px}#links a{min-height:44px;display:flex;align-items:center}#links button{color:var(--pen);text-decoration:underline;min-height:44px}#ask .read p{max-height:none;margin:0 0 10px}#ask .read h3{font-size:calc(16px*var(--size,1));color:var(--pen);margin:0}#sync .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:10px 0}.facts bdi{overflow-wrap:anywhere;justify-self:start}#version{width:100%;text-align:center;color:var(--soft);font-size:calc(13px*var(--size,1))}.phone #links{border:0;padding:0;flex:none}
 .locked>:not(#gate),.stuck>:not(#stuck){display:none!important}#gate,#stuck{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;max-width:420px;margin:auto;text-align:center}#gate>i{width:72px;height:72px;border-radius:22px;background:var(--fill);color:#fff;display:grid;place-items:center}#gate>i svg{width:32px;height:32px}#gate form{display:flex;gap:8px;width:100%}#gate input{background:var(--card)}#gate>p:empty{display:none}
@@ -152,7 +152,7 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <section id="alerts-part"><button id="alerts-row" class="go" data-a="alerts"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0 -1 2 -2 2 -7zM10 20.5h4"/></svg></i><span class="words"><b>اعلانات</b><small></small></span><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></section>
 <section id="lock-part"><button id="safety-row" class="go" data-a="safety"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span class="words"><b>امنیت</b><small></small></span><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></section>
 <section id="saves-part"><button id="saves-row" class="go" data-a="saves"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></i><span class="words"><b>بک‌آپ</b><small>همه‌ی کارت‌ها تو یه فایل</small></span><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></section>
-<section id="bin-part"><button id="bin-row" class="p" data-a="bin"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><span class="words"><b>سطل زباله</b><small></small></span></button><h3 class="w">سطل زباله</h3><small class="w">هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul></section>
+<section id="bin-part"><button id="bin-row" class="go" data-a="bin"><i class="sign"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><span class="words"><b>سطل زباله</b><small></small></span><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></section>
 <section id="samples"><h3>کارت‌های نمونه</h3><button class="soft" data-a="no-samples">پاک کردن کارت‌های نمونه</button></section>
 <p id="links"><button data-a="tips">نکات</button><a href="about/">معرفی کازیه</a><a href="privacy/">حریم خصوصی</a><small id="version"></small></p></dialog>
 <dialog id="login" aria-labelledby="login-title"><div class="dhead"><button class="ghost flat p" data-a="close-login" aria-label="برگشت"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2 id="login-title"></h2><button class="ghost w" data-a="close-login" aria-label="بستن"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><section><div id="account"></div></section></dialog>
@@ -174,6 +174,8 @@ if(!window.HTMLDialogElement||![].at){document.body.innerHTML='<p style="padding
 <dialog id="saves" aria-label="بک‌آپ"><div class="dhead"><button class="ghost flat" data-a="close-saves" aria-label="برگشت به تنظیمات" title="برگشت به تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2>بک‌آپ</h2></div>
 <section><h3>گرفتن بک‌آپ</h3><p>همه‌ی کارت‌ها تو یه فایل، که هم اینجا باز می‌شه هم تو اپ اندروید.</p><input type="password" id="save-password" placeholder="رمز فایل (اختیاری)" aria-label="رمز فایل بک‌آپ، اختیاری" autocomplete="new-password"><small>بدون رمز، هرکی فایل رو داشته باشه می‌تونه بخوندش. اگه رمز بذاری و یادت بره، فایل دیگه باز نمی‌شه.</small><button class="soft" data-a="save-backup">گرفتن فایل بک‌آپ</button><p id="save-say" role="status"></p></section>
 <section><h3>باز کردن بک‌آپ</h3><p>فایل بک‌آپ گوشی یا همین‌جا رو باز کن تا کارت‌هاش بیاد. چیزی که داری عوض نمی‌شه.</p><button class="soft" data-a="backup">باز کردن فایل بک‌آپ</button><input type="file" id="file" accept=".json,application/json" hidden><div id="locked" hidden><input type="password" id="password" placeholder="رمز فایل" aria-label="رمز فایل" autocomplete="off"><button class="main" data-a="open-locked">باز کن</button></div><p id="backup-say" role="status"></p></section></dialog>
+<dialog id="deleted" aria-label="سطل زباله"><div class="dhead"><button class="ghost flat" data-a="close-deleted" aria-label="برگشت به تنظیمات" title="برگشت به تنظیمات"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2>سطل زباله</h2></div>
+<section><small>هر کارت بعد از ۳۰ روز خودش پاک می‌شه.</small><ul id="trash" class="lines"></ul><button id="empty-bin" class="text late" data-a="empty-bin"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>خالی کردن سطل زباله</span></button></section></dialog>
 <div id="snack" role="status" hidden><span id="snack-t"></span><button id="snack-b" data-a="snack"></button></div>
 <script>
 /* ==== icons.js ==== */
@@ -2570,7 +2572,7 @@ const config_js = (() => {
 /** Kazieh's name at Google. Not a secret: every visitor's browser sends it. It only works from the addresses that are allowed in Google's console. */
 const CLIENT = '980539025526-jbv8k0ujs92ju4amu8k75s8gkvfo3sbo.apps.googleusercontent.com'
 /** Shown at the end of the settings. The first two numbers are those of the Android version with the same rules; the third one goes up with every change online. */
-const VERSION = '0.16.16'
+const VERSION = '0.16.17'
 /** Codes by SMS for the account. Built, but put aside by the owner on 2026-12-27: SMS.ir wants the app in a store first. With true, the privacy page has to name SMS.ir again. */
 const SMS = false
 
@@ -4227,7 +4229,7 @@ const DO = {
     if (!on.length) write(at.day); else if (on.length === 1) open(on[0].v.id)
     else ask(P.dateLabel(at.day, today), `<div class="stack">${on.map(e => Phone.entryRow(e)).join('')}</div>`, [['نوشتن برای این روز', () => write(at.day)], ['بستن']])
   },
-  share: () => share(at.open), bin() { at.bin = !at.bin; drawTrash() }, look(k) { wear(k); drawLook() },
+  share: () => share(at.open), bin() { drawTrash(); $('deleted').showModal(); $('deleted').scrollTop = 0 }, 'close-deleted'() { $('deleted').close() }, look(k) { wear(k); drawLook() },
   month(n) { at.month = +n > 0 ? P.monthAfter(at.month) : P.monthStart(at.month - 1) }, day(d) { at.day = +d }, today() { if (phone() && at.view === 'Day') requestAnimationFrame(toHour); at.day = today; at.month = P.monthStart(today) },
   aim() { at.aim = at.day; $('box').focus() }, 'no-aim'() { at.aim = null; $('box').focus() },
   tick(id, el) {
@@ -4311,7 +4313,7 @@ const DO = {
     else { link.busy = true; sync.startOver().then(() => { link.code = true }, () => { link.codeSay = TROUBLE.net }).then(() => { link.busy = false; store.tell(); draw() }) }
   },
   async install() { const i = installer; installer = null; await i?.prompt(); drawInstall() },
-  settings() { drawLock(); drawBell(); checkChats(); checkAccount(); link.sure = ''; at.bin = false; drawInstall(); setTimeout(shared.drawPart); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
+  settings() { drawLock(); drawBell(); checkChats(); checkAccount(); link.sure = ''; drawInstall(); setTimeout(shared.drawPart); link.code = sync.phase === 'on' && link.code; if (!link.ready) loadGoogle(); drawTrash(); $('settings').showModal() }, 'close-settings'() { $('settings').close() },
   login() { checkAccount(); $('login').showModal(); $('login').scrollTop = 0 }, 'close-login'() { $('login').close() },
   alerts() { drawBell(); checkChats(); $('alerts').showModal(); $('alerts').scrollTop = 0 }, 'close-alerts'() { $('alerts').close() },
   /** Also opened from outside the settings, which then lie under it, so that "back" leads there. */
@@ -4319,7 +4321,9 @@ const DO = {
   saves() { $('saves').showModal(); $('saves').scrollTop = 0 }, 'close-saves'() { $('saves').close() },
   safety() { drawLock(); $('safety').showModal(); $('safety').scrollTop = 0 }, 'close-safety'() { $('safety').close() },
   shares() { $('shares').showModal(); shared.drawPart(); $('shares').scrollTop = 0 }, 'close-shares'() { $('shares').close() },
-  restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) }, wipe(id) { store.wipe([id]).then(drawTrash) },
+  restore(id) { store.change(id, { deleted: undefined }).then(drawTrash) },
+  /** What is in the bin when the question is asked, not what arrives while it is open. It cannot be taken back, so it is asked first. */
+  'empty-bin'() { const ids = views().filter(v => v.deleted !== null).map(v => v.id); ask('سطل زباله خالی بشه؟', `<p>${fa(ids.length)} کارت برای همیشه پاک می‌شه و دیگه برنمی‌گرده.</p>`, [['خالی کن', () => store.wipe(ids.filter(id => store.get(id)?.deleted)).then(drawTrash)], ['بی‌خیال']]) }, wipe(id) { store.wipe([id]).then(drawTrash) },
   'no-samples'() { const ids = [...store.cards.keys()].filter(i => i.startsWith('sample-')); store.wipe(ids).then(drawTrash); $('settings').close(); snack('کارت‌های نمونه پاک شدن') },
   backup: () => $('file').click(), 'save-backup': () => { saveBackup() }, lock: k => drawLock(k), 'lock-now': lockNow,
   tips() { ask('نکات', `<div class="read">${TIPS.map(([n, t]) => `<h3>${n}</h3><p>${t}</p>`).join('')}</div>`, [['بستن']]) },
@@ -4330,7 +4334,7 @@ const DO = {
 function drawTrash() {
   const l = views().filter(v => v.deleted !== null).sort((a, b) => b.deleted - a.deleted)
   $('bin-row').querySelector('small').textContent = l.length ? `${fa(l.length)} کارت، تا ۳۰ روز بعد از حذف` : 'سطل زباله خالیه'
-  $('bin-row').setAttribute('aria-expanded', at.bin); $('trash').hidden = phone() && !at.bin
+  $('empty-bin').hidden = !l.length
   $('trash').innerHTML = l.map(v => `<li><span class="words"><b>${esc(heading(v))}</b></span><button class="text" data-a="restore" data-v="${esc(v.id)}">برگردون</button><button class="text late" data-a="wipe" data-v="${esc(v.id)}">پاک کن</button></li>`).join('') || '<li class="none">سطل زباله خالیه.</li>'
   $('samples').hidden = ![...store.cards.keys()].some(i => i.startsWith('sample-'))
 }
@@ -4773,7 +4777,7 @@ addEventListener('storage', e => { if (isKey(e.key)) { load(); wearPrefs(); if (
 function drawLook() { const now = document.documentElement.dataset.theme ?? ''; $('looks').innerHTML = Object.entries(LOOKS).map(([k, n]) => `<button data-a="look" data-v="${k}" aria-pressed="${k === now}">${n}</button>`).join('') }
 
 /** The pages that open over the settings. One is open at a time. */
-const UNDER = ['mine', 'alerts', 'drive', 'shares', 'safety', 'saves']
+const UNDER = ['mine', 'alerts', 'drive', 'shares', 'safety', 'saves', 'deleted']
 /** The phone's back button closes the uppermost thing. Each open thing is one step in the browser's history. */
 let going = false
 const layersNow = () => (!phone() ? 0 : (at.page === 'diary') + !!at.open + $('settings').open + UNDER.filter(d => $(d).open).length + $('login').open + $('ask').open + $('past').open + $('together').open + $('invite').open + $('public').open + !!(at.page === 'list' && ($('box').value || at.tag || at.group)))
