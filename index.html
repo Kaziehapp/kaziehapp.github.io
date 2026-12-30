@@ -4891,4 +4891,17 @@ start()
 return {  }
 })()
 
-</script></body></html>
+</script><script>/* Two numbers for the owner: how often Kazieh is opened and how often a button is pressed. Never which button, nor anything of a card. ?nostat=1 keeps a device out, ?nostat=0 puts it back. */
+(function(){
+if(location.hostname!=='web.kazieh.app'||parent!==self)return
+try{if(/[?&]nostat=1/.test(location.search))localStorage.nostat=1;if(/[?&]nostat=0/.test(location.search))delete localStorage.nostat;if(localStorage.nostat)return}catch(e){}
+var n=0,left=0
+function send(t){navigator.sendBeacon&&navigator.sendBeacon('https://kazieh.app/stat.php',t)}
+function flush(){if(n){send('b '+Math.min(n,500));n=0}}
+send('o')
+addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&e.target.closest('button,a[href],summary'))n++},true)
+setInterval(flush,60000)
+addEventListener('pagehide',flush)
+document.addEventListener('visibilitychange',function(){if(document.hidden){flush();left=Date.now()}else if(left&&Date.now()-left>18e5){send('o');left=0}})
+})()</script>
+</body></html>
